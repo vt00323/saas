@@ -18,13 +18,13 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const admin = createClient(supabaseUrl, serviceRoleKey);
 
-    // Allow service role key OR owner JWT
-    const authHeader = req.headers.get("Authorization");
-    const apikey = req.headers.get("apikey") || "";
-    const isServiceRole = apikey === serviceRoleKey;
+    // Allow: service role key in Authorization, or owner JWT
+    const authHeader = req.headers.get("Authorization") || "";
+    const bearerToken = authHeader.replace("Bearer ", "");
+    const isServiceRole = bearerToken === serviceRoleKey;
     
     if (!isServiceRole) {
-      if (!authHeader?.startsWith("Bearer ")) {
+      if (!authHeader.startsWith("Bearer ")) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
