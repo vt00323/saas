@@ -18,9 +18,15 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const admin = createClient(supabaseUrl, serviceRoleKey);
 
-    // Verify via service role key in header or owner JWT
+    // Allow service role key OR owner JWT
     const authHeader = req.headers.get("Authorization");
-    if (authHeader?.startsWith("Bearer ")) {
+    const apikey = req.headers.get("apikey") || "";
+    const isServiceRole = apikey === serviceRoleKey;
+    
+    if (!isServiceRole) {
+      if (!authHeader?.startsWith("Bearer ")) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
       const callerClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } });
       const { data: { user }, error: authErr } = await callerClient.auth.getUser();
@@ -31,8 +37,6 @@ Deno.serve(async (req) => {
       if (!ownerCheck) {
         return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
-    } else {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     const results: string[] = [];
