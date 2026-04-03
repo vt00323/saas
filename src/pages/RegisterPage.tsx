@@ -80,7 +80,7 @@ const RegisterPage = () => {
   const [paymentId, setPaymentId] = useState<string | null>(null);
   const [paymentStatus, setPaymentStatus] = useState<"pending" | "paid" | "checking">("pending");
   const [copied, setCopied] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"select" | "pix" | "card">("select");
+  const [paymentMethod, setPaymentMethod] = useState<"select" | "pix" | "card" | "cash">("select");
   const [saasMpPublicKey, setSaasMpPublicKey] = useState<string | null>(null);
 
   // Card payment fields
