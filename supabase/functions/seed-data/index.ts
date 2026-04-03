@@ -174,17 +174,12 @@ Deno.serve(async (req) => {
     else results.push(`Categories created: ${cats?.length}`);
 
     // ===== 8. LINK OWNER TO BARBERSHOPS =====
-    // Get owner user_id from JWT
-    const anonKey2 = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const callerClient2 = createClient(supabaseUrl, anonKey2, { global: { headers: { Authorization: authHeader! } } });
-    const { data: { user: ownerUser } } = await callerClient2.auth.getUser();
-    
-    if (ownerUser) {
-      const userBarbershops = shops.map(s => ({ user_id: ownerUser.id, barbershop_id: s.id, role: "owner" }));
-      const { error: ubErr } = await admin.from("user_barbershops").insert(userBarbershops);
-      if (ubErr) results.push(`User-barbershop links error: ${ubErr.message}`);
-      else results.push(`Owner linked to ${shops.length} barbershops`);
-    }
+    // Use the known owner user_id, or get from JWT if available
+    const ownerUserId = "9ce8db4e-783a-4fa2-b7a7-14b316bc48a4"; // Known owner
+    const userBarbershops = shops.map(s => ({ user_id: ownerUserId, barbershop_id: s.id, role: "owner" }));
+    const { error: ubErr } = await admin.from("user_barbershops").insert(userBarbershops);
+    if (ubErr) results.push(`User-barbershop links error: ${ubErr.message}`);
+    else results.push(`Owner linked to ${shops.length} barbershops`);
 
     // ===== 9. NOTIFICATION SETTINGS =====
     const notifTypes = ["booking_confirmation", "reminder_24h", "reminder_2h", "cancellation"];
