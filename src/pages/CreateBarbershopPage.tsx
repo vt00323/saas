@@ -95,6 +95,7 @@ const CreateBarbershopPage = () => {
     }
 
     setLoading(true);
+    const isCashPayment = localStorage.getItem("pending_cash_payment") === "true";
     try {
       const { data: result, error: createErr } = await supabase.rpc("create_barbershop" as any, {
         _name: shopName.trim(),
@@ -124,8 +125,21 @@ const CreateBarbershopPage = () => {
         is_available: true,
       });
 
+      // If cash payment, set barbershop to pending_approval
+      if (isCashPayment) {
+        await supabase
+          .from("barbershops")
+          .update({ status: "pending_approval" })
+          .eq("id", barbershop.id);
+        localStorage.removeItem("pending_cash_payment");
+      }
+
       setTenant(barbershop.id, barbershop.slug, barbershop.name);
-      toast.success("Barbearia criada! Aguarde a aprovação do suporte para acessar o painel.");
+      toast.success(
+        isCashPayment
+          ? "Barbearia criada! Aguarde a aprovação do dono após o pagamento em dinheiro."
+          : "Barbearia criada! Aguarde a aprovação do suporte para acessar o painel."
+      );
       navigate("/admin");
     } catch (err: any) {
       toast.error(err.message || "Erro ao criar barbearia");
