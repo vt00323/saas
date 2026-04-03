@@ -938,6 +938,10 @@ const RegisterPage = () => {
                         <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center shrink-0"><CreditCard size={24} className="text-blue-600 dark:text-blue-400" /></div>
                         <div><p className="font-semibold text-foreground">Cartão de Crédito</p><p className="text-xs text-muted-foreground">{!saasMpPublicKey ? "Indisponível no momento" : "Pagamento com cartão de crédito"}</p></div>
                       </button>
+                      <button onClick={() => setPaymentMethod("cash")} className="w-full flex items-center gap-4 p-4 rounded-xl border border-border bg-card hover:border-amber-500/30 hover:bg-amber-500/5 transition-all text-left">
+                        <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0"><Banknote size={24} className="text-amber-600 dark:text-amber-400" /></div>
+                        <div><p className="font-semibold text-foreground">Dinheiro</p><p className="text-xs text-muted-foreground">Pagar em dinheiro — requer aprovação do dono</p></div>
+                      </button>
                     </div>
                   )}
 
