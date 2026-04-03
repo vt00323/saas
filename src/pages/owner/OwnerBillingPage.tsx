@@ -63,7 +63,7 @@ const OwnerBillingPage = () => {
   const { data: masterPixKey } = useQuery({
     queryKey: ["owner-pix-master-billing"],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_public_billing_config" as any);
+      const { data, error } = await supabase.rpc("get_public_billing_config" as any as any);
       if (error) return null;
       const config = data as { pix_key: string | null } | null;
       return config?.pix_key || null;

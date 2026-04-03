@@ -17,7 +17,7 @@ const CTASection = () => {
   useEffect(() => {
     const fetchConfig = async () => {
       try {
-        const { data } = await supabase.rpc("get_public_billing_config");
+        const { data } = await supabase.rpc("get_public_billing_config" as any);
         if (data && typeof data === "object") {
           const config = data as Record<string, any>;
           setTrialEnabled(

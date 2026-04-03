@@ -110,7 +110,7 @@ const CheckoutPage = () => {
           if (prod.barbershop_id) {
             const [{ data: settings }, { data: intResult }] = await Promise.all([
               supabase.from("barbershop_settings").select("name").eq("barbershop_id", prod.barbershop_id).maybeSingle(),
-              supabase.rpc("get_public_integration_config", { _barbershop_id: prod.barbershop_id, _type: "mercado_pago" }),
+              supabase.rpc("get_public_integration_config" as any, { _barbershop_id: prod.barbershop_id, _type: "mercado_pago" }),
             ]);
             if (settings?.name) setShopName(settings.name);
             if (intResult && (intResult as any)?.configured) {

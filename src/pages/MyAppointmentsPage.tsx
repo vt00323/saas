@@ -104,7 +104,7 @@ const MyAppointmentsPage = () => {
     const fetchShopConfig = async () => {
       const slug = localStorage.getItem("tenant_slug");
       if (!slug) return;
-      const { data: shopRaw } = await supabase.rpc("get_public_barbershop", { _slug: slug });
+      const { data: shopRaw } = await supabase.rpc("get_public_barbershop" as any, { _slug: slug });
       const shop = shopRaw as any;
       if (shop) {
         setAllowCancellation(shop.allow_client_cancellation ?? true);
@@ -325,7 +325,7 @@ const MyAppointmentsPage = () => {
                         if (cancellingId) return;
                         setCancellingId(a.id);
                         try {
-                          const { data, error } = await supabase.rpc("cancel_appointment_secure", {
+                          const { data, error } = await supabase.rpc("cancel_appointment_secure" as any, {
                             _appointment_id: a.id,
                           });
                           if (error) {

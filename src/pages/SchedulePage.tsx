@@ -150,7 +150,7 @@ const SchedulePage = () => {
     const timeout = setTimeout(async () => {
       if (!shopId) return;
       setSearchingClient(true);
-      const { data } = await supabase.rpc("check_returning_guest", {
+      const { data } = await supabase.rpc("check_returning_guest" as any, {
         _barbershop_id: shopId,
         _guest_name: guestName.trim(),
       });
@@ -178,7 +178,7 @@ const SchedulePage = () => {
     }
     const fetchData = async () => {
       // Find barbershop by slug (uses RPC to hide billing/plan fields)
-      const { data: shopRaw } = await supabase.rpc("get_public_barbershop", { _slug: slug });
+      const { data: shopRaw } = await supabase.rpc("get_public_barbershop" as any, { _slug: slug });
       const shop = shopRaw as any;
 
       if (!shop) {
@@ -210,10 +210,10 @@ const SchedulePage = () => {
 
       // Use RPC for barbers (hides phone)
       const [{ data: barbersData }, { data: s }, { data: settings }, { data: intResult }] = await Promise.all([
-        supabase.rpc("get_public_barbers", { _barbershop_id: shop.id }),
+        supabase.rpc("get_public_barbers" as any, { _barbershop_id: shop.id }),
         supabase.from("services").select("*").eq("is_active", true).eq("barbershop_id", shop.id),
         supabase.from("barbershop_settings").select("name").eq("barbershop_id", shop.id).maybeSingle(),
-        supabase.rpc("get_public_integration_config", { _barbershop_id: shop.id, _type: "mercado_pago" }),
+        supabase.rpc("get_public_integration_config" as any, { _barbershop_id: shop.id, _type: "mercado_pago" }),
       ]);
 
       // Set MP integration state from safe RPC (no access_token exposed)
@@ -241,7 +241,7 @@ const SchedulePage = () => {
       const fetchData = async () => {
         const dayOfWeek = new Date(selectedDate + "T12:00:00").getDay();
         const [slotsRes, schedulesRes, blockedRpcRes] = await Promise.all([
-          supabase.rpc("get_booked_slots", {
+          supabase.rpc("get_booked_slots" as any, {
             _barbershop_id: shopId,
             _barber_id: selectedBarber,
             _appointment_date: selectedDate,
@@ -254,7 +254,7 @@ const SchedulePage = () => {
             .eq("barber_id", selectedBarber)
             .eq("day_of_week", dayOfWeek)
             .eq("is_active", true),
-          supabase.rpc("get_public_blocked_times", {
+          supabase.rpc("get_public_blocked_times" as any, {
             _barber_id: selectedBarber,
             _barbershop_id: shopId,
           }),
@@ -374,7 +374,7 @@ const SchedulePage = () => {
       await supabase.from("profiles").update({ birth_date: guestBirthDate }).eq("user_id", user.id);
     }
 
-    const { data: rpcResult, error } = await supabase.rpc("create_appointment_secure", {
+    const { data: rpcResult, error } = await supabase.rpc("create_appointment_secure" as any, {
       _barbershop_id: shopId!,
       _barber_id: selectedBarber,
       _service_id: selectedService,
