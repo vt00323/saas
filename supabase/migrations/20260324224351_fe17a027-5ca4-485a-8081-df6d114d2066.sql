@@ -1,0 +1,1 @@
+ALTER TABLE public.barbershop_settings ADD COLUMN IF NOT EXISTS api_key text DEFAULT NULL;

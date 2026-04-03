@@ -1,0 +1,1 @@
+ALTER TABLE public.barbers ADD COLUMN ask_birth_date boolean NOT NULL DEFAULT false;

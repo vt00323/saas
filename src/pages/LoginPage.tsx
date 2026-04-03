@@ -1,0 +1,587 @@
+import { useState, useEffect } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { Shield, User, ChevronLeft, MessageCircle } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useTenant, getLastBarbershopId } from "@/contexts/TenantContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { generateDeviceFingerprint } from "@/lib/deviceFingerprint";
+import MfaVerifyStep from "@/components/security/MfaVerifyStep";
+
+type LoginMode = "select" | "client" | "admin";
+
+type BlockedNotice = {
+  title: string;
+  description: string;
+};
+
+const LoginPage = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState<LoginMode>("select");
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get("redirect");
+  const { toast } = useToast();
+  const { setTenant } = useTenant();
+  const { user, isAdmin, loading: authLoading } = useAuth();
+  const [blockedNotice, setBlockedNotice] = useState<BlockedNotice | null>(null);
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [pendingLoginData, setPendingLoginData] = useState<any>(null);
+  const supportWhatsApp = "5500000000000";
+
+  // Redirecionar se já estiver logado (aguardar loading para evitar race condition)
+  useEffect(() => {
+    if (!authLoading && user) {
+      // Check if user is owner — redirect to owner panel, not admin
+      const checkOwnerRedirect = async () => {
+        const { data: isOwnerRole } = await supabase.rpc("has_role", {
+          _user_id: user.id,
+          _role: "owner" as const,
+        });
+        if (isOwnerRole) {
+          navigate(redirect || "/owner");
+        } else if (isAdmin) {
+          navigate(redirect || "/admin");
+        } else {
+          navigate(redirect || "/");
+        }
+      };
+      checkOwnerRedirect();
+    }
+  }, [user, isAdmin, authLoading, navigate, redirect]);
+
+  useEffect(() => {
+    const blockedReason = localStorage.getItem("auth_blocked_reason");
+    if (blockedReason === "inactive_profile") {
+      setBlockedNotice({
+        title: "Acesso bloqueado",
+        description:
+          "Sua conta ainda não foi aprovada ou foi desativada pelo proprietário do sistema. Aguarde a liberação ou entre em contato com o suporte.",
+      });
+      localStorage.removeItem("auth_blocked_reason");
+      return;
+    }
+
+    if (blockedReason === "missing_admin_permission") {
+      setBlockedNotice({
+        title: "Sem permissão administrativa",
+        description:
+          "Esta conta de barbeiro não possui acesso ao painel administrativo. Se for necessário, fale com o suporte para ajustar sua permissão.",
+      });
+      localStorage.removeItem("auth_blocked_reason");
+    }
+  }, []);
+
+  const openSupport = () => {
+    window.open(
+      `https://wa.me/${supportWhatsApp}?text=${encodeURIComponent("Olá, minha conta foi bloqueada e preciso de suporte para liberação.")}`,
+      "_blank"
+    );
+  };
+
+  const [loginCooldown, setLoginCooldown] = useState(0);
+
+  // Cooldown countdown timer
+  useEffect(() => {
+    if (loginCooldown <= 0) return;
+    const interval = setInterval(() => {
+      setLoginCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [loginCooldown]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loginCooldown > 0) return;
+    setLoading(true);
+
+    const blockAccess = async (title: string, description: string) => {
+      localStorage.setItem("auth_blocked_reason", "inactive_profile");
+      setBlockedNotice({ title, description });
+      await supabase.auth.signOut({ scope: "local" });
+      toast({ title, description, variant: "destructive" });
+    };
+
+    // SECURITY LAYER 1: Check brute force protection
+    try {
+      const { data: rlCheck } = await supabase.rpc("check_login_attempt", { _email: email });
+      if (rlCheck) {
+        const check = typeof rlCheck === "string" ? JSON.parse(rlCheck) : rlCheck;
+        if (check.blocked) {
+          setLoading(false);
+          setBlockedNotice({
+            title: "Conta bloqueada",
+            description: "Sua conta foi bloqueada por excesso de tentativas. Entre em contato com o suporte para desbloqueio.",
+          });
+          toast({ title: "Conta bloqueada", description: "Muitas tentativas de login.", variant: "destructive" });
+          return;
+        }
+        if (check.wait_seconds > 0) {
+          setLoading(false);
+          setLoginCooldown(check.wait_seconds);
+          toast({
+            title: "Aguarde",
+            description: `Muitas tentativas. Aguarde ${check.wait_seconds} segundos.`,
+            variant: "destructive",
+          });
+          return;
+        }
+      }
+    } catch {
+      // If RPC fails, allow login attempt to proceed (fail-open for availability)
+    }
+
+    // Encerrar sessão existente antes de novo login
+    await supabase.auth.signOut({ scope: 'local' });
+
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+
+    if (error) {
+      // Record failed attempt with device fingerprint
+      let fingerprint = "";
+      try {
+        fingerprint = await generateDeviceFingerprint();
+      } catch { /* best effort */ }
+      try {
+        await supabase.rpc("record_login_attempt", {
+          _email: email,
+          _success: false,
+          _ip: null,
+          _user_agent: navigator.userAgent.slice(0, 200),
+          _device_fingerprint: fingerprint,
+        });
+      } catch {
+        // Best effort
+      }
+
+      // Detect "Email not confirmed" error and show support banner
+      const isEmailNotConfirmed =
+        error.message?.toLowerCase().includes("email not confirmed") ||
+        (error as any)?.code === "email_not_confirmed";
+
+      if (isEmailNotConfirmed) {
+        setBlockedNotice({
+          title: "E-mail não confirmado",
+          description:
+            "Seu e-mail ainda não foi confirmado. Verifique sua caixa de entrada (e spam) ou entre em contato com o suporte para liberar seu acesso.",
+        });
+        toast({
+          title: "E-mail não confirmado",
+          description: "Confirme seu e-mail ou fale com o suporte.",
+          variant: "destructive",
+        });
+      } else {
+        toast({ title: "Erro ao entrar", description: error.message, variant: "destructive" });
+      }
+      return;
+    }
+
+    if (!data.user) return;
+
+    // Check if MFA is required
+    const { data: mfaFactors } = await supabase.auth.mfa.listFactors();
+    const hasVerifiedTotp = mfaFactors?.totp?.some((f) => f.status === "verified");
+    if (hasVerifiedTotp) {
+      // MFA required — pause login flow and show MFA step
+      setPendingLoginData({ user: data.user, mode });
+      setMfaRequired(true);
+      return;
+    }
+
+    // Record successful login attempt with device fingerprint
+    let fingerprint = "";
+    try {
+      fingerprint = await generateDeviceFingerprint();
+    } catch { /* best effort */ }
+    try {
+      await supabase.rpc("record_login_attempt", {
+        _email: email,
+        _success: true,
+        _ip: null,
+        _user_agent: navigator.userAgent.slice(0, 200),
+        _device_fingerprint: fingerprint,
+      });
+    } catch {
+      // Best effort
+    }
+
+    // Check profile status before proceeding — block if not explicitly 'active'
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("status")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+
+    if (!profile) {
+      await blockAccess(
+        "Conta não encontrada",
+        "Perfil não localizado. Entre em contato com o suporte para liberação."
+      );
+      return;
+    }
+
+    if (profile.status === "pending") {
+      await blockAccess(
+        "Aguardando aprovação",
+        "Sua conta ainda não foi aprovada. Fale com o suporte para liberar o acesso."
+      );
+      return;
+    }
+
+    if (profile.status !== "active") {
+      await blockAccess(
+        "Acesso bloqueado",
+        "Sua conta está desativada ou suspensa. Entre em contato com o suporte."
+      );
+      return;
+    }
+
+    if (mode === "admin") {
+      // Verificar se é admin no user_roles
+      const { data: roleData } = await supabase.rpc("has_role", {
+        _user_id: data.user.id,
+        _role: "admin" as const,
+      });
+      if (roleData !== true) {
+        localStorage.setItem("auth_blocked_reason", "missing_admin_permission");
+        setBlockedNotice({
+          title: "Sem permissão administrativa",
+          description:
+            "Esta conta de barbeiro não possui acesso ao painel administrativo. Se for necessário, fale com o suporte para ajustar sua permissão.",
+        });
+        await supabase.auth.signOut({ scope: 'local' });
+        toast({
+          title: "Sem permissão administrativa",
+          description: "Entre com um usuário administrador ou fale com o suporte.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Buscar barbearias onde é admin
+      const { data: links } = await supabase
+        .from("user_barbershops")
+        .select("barbershop_id, role, barbershops(id, name, slug)")
+        .eq("user_id", data.user.id)
+        .eq("role", "admin");
+
+      const adminLinks = (links || []).map((l: any) => ({
+        barbershop_id: l.barbershop_id,
+        barbershop: l.barbershops,
+      }));
+
+      if (adminLinks.length === 1) {
+        const b = adminLinks[0].barbershop;
+        setTenant(b.id, b.slug, b.name);
+        navigate(redirect || "/admin");
+      } else if (adminLinks.length > 1) {
+        const lastId = getLastBarbershopId();
+        const lastLink = lastId ? adminLinks.find(l => l.barbershop_id === lastId) : null;
+        if (lastLink) {
+          const b = lastLink.barbershop;
+          setTenant(b.id, b.slug, b.name);
+          navigate(redirect || "/admin");
+        } else {
+          navigate("/selecionar-barbearia");
+        }
+      } else {
+        // No barbershop linked — go to selection page to create or join
+        navigate("/selecionar-barbearia");
+      }
+    } else {
+      // Cliente: buscar vínculos
+      const { data: links } = await supabase
+        .from("user_barbershops")
+        .select("barbershop_id, role, barbershops(id, name, slug)")
+        .eq("user_id", data.user.id)
+        .eq("role", "client");
+
+      const clientLinks = (links || []).map((l: any) => ({
+        barbershop_id: l.barbershop_id,
+        barbershop: l.barbershops,
+      }));
+
+      if (redirect) {
+        navigate(redirect);
+      } else if (clientLinks.length === 1) {
+        const b = clientLinks[0].barbershop;
+        setTenant(b.id, b.slug, b.name);
+        navigate(`/${b.slug}`);
+      } else if (clientLinks.length > 1) {
+        const lastId = getLastBarbershopId();
+        const lastLink = lastId ? clientLinks.find(l => l.barbershop_id === lastId) : null;
+        if (lastLink) {
+          const b = lastLink.barbershop;
+          setTenant(b.id, b.slug, b.name);
+          navigate(`/${b.slug}`);
+        } else {
+          navigate("/selecionar-barbearia");
+        }
+      } else {
+        // Sem vínculo - ir para homepage com mensagem
+        toast({
+          title: "Bem-vindo!",
+          description: "Acesse o link da barbearia desejada para agendar.",
+        });
+        navigate("/");
+      }
+    }
+  };
+
+  const resetForm = () => {
+    setEmail("");
+    setPassword("");
+  };
+
+  // MFA verification handler after successful code entry
+  const handleMfaSuccess = async () => {
+    setMfaRequired(false);
+    if (!pendingLoginData) return;
+
+    // Record successful login with fingerprint after MFA
+    let fingerprint = "";
+    try {
+      fingerprint = await generateDeviceFingerprint();
+    } catch { /* best effort */ }
+    try {
+      await supabase.rpc("record_login_attempt", {
+        _email: email,
+        _success: true,
+        _ip: null,
+        _user_agent: navigator.userAgent.slice(0, 200),
+        _device_fingerprint: fingerprint,
+      });
+    } catch { /* best effort */ }
+
+    // Continue the login flow from where it paused
+    const loginMode = pendingLoginData.mode;
+    const loginUser = pendingLoginData.user;
+    setPendingLoginData(null);
+
+    // Re-check profile status
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("status")
+      .eq("user_id", loginUser.id)
+      .maybeSingle();
+
+    if (!profile || profile.status !== "active") {
+      localStorage.setItem("auth_blocked_reason", "inactive_profile");
+      await supabase.auth.signOut({ scope: "local" });
+      return;
+    }
+
+    if (loginMode === "admin") {
+      const { data: roleData } = await supabase.rpc("has_role", {
+        _user_id: loginUser.id,
+        _role: "admin" as const,
+      });
+      if (roleData) {
+        navigate(redirect || "/admin");
+      } else {
+        navigate("/selecionar-barbearia");
+      }
+    } else {
+      navigate(redirect || "/");
+    }
+  };
+
+  const handleMfaCancel = async () => {
+    setMfaRequired(false);
+    setPendingLoginData(null);
+    await supabase.auth.signOut({ scope: "local" });
+  };
+
+  if (mfaRequired) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-6">
+        <MfaVerifyStep onSuccess={handleMfaSuccess} onCancel={handleMfaCancel} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center px-6">
+      <div className="w-full max-w-md">
+        <Link to="/" className="block text-center text-3xl font-extrabold text-gradient-gold mb-8">
+          OppsEvo SaaS
+        </Link>
+
+        {/* Blocked banner */}
+        {blockedNotice && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-destructive/10 border border-destructive/30 rounded-2xl p-6 mb-6 text-center space-y-4"
+          >
+            <Shield className="h-8 w-8 text-destructive mx-auto" />
+            <div>
+              <h2 className="text-lg font-bold text-foreground">{blockedNotice.title}</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                {blockedNotice.description}
+              </p>
+            </div>
+            <Button
+              onClick={openSupport}
+              className="w-full gap-2"
+              variant="outline"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Falar com Suporte (opcional)
+            </Button>
+            <Button
+              variant="ghost"
+              className="w-full text-xs text-muted-foreground"
+              onClick={() => setBlockedNotice(null)}
+            >
+              Fechar aviso
+            </Button>
+          </motion.div>
+        )}
+
+        <AnimatePresence mode="wait">
+          {mode === "select" ? (
+            <motion.div
+              key="select"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="bg-card border border-border rounded-2xl p-8"
+            >
+              <h1 className="text-2xl font-bold text-center mb-2">Entrar</h1>
+              <p className="text-sm text-muted-foreground text-center mb-8">
+                Escolha como deseja acessar
+              </p>
+
+              <div className="space-y-4">
+                <button
+                  onClick={() => { resetForm(); setMode("client"); }}
+                  className="w-full flex items-center gap-4 p-5 rounded-xl border border-border bg-card hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
+                >
+                  <div className="w-12 h-12 shrink-0 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                    <User size={22} className="text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-foreground">Sou Cliente</p>
+                    <p className="text-xs text-muted-foreground">Agende horários e acompanhe seus agendamentos</p>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => { resetForm(); setMode("admin"); }}
+                  className="w-full flex items-center gap-4 p-5 rounded-xl border border-border bg-card hover:border-amber-500/50 hover:bg-amber-500/5 transition-all text-left group"
+                >
+                  <div className="w-12 h-12 shrink-0 rounded-full bg-amber-500/10 flex items-center justify-center group-hover:bg-amber-500/20 transition-colors">
+                    <Shield size={22} className="text-amber-500" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-foreground">Sou Administrador</p>
+                    <p className="text-xs text-muted-foreground">Acesse o painel de gestão da barbearia</p>
+                  </div>
+                </button>
+              </div>
+
+            </motion.div>
+          ) : (
+            <motion.div
+              key={mode}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="bg-card border border-border rounded-2xl p-8"
+            >
+              <button
+                onClick={() => setMode("select")}
+                className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
+              >
+                <ChevronLeft size={16} /> Voltar
+              </button>
+
+              <div className="flex items-center gap-3 mb-6">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                  mode === "admin" ? "bg-amber-500/10" : "bg-primary/10"
+                }`}>
+                  {mode === "admin" ? (
+                    <Shield size={20} className="text-amber-500" />
+                  ) : (
+                    <User size={20} className="text-primary" />
+                  )}
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold">
+                    {mode === "admin" ? "Painel Administrativo" : "Área do Cliente"}
+                  </h1>
+                  <p className="text-xs text-muted-foreground">
+                    {mode === "admin" ? "Acesso restrito a administradores" : "Entre para agendar e acompanhar"}
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <Label htmlFor="email">E-mail</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="seu@email.com"
+                    required
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="password">Senha</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    required
+                    className="mt-1"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={loading || loginCooldown > 0}
+                  className={`w-full text-primary-foreground hover:opacity-90 ${
+                    mode === "admin" ? "bg-amber-500 hover:bg-amber-600" : "bg-gradient-gold"
+                  }`}
+                >
+                  {loading
+                    ? "Entrando..."
+                    : loginCooldown > 0
+                    ? `Aguarde ${loginCooldown}s`
+                    : "Entrar"}
+                </Button>
+              </form>
+
+              <p className="text-center text-sm mt-4">
+                <Link to="/esqueci-senha" className="text-muted-foreground hover:text-primary hover:underline text-xs">
+                  Esqueci minha senha
+                </Link>
+              </p>
+
+              <p className="text-center text-sm text-muted-foreground mt-4">
+                Não tem conta?{" "}
+                <Link to="/registro" className="text-primary hover:underline font-semibold">
+                  Cadastre-se
+                </Link>
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+export default LoginPage;
