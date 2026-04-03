@@ -1,0 +1,1 @@
+ALTER TABLE public.gallery_photos ADD COLUMN IF NOT EXISTS cut_name TEXT;
