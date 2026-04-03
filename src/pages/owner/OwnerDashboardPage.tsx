@@ -311,6 +311,19 @@ const OwnerDashboardPage = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" className="gap-1 text-xs sm:text-sm" onClick={async () => {
+            toast.loading("Populando dados de teste...");
+            try {
+              const { data, error } = await supabase.functions.invoke("seed-data", { body: {} });
+              toast.dismiss();
+              if (error) { toast.error(error.message); return; }
+              if (data?.error) { toast.error(data.error); return; }
+              toast.success("Dados criados! " + (data?.results?.join(", ") || ""));
+              fetchData();
+            } catch (e: any) { toast.dismiss(); toast.error(e.message); }
+          }}>
+            <BarChart3 className="h-4 w-4" /> Popular Dados
+          </Button>
           <Button size="sm" variant="outline" className="gap-1 text-xs sm:text-sm" onClick={() => setCreateTenantOpen(true)}>
             <Plus className="h-4 w-4" /> Nova Barbearia
           </Button>
