@@ -10,17 +10,26 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import { Search, Plus, Edit2, Trash2, Phone, User } from "lucide-react";
+import { Search, Edit2, Phone, User, CheckCircle, ShieldCheck, Mail } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 
 type Client = {
   id: string;
   user_id: string;
   full_name: string;
   phone: string | null;
+  status: string;
   created_at: string;
+};
+
+const statusLabels: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
+  active: { label: "Ativo", variant: "default" },
+  pending: { label: "Pendente", variant: "secondary" },
+  pending_approval: { label: "Aguardando Aprovação", variant: "secondary" },
+  disabled: { label: "Desativado", variant: "destructive" },
 };
 
 const AdminClientsPage = () => {
@@ -32,6 +41,7 @@ const AdminClientsPage = () => {
   const [editingClient, setEditingClient] = useState<Client | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [releasing, setReleasing] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -41,7 +51,6 @@ const AdminClientsPage = () => {
   const fetchClients = async () => {
     setLoading(true);
     if (!barbershopId) { setLoading(false); return; }
-    // Get user_ids linked to this barbershop
     const { data: links } = await supabase
       .from("user_barbershops")
       .select("user_id")
@@ -56,7 +65,7 @@ const AdminClientsPage = () => {
     const userIds = links.map(l => l.user_id);
     const { data, error } = await supabase
       .from("profiles")
-      .select("*")
+      .select("id, user_id, full_name, phone, status, created_at")
       .in("user_id", userIds)
       .order("full_name");
     if (error) {
@@ -92,13 +101,6 @@ const AdminClientsPage = () => {
     setDialogOpen(true);
   };
 
-  const openNew = () => {
-    setEditingClient(null);
-    setName("");
-    setPhone("");
-    setDialogOpen(true);
-  };
-
   const handleSave = async () => {
     if (!name.trim()) {
       toast({ title: "Nome é obrigatório", variant: "destructive" });
@@ -116,15 +118,49 @@ const AdminClientsPage = () => {
       }
       toast({ title: "Cliente atualizado!" });
     }
-    // Note: creating new profiles from admin is not typical since profiles are auto-created on signup
     setDialogOpen(false);
     fetchClients();
   };
 
-  const handleDelete = async (client: Client) => {
-    // We don't delete profiles as they're linked to auth users
-    toast({ title: "Ação não permitida", description: "Perfis de clientes não podem ser excluídos diretamente.", variant: "destructive" });
+  const handleReleaseAccess = async (client: Client) => {
+    setReleasing(client.user_id);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        toast({ title: "Sessão expirada", description: "Faça login novamente.", variant: "destructive" });
+        return;
+      }
+
+      // Confirm email via edge function
+      const { data, error } = await supabase.functions.invoke("owner-actions", {
+        body: { action: "approve-user", user_id: client.user_id },
+      });
+
+      if (error) {
+        toast({ title: "Erro ao liberar acesso", description: error.message, variant: "destructive" });
+        return;
+      }
+
+      if (data?.error) {
+        toast({ title: "Erro ao liberar acesso", description: data.error, variant: "destructive" });
+        return;
+      }
+
+      toast({ title: "Acesso liberado!", description: `Email confirmado e perfil ativado para ${client.full_name}.` });
+      fetchClients();
+    } catch (err: any) {
+      toast({ title: "Erro inesperado", description: err.message, variant: "destructive" });
+    } finally {
+      setReleasing(null);
+    }
   };
+
+  const renderStatusBadge = (status: string) => {
+    const config = statusLabels[status] || { label: status, variant: "outline" as const };
+    return <Badge variant={config.variant}>{config.label}</Badge>;
+  };
+
+  const needsRelease = (status: string) => status !== "active";
 
   return (
     <div className="space-y-6">
@@ -134,7 +170,6 @@ const AdminClientsPage = () => {
 
       <Card className="bg-card border-border">
         <CardContent className="p-4 space-y-4">
-          {/* Search */}
           <div className="relative">
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -152,25 +187,25 @@ const AdminClientsPage = () => {
                 <TableRow className="border-border">
                   <TableHead>Nome</TableHead>
                   <TableHead>Telefone</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead>Cadastro</TableHead>
                   <TableHead className="text-right">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <>
-                    {[1, 2, 3].map((i) => (
-                      <TableRow key={i}>
-                        <TableCell><Skeleton className="h-8 w-32" /></TableCell>
-                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                        <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                        <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
-                      </TableRow>
-                    ))}
-                  </>
+                  [1, 2, 3].map((i) => (
+                    <TableRow key={i}>
+                      <TableCell><Skeleton className="h-8 w-32" /></TableCell>
+                      <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                      <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                      <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                    </TableRow>
+                  ))
                 ) : filteredClients.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                       Nenhum cliente encontrado.
                     </TableCell>
                   </TableRow>
@@ -195,13 +230,29 @@ const AdminClientsPage = () => {
                           <span className="text-muted-foreground text-sm">—</span>
                         )}
                       </TableCell>
+                      <TableCell>{renderStatusBadge(client.status)}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {new Date(client.created_at).toLocaleDateString("pt-BR")}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button size="icon" variant="ghost" onClick={() => openEdit(client)}>
-                          <Edit2 size={16} />
-                        </Button>
+                        <div className="flex items-center gap-1 justify-end">
+                          {needsRelease(client.status) && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="gap-1.5 text-green-600 border-green-200 hover:bg-green-50 dark:text-green-400 dark:border-green-800 dark:hover:bg-green-950"
+                              onClick={() => handleReleaseAccess(client)}
+                              disabled={releasing === client.user_id}
+                            >
+                              <Mail size={14} />
+                              <ShieldCheck size={14} />
+                              {releasing === client.user_id ? "Liberando..." : "Liberar Acesso"}
+                            </Button>
+                          )}
+                          <Button size="icon" variant="ghost" onClick={() => openEdit(client)}>
+                            <Edit2 size={16} />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
@@ -246,9 +297,26 @@ const AdminClientsPage = () => {
                       <Edit2 size={16} />
                     </Button>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Cadastro: {new Date(client.created_at).toLocaleDateString("pt-BR")}
-                  </p>
+                  <div className="flex items-center justify-between mt-3">
+                    <div className="flex items-center gap-2">
+                      {renderStatusBadge(client.status)}
+                      <span className="text-xs text-muted-foreground">
+                        {new Date(client.created_at).toLocaleDateString("pt-BR")}
+                      </span>
+                    </div>
+                    {needsRelease(client.status) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="gap-1.5 text-green-600 border-green-200 hover:bg-green-50 dark:text-green-400 dark:border-green-800 dark:hover:bg-green-950"
+                        onClick={() => handleReleaseAccess(client)}
+                        disabled={releasing === client.user_id}
+                      >
+                        <Mail size={14} />
+                        {releasing === client.user_id ? "..." : "Liberar"}
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ))
             )}
@@ -277,7 +345,7 @@ const AdminClientsPage = () => {
             </div>
             <div className="flex gap-2 justify-end">
               <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
-              <Button onClick={handleSave} className="bg-primary text-primary-foreground hover:bg-primary/90">
+              <Button onClick={handleSave}>
                 Salvar
               </Button>
             </div>
