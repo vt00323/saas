@@ -50,8 +50,8 @@ const PlansSection = () => {
   useEffect(() => {
     const fetchData = async () => {
       const [plansRes, settingsRes] = await Promise.all([
-        supabase.rpc("get_public_plans"),
-        supabase.rpc("get_public_billing_config"),
+        supabase.rpc("get_public_plans" as any),
+        supabase.rpc("get_public_billing_config" as any),
       ]);
       if (plansRes.data && Array.isArray(plansRes.data)) {
         setPlans(plansRes.data as PublicPlan[]);

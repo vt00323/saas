@@ -96,7 +96,7 @@ const CreateBarbershopPage = () => {
 
     setLoading(true);
     try {
-      const { data: result, error: createErr } = await supabase.rpc("create_barbershop", {
+      const { data: result, error: createErr } = await supabase.rpc("create_barbershop" as any, {
         _name: shopName.trim(),
         _plan_id: selectedPlan.id,
       });

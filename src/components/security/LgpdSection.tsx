@@ -78,7 +78,7 @@ const LgpdSection = () => {
     if (!user) return;
     setDeleteLoading(true);
     try {
-      const { error } = await supabase.rpc("request_account_deletion", {
+      const { error } = await supabase.rpc("request_account_deletion" as any, {
         _user_id: user.id,
       });
       if (error) throw error;

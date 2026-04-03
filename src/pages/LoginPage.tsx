@@ -110,7 +110,7 @@ const LoginPage = () => {
 
     // SECURITY LAYER 1: Check brute force protection
     try {
-      const { data: rlCheck } = await supabase.rpc("check_login_attempt", { _email: email });
+      const { data: rlCheck } = await supabase.rpc("check_login_attempt" as any, { _email: email });
       if (rlCheck) {
         const check = typeof rlCheck === "string" ? JSON.parse(rlCheck) : rlCheck;
         if (check.blocked) {
@@ -150,7 +150,7 @@ const LoginPage = () => {
         fingerprint = await generateDeviceFingerprint();
       } catch { /* best effort */ }
       try {
-        await supabase.rpc("record_login_attempt", {
+        await supabase.rpc("record_login_attempt" as any, {
           _email: email,
           _success: false,
           _ip: null,
@@ -201,7 +201,7 @@ const LoginPage = () => {
       fingerprint = await generateDeviceFingerprint();
     } catch { /* best effort */ }
     try {
-      await supabase.rpc("record_login_attempt", {
+      await supabase.rpc("record_login_attempt" as any, {
         _email: email,
         _success: true,
         _ip: null,
@@ -351,7 +351,7 @@ const LoginPage = () => {
       fingerprint = await generateDeviceFingerprint();
     } catch { /* best effort */ }
     try {
-      await supabase.rpc("record_login_attempt", {
+      await supabase.rpc("record_login_attempt" as any, {
         _email: email,
         _success: true,
         _ip: null,

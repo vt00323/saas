@@ -96,7 +96,7 @@ const OwnerMonitoringPage = () => {
   const { data: securityStats } = useQuery({
     queryKey: ["security-center-stats"],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_security_center_stats");
+      const { data, error } = await supabase.rpc("get_security_center_stats" as any);
       if (error) throw error;
       return data as SecurityCenterStats;
     },
@@ -155,7 +155,7 @@ const OwnerMonitoringPage = () => {
   const { data: healthStats } = useQuery({
     queryKey: ["system-health"],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_system_health_stats");
+      const { data, error } = await supabase.rpc("get_system_health_stats" as any);
       if (error) throw error;
       return data as HealthStats;
     },

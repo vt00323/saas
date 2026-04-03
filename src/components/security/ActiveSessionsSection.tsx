@@ -109,7 +109,7 @@ const ActiveSessionsSection = () => {
       await supabase.auth.signOut({ scope: "others" });
 
       // Log the revocation
-      await supabase.rpc("record_login_attempt", {
+      await supabase.rpc("record_login_attempt" as any, {
         _email: user?.email || "",
         _success: true,
         _ip: null,

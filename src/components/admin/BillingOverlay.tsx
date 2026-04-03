@@ -51,7 +51,7 @@ const BillingOverlay = () => {
   const { data: billingConfig } = useQuery({
     queryKey: ["public-billing-config"],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_public_billing_config" as any);
+      const { data, error } = await supabase.rpc("get_public_billing_config" as any as any);
       if (error) return null;
       return data as { pix_key: string | null; receiver_name: string | null; bank: string | null } | null;
     },

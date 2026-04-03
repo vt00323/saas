@@ -144,7 +144,7 @@ const RescheduleModal = ({
     const dateStr = selectedDate.toISOString().split("T")[0];
     const timeStr = `${selectedTime}:00`;
 
-    const { data, error } = await supabase.rpc("reschedule_appointment_secure", {
+    const { data, error } = await supabase.rpc("reschedule_appointment_secure" as any, {
       _appointment_id: appointmentId,
       _new_date: dateStr,
       _new_time: timeStr,

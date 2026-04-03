@@ -38,7 +38,7 @@ const ProductsPage = () => {
     }
     const fetchData = async () => {
       // Find barbershop by slug (uses RPC to hide billing/plan fields)
-      const { data: shopRaw } = await supabase.rpc("get_public_barbershop", { _slug: slug });
+      const { data: shopRaw } = await supabase.rpc("get_public_barbershop" as any, { _slug: slug });
       const shop = shopRaw as any;
 
       if (!shop) {
