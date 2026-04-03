@@ -1003,6 +1003,45 @@ const RegisterPage = () => {
                       )}
                     </div>
                   )}
+
+                  {/* CASH FLOW */}
+                  {paymentMethod === "cash" && (
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center"><Banknote size={20} className="text-amber-600 dark:text-amber-400" /></div>
+                        <div><h1 className="text-xl font-bold">Pagamento em Dinheiro</h1><p className="text-xs text-muted-foreground">Seu acesso será liberado após confirmação do dono</p></div>
+                      </div>
+
+                      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 space-y-2">
+                        <p className="text-sm font-medium text-amber-600 dark:text-amber-400">⚠️ Atenção</p>
+                        <p className="text-xs text-muted-foreground">
+                          Ao escolher pagamento em dinheiro, sua barbearia será criada mas o acesso ao painel ficará <strong>bloqueado</strong> até que o dono do sistema confirme o recebimento do pagamento e libere seu acesso.
+                        </p>
+                      </div>
+
+                      <div className="rounded-lg border border-border bg-card p-4 space-y-2">
+                        <p className="text-sm font-semibold text-foreground">Como funciona:</p>
+                        <ol className="list-decimal list-inside space-y-1 text-xs text-muted-foreground">
+                          <li>Sua conta será criada agora</li>
+                          <li>Entre em contato com o dono para combinar o pagamento</li>
+                          <li>Após o pagamento, o dono liberará seu acesso</li>
+                          <li>Você receberá acesso completo ao painel</li>
+                        </ol>
+                      </div>
+
+                      <Button
+                        onClick={() => {
+                          localStorage.setItem("pending_cash_payment", "true");
+                          const fakeEvent = { preventDefault: () => {} } as React.FormEvent;
+                          handleRegister(fakeEvent);
+                        }}
+                        disabled={loading}
+                        className="w-full bg-amber-500 hover:bg-amber-600 text-primary-foreground"
+                      >
+                        {loading ? (<><Loader2 className="animate-spin mr-2" size={16} /> Criando conta...</>) : "Criar conta — Pagar em Dinheiro"}
+                      </Button>
+                    </div>
+                  )}
                 </motion.div>
               ) : null}
             </AnimatePresence>
