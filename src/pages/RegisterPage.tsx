@@ -399,6 +399,21 @@ const RegisterPage = () => {
     }
 
     if (signUpData.user) {
+      // Create profile row so user appears in admin panels
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .insert({
+          user_id: signUpData.user.id,
+          full_name: fullName || "Sem nome",
+          phone: phone || null,
+          birth_date: birthDate || null,
+          status: mode === "barber" && paymentMethod === "cash" ? "pending" : "active",
+        });
+
+      if (profileError && !profileError.message.includes("duplicate")) {
+        console.error("Error creating profile:", profileError);
+      }
+
       if (mode === "client" && selectedBarbershop) {
         const { error: linkError } = await supabase
           .from("user_barbershops")

@@ -2526,6 +2526,8 @@ export type Database = {
         Args: { _user_id: string }
         Returns: string[]
       }
+      get_public_billing_config: { Args: never; Returns: Json }
+      get_public_plans: { Args: never; Returns: Json }
       get_user_barbershop_ids: { Args: { _user_id: string }; Returns: string[] }
       has_role: {
         Args: {
