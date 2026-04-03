@@ -26,8 +26,7 @@ const AdminSettingsPage = () => {
   const { barbershopId, slug: currentSlug, updateSlug } = useTenant();
   const { isAdmin } = useAuth();
   const { isOwner } = useIsOwner();
-  const isImpersonating = localStorage.getItem("owner_impersonating") === "true";
-  const canAccessCredentials = isOwner || isImpersonating;
+  const canAccessCredentials = isOwner;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [settingsId, setSettingsId] = useState<string | null>(null);

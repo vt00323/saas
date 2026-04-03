@@ -11,6 +11,50 @@ Deno.serve(async (req) => {
 
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
   const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+  // --- AUTH CHECK: require valid JWT with owner role, OR a valid cron secret ---
+  const authHeader = req.headers.get("authorization") || "";
+  const cronSecret = Deno.env.get("CRON_SECRET");
+
+  let authorized = false;
+
+  // Check cron secret first (for automated calls)
+  if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
+    authorized = true;
+  }
+
+  // Otherwise validate JWT and check for owner role
+  if (!authorized) {
+    const supabaseAuth = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY") || SUPABASE_SERVICE_ROLE_KEY);
+    const token = authHeader.replace("Bearer ", "");
+    if (!token) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { data: { user }, error } = await supabaseAuth.auth.getUser(token);
+    if (error || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Verify owner role using service role client
+    const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const { data: hasOwnerRole } = await adminClient.rpc("has_role", {
+      _user_id: user.id,
+      _role: "owner",
+    });
+    if (!hasOwnerRole) {
+      return new Response(JSON.stringify({ error: "Forbidden: owner role required" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+  }
+
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
   try {
@@ -34,7 +78,6 @@ Deno.serve(async (req) => {
       : "";
 
     if (!ownerPhone) {
-      // Log that alert could not be sent
       await supabase.from("security_logs").insert({
         action: "whatsapp_alert_failed",
         resource: "security-whatsapp-alert",
@@ -46,7 +89,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Format the alert message
     const now = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
     const meta = metadata || {};
     const eventLabels: Record<string, string> = {
@@ -59,7 +101,6 @@ Deno.serve(async (req) => {
 
     const message = `🔐 *Alerta de Segurança — OppsEvo*\n\nTipo: ${eventLabels[event_type] || event_type}\nUsuário: ${meta.email || meta.user_id || "N/A"}\nIP: ${meta.ip || "N/A"}\nData: ${now}\n\nAcesse o painel para mais detalhes.`;
 
-    // Find any active Evolution API integration to send the message
     const { data: integrations } = await supabase
       .from("integrations")
       .select("config, barbershop_id")
@@ -92,7 +133,6 @@ Deno.serve(async (req) => {
 
       const success = res.ok;
 
-      // Log the result
       await supabase.from("security_logs").insert({
         action: success ? "whatsapp_alert_sent" : "whatsapp_alert_failed",
         resource: "security-whatsapp-alert",
