@@ -69,6 +69,7 @@ const OwnerTenantsPage = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value="pending_approval">Aguardando Aprovação</SelectItem>
                 <SelectItem value="trial">Trial</SelectItem>
                 <SelectItem value="active">Ativo</SelectItem>
                 <SelectItem value="past_due">Em Atraso</SelectItem>
