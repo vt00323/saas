@@ -131,6 +131,7 @@ const LoginPage = () => {
     e.preventDefault();
     if (loginCooldown > 0) return;
     setLoading(true);
+    isLoggingInRef.current = true;
     localStorage.setItem("last_login_mode", mode);
 
     const blockAccess = async (title: string, description: string) => {
