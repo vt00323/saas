@@ -10,6 +10,7 @@ import RequireApproval from "@/components/RequireApproval";
 import { useInactivityTimeout } from "@/hooks/useInactivityTimeout";
 import OfflineBanner from "@/components/OfflineBanner";
 import CursorTrail from "@/components/CursorTrail";
+import CookieConsent from "@/components/CookieConsent";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
