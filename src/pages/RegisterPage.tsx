@@ -407,7 +407,7 @@ const RegisterPage = () => {
           full_name: fullName || "Sem nome",
           phone: phone || null,
           birth_date: birthDate || null,
-          status: mode === "barber" && paymentMethod === "cash" ? "pending" : "active",
+          status: mode === "barber" && paymentMethod === "cash" ? "pending_approval" : "active",
         });
 
       if (profileError && !profileError.message.includes("duplicate")) {
