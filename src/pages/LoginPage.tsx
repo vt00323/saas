@@ -41,6 +41,7 @@ const LoginPage = () => {
   const [blockedNotice, setBlockedNotice] = useState<BlockedNotice | null>(null);
   const [mfaRequired, setMfaRequired] = useState(false);
   const [pendingLoginData, setPendingLoginData] = useState<any>(null);
+  const isLoggingInRef = useRef(false);
   const supportWhatsApp = "5500000000000";
 
   // Redirecionar se já estiver logado (aguardar loading para evitar race condition)
