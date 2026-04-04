@@ -38,21 +38,33 @@ const LoginPage = () => {
   // Redirecionar se já estiver logado (aguardar loading para evitar race condition)
   useEffect(() => {
     if (!authLoading && user) {
-      // Check if user is owner — redirect to owner panel, not admin
-      const checkOwnerRedirect = async () => {
+      const checkRedirect = async () => {
         const { data: isOwnerRole } = await supabase.rpc("has_role", {
           _user_id: user.id,
           _role: "owner" as const,
         });
         if (isOwnerRole) {
           navigate(redirect || "/owner");
-        } else if (isAdmin) {
+          return;
+        }
+        if (isAdmin) {
           navigate(redirect || "/admin");
+          return;
+        }
+        // Check if user has any barbershop links
+        const { data: links } = await supabase
+          .from("user_barbershops")
+          .select("barbershop_id")
+          .eq("user_id", user.id)
+          .limit(1);
+        if (!links || links.length === 0) {
+          // New user without barbershop — send to setup flow
+          navigate("/selecionar-barbearia");
         } else {
           navigate(redirect || "/");
         }
       };
-      checkOwnerRedirect();
+      checkRedirect();
     }
   }, [user, isAdmin, authLoading, navigate, redirect]);
 
@@ -249,6 +261,20 @@ const LoginPage = () => {
         _user_id: data.user.id,
         _role: "admin" as const,
       });
+
+      // Check if user has any barbershop links
+      const { data: allLinks } = await supabase
+        .from("user_barbershops")
+        .select("barbershop_id")
+        .eq("user_id", data.user.id)
+        .limit(1);
+
+      // If no role AND no barbershop, user is new — send to create barbershop
+      if (roleData !== true && (!allLinks || allLinks.length === 0)) {
+        navigate("/selecionar-barbearia");
+        return;
+      }
+
       if (roleData !== true) {
         localStorage.setItem("auth_blocked_reason", "missing_admin_permission");
         setBlockedNotice({
@@ -325,12 +351,8 @@ const LoginPage = () => {
           navigate("/selecionar-barbearia");
         }
       } else {
-        // Sem vínculo - ir para homepage com mensagem
-        toast({
-          title: "Bem-vindo!",
-          description: "Acesse o link da barbearia desejada para agendar.",
-        });
-        navigate("/");
+        // Sem vínculo - ir para seleção/criação de barbearia
+        navigate("/selecionar-barbearia");
       }
     }
   };
