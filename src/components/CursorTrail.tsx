@@ -28,6 +28,14 @@ const CursorTrail = () => {
     };
     window.addEventListener("mousemove", onMove);
 
+    const getColor = () => {
+      const raw = getComputedStyle(document.documentElement)
+        .getPropertyValue("--primary")
+        .trim();
+      // raw = "217 91% 60%"
+      return raw;
+    };
+
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -35,6 +43,8 @@ const CursorTrail = () => {
       if (points.current.length > TRAIL_LENGTH) {
         points.current.length = TRAIL_LENGTH;
       }
+
+      const hsl = getColor();
 
       for (let i = points.current.length - 1; i >= 0; i--) {
         const p = points.current[i];
@@ -44,7 +54,7 @@ const CursorTrail = () => {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, size / 2, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(var(--primary), ${alpha * 0.6})`;
+        ctx.fillStyle = `hsla(${hsl} / ${alpha * 0.7})`;
         ctx.fill();
       }
 
