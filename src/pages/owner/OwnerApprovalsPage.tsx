@@ -84,17 +84,11 @@ const OwnerApprovalsPage = () => {
   const approveUser = async (userId: string, fullName: string) => {
     setActionLoading(`user-${userId}`);
     try {
-      // Confirm email + activate via owner-actions edge function
-      const { error: confirmErr } = await supabase.functions.invoke("owner-actions", {
-        body: { action: "confirm-user-email", user_id: userId },
+      // approve-user already confirms email + sets profile to active
+      const { error } = await supabase.functions.invoke("owner-actions", {
+        body: { action: "approve-user", user_id: userId },
       });
-      if (confirmErr) throw confirmErr;
-
-      // Update profile status
-      const { error: profileErr } = await supabase.functions.invoke("owner-actions", {
-        body: { action: "update-profile-status", user_id: userId, status: "active" },
-      });
-      if (profileErr) throw profileErr;
+      if (error) throw error;
 
       setUsers((prev) => prev.filter((u) => u.user_id !== userId));
       toast.success(`Usuário "${fullName}" aprovado e e-mail confirmado!`);
