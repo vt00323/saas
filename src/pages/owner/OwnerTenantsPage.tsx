@@ -30,6 +30,7 @@ const OwnerTenantsPage = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [approvingId, setApprovingId] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
