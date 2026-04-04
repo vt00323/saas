@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TenantStatusBadge } from "@/components/owner/TenantStatusBadge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Building2, Search, Eye } from "lucide-react";
+import { Building2, Search, Eye, CheckCircle } from "lucide-react";
+import { toast } from "sonner";
 import { format } from "date-fns";
 
 type Tenant = {
