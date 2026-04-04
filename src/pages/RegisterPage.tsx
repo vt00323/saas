@@ -10,6 +10,7 @@ import { Store, CheckCircle2, Scissors, User, Building2, ArrowRight, QrCode, Loa
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { savePendingBarbershopSetup } from "@/lib/pendingBarbershopSetup";
 
 declare global {
   interface Window {

@@ -11,6 +11,7 @@ import { useTenant, getLastBarbershopId } from "@/contexts/TenantContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { generateDeviceFingerprint } from "@/lib/deviceFingerprint";
 import MfaVerifyStep from "@/components/security/MfaVerifyStep";
+import { getPendingBarbershopSetup } from "@/lib/pendingBarbershopSetup";
 
 type LoginMode = "select" | "client" | "admin";
 
