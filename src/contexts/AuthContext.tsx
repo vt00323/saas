@@ -58,10 +58,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     };
 
-    const blockAndSignOut = async () => {
+    const blockAndSignOut = async (reason: string = "inactive_profile") => {
       clearStoredRouteAccessState();
-      localStorage.setItem("auth_blocked_reason", "inactive_profile");
+      localStorage.setItem("auth_blocked_reason", reason);
+      setSession(null);
+      setUser(null);
       await supabase.auth.signOut({ scope: "local" });
+
+      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+        window.location.assign("/login");
+      }
     };
 
     const fetchAccessState = async (userId: string, options?: { silent?: boolean }) => {
@@ -92,9 +98,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
 
-        // Disabled and pending users stay signed in so RequireApproval
-        // can show an appropriate blocked/pending screen
-        if (status === "disabled" || status === "pending" || status === "pending_approval") {
+        if (status === "disabled") {
+          clearDerivedAuthState();
+          setProfileStatus(status);
+          await blockAndSignOut("disabled_profile");
+          return;
+        }
+
+        // Pending users stay signed in so RequireApproval can show
+        // the waiting-for-approval screen on protected routes.
+        if (status === "pending" || status === "pending_approval") {
           clearDerivedAuthState();
           setProfileStatus(status);
           if (!silent && isMounted) setLoading(false);
