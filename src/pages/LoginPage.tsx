@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -41,11 +41,12 @@ const LoginPage = () => {
   const [blockedNotice, setBlockedNotice] = useState<BlockedNotice | null>(null);
   const [mfaRequired, setMfaRequired] = useState(false);
   const [pendingLoginData, setPendingLoginData] = useState<any>(null);
+  const isLoggingInRef = useRef(false);
   const supportWhatsApp = "5500000000000";
 
   // Redirecionar se já estiver logado (aguardar loading para evitar race condition)
   useEffect(() => {
-    if (!authLoading && user) {
+    if (!authLoading && user && !isLoggingInRef.current) {
       const checkRedirect = async () => {
         const { data: isOwnerRole } = await supabase.rpc("has_role", {
           _user_id: user.id,
@@ -130,6 +131,7 @@ const LoginPage = () => {
     e.preventDefault();
     if (loginCooldown > 0) return;
     setLoading(true);
+    isLoggingInRef.current = true;
     localStorage.setItem("last_login_mode", mode);
 
     const blockAccess = async (title: string, description: string) => {
@@ -138,6 +140,8 @@ const LoginPage = () => {
       await supabase.auth.signOut({ scope: "local" });
       toast({ title, description, variant: "destructive" });
     };
+
+    try {
 
     // SECURITY LAYER 1: Check brute force protection
     try {
@@ -390,6 +394,9 @@ const LoginPage = () => {
         // Sem vínculo - ir para seleção/criação de barbearia
         navigate("/selecionar-barbearia");
       }
+    }
+    } finally {
+      isLoggingInRef.current = false;
     }
   };
 
