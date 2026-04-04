@@ -14,7 +14,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { useTenant, getLastBarbershopId } from "@/contexts/TenantContext";
+import { useTenant, getLastBarbershopId, clearStoredRouteAccessState } from "@/contexts/TenantContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { generateDeviceFingerprint } from "@/lib/deviceFingerprint";
 import MfaVerifyStep from "@/components/security/MfaVerifyStep";
@@ -36,7 +36,7 @@ const LoginPage = () => {
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get("redirect");
   const { toast } = useToast();
-  const { setTenant } = useTenant();
+  const { setTenant, clearTenant } = useTenant();
   const { user, isAdmin, loading: authLoading } = useAuth();
   const [blockedNotice, setBlockedNotice] = useState<BlockedNotice | null>(null);
   const [mfaRequired, setMfaRequired] = useState(false);
@@ -44,8 +44,16 @@ const LoginPage = () => {
   const isLoggingInRef = useRef(false);
   const supportWhatsApp = "5500000000000";
 
+  const signOutAndResetAccess = async () => {
+    clearTenant();
+    clearStoredRouteAccessState();
+    await supabase.auth.signOut({ scope: "local" });
+  };
+
   // Redirecionar se já estiver logado (aguardar loading para evitar race condition)
   useEffect(() => {
+    if (blockedNotice || localStorage.getItem("auth_blocked_reason")) return;
+
     if (!authLoading && user && !isLoggingInRef.current) {
       const checkRedirect = async () => {
         const { data: isOwnerRole } = await supabase.rpc("has_role", {
@@ -53,7 +61,9 @@ const LoginPage = () => {
           _role: "owner" as const,
         });
         if (isOwnerRole) {
-          navigate(redirect || "/owner");
+          clearTenant();
+          clearStoredRouteAccessState();
+          navigate(redirect || "/owner", { replace: true });
           return;
         }
         if (isAdmin) {
@@ -85,7 +95,7 @@ const LoginPage = () => {
       };
       checkRedirect();
     }
-  }, [user, isAdmin, authLoading, navigate, redirect]);
+  }, [user, isAdmin, authLoading, navigate, redirect, blockedNotice, clearTenant]);
 
   useEffect(() => {
     const blockedReason = localStorage.getItem("auth_blocked_reason");
@@ -137,7 +147,7 @@ const LoginPage = () => {
     const blockAccess = async (title: string, description: string) => {
       localStorage.setItem("auth_blocked_reason", "inactive_profile");
       setBlockedNotice({ title, description });
-      await supabase.auth.signOut({ scope: "local" });
+      await signOutAndResetAccess();
       toast({ title, description, variant: "destructive" });
     };
 
@@ -173,6 +183,8 @@ const LoginPage = () => {
     }
 
     // Encerrar sessão existente antes de novo login
+    clearTenant();
+    clearStoredRouteAccessState();
     await supabase.auth.signOut({ scope: 'local' });
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -275,7 +287,7 @@ const LoginPage = () => {
         description:
           "Sua conta foi bloqueada pelo proprietário do sistema. Você não pode acessar até que seu acesso seja restabelecido. Entre em contato com o suporte para mais informações.",
       });
-      await supabase.auth.signOut({ scope: "local" });
+      await signOutAndResetAccess();
       return;
     }
 
@@ -286,7 +298,7 @@ const LoginPage = () => {
         description:
           "Sua conta ainda não foi aprovada pelo administrador. Aguarde a liberação do acesso ou entre em contato com o suporte.",
       });
-      await supabase.auth.signOut({ scope: "local" });
+      await signOutAndResetAccess();
       return;
     }
 
@@ -302,11 +314,23 @@ const LoginPage = () => {
       const pendingSetup = getPendingBarbershopSetup();
       const hasPendingBarbershop = !!pendingSetup && (!pendingSetup.userId || pendingSetup.userId === data.user.id);
 
-      // Verificar se é admin no user_roles
-      const { data: roleData } = await supabase.rpc("has_role", {
-        _user_id: data.user.id,
-        _role: "admin" as const,
-      });
+      const [{ data: isOwnerRole }, { data: roleData }] = await Promise.all([
+        supabase.rpc("has_role", {
+          _user_id: data.user.id,
+          _role: "owner" as const,
+        }),
+        supabase.rpc("has_role", {
+          _user_id: data.user.id,
+          _role: "admin" as const,
+        }),
+      ]);
+
+      if (isOwnerRole === true) {
+        clearTenant();
+        clearStoredRouteAccessState();
+        navigate("/owner", { replace: true });
+        return;
+      }
 
       // Check if user has any barbershop links
       const { data: allLinks } = await supabase
@@ -328,7 +352,7 @@ const LoginPage = () => {
           description:
             "Esta conta de barbeiro não possui acesso ao painel administrativo. Se for necessário, fale com o suporte para ajustar sua permissão.",
         });
-        await supabase.auth.signOut({ scope: 'local' });
+        await signOutAndResetAccess();
         toast({
           title: "Sem permissão administrativa",
           description: "Entre com um usuário administrador ou fale com o suporte.",
@@ -444,7 +468,7 @@ const LoginPage = () => {
       .maybeSingle();
 
     if (!profile) {
-      await supabase.auth.signOut({ scope: "local" });
+      await signOutAndResetAccess();
       return;
     }
     if (profile.status === "disabled") {
@@ -452,7 +476,7 @@ const LoginPage = () => {
         title: "Conta Suspensa",
         description: "Sua conta foi bloqueada pelo proprietário do sistema. Entre em contato com o suporte.",
       });
-      await supabase.auth.signOut({ scope: "local" });
+      await signOutAndResetAccess();
       return;
     }
     if (profile.status === "pending" || profile.status === "pending_approval") {
@@ -460,21 +484,32 @@ const LoginPage = () => {
         title: "Aguardando Aprovação",
         description: "Sua conta ainda não foi aprovada. Aguarde ou entre em contato com o suporte.",
       });
-      await supabase.auth.signOut({ scope: "local" });
+      await signOutAndResetAccess();
       return;
     }
     if (profile.status !== "active") {
       localStorage.setItem("auth_blocked_reason", "inactive_profile");
-      await supabase.auth.signOut({ scope: "local" });
+      await signOutAndResetAccess();
       return;
     }
 
     if (loginMode === "admin") {
-      const { data: roleData } = await supabase.rpc("has_role", {
-        _user_id: loginUser.id,
-        _role: "admin" as const,
-      });
-      if (roleData) {
+      const [{ data: isOwnerRole }, { data: roleData }] = await Promise.all([
+        supabase.rpc("has_role", {
+          _user_id: loginUser.id,
+          _role: "owner" as const,
+        }),
+        supabase.rpc("has_role", {
+          _user_id: loginUser.id,
+          _role: "admin" as const,
+        }),
+      ]);
+
+      if (isOwnerRole) {
+        clearTenant();
+        clearStoredRouteAccessState();
+        navigate("/owner", { replace: true });
+      } else if (roleData) {
         navigate(redirect || "/admin");
       } else {
         navigate("/selecionar-barbearia");
