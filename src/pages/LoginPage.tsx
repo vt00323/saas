@@ -258,35 +258,25 @@ const LoginPage = () => {
       return;
     }
 
-    // For disabled users, show blocked popup on login page with support contact
+    // For disabled users, show blocked dialog on login page
     if (profile.status === "disabled") {
-      await supabase.auth.signOut({ scope: "local" });
       setBlockedNotice({
         title: "Conta Suspensa",
         description:
           "Sua conta foi bloqueada pelo proprietário do sistema. Você não pode acessar até que seu acesso seja restabelecido. Entre em contato com o suporte para mais informações.",
       });
-      toast({
-        title: "Conta Suspensa",
-        description: "Sua conta foi bloqueada. Entre em contato com o suporte.",
-        variant: "destructive",
-      });
+      await supabase.auth.signOut({ scope: "local" });
       return;
     }
 
-    // For pending users, show pending popup
+    // For pending users, show pending dialog
     if (profile.status === "pending" || profile.status === "pending_approval") {
-      await supabase.auth.signOut({ scope: "local" });
       setBlockedNotice({
         title: "Aguardando Aprovação",
         description:
           "Sua conta ainda não foi aprovada pelo administrador. Aguarde a liberação do acesso ou entre em contato com o suporte.",
       });
-      toast({
-        title: "Aguardando Aprovação",
-        description: "Sua conta está pendente de aprovação.",
-        variant: "destructive",
-      });
+      await supabase.auth.signOut({ scope: "local" });
       return;
     }
 
