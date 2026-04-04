@@ -126,7 +126,18 @@ const OwnerTenantsPage = () => {
                       <TableCell><TenantStatusBadge status={t.status} /></TableCell>
                       <TableCell className="text-sm">{t.trial_ends_at ? format(new Date(t.trial_ends_at), "dd/MM/yyyy") : "—"}</TableCell>
                       <TableCell className="text-sm">{t.billing_due_date ? format(new Date(t.billing_due_date), "dd/MM/yyyy") : "—"}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right space-x-2">
+                        {t.status === "pending_approval" && (
+                          <Button
+                            size="sm"
+                            variant="default"
+                            disabled={approvingId === t.id}
+                            onClick={() => handleApprove(t.id, t.name)}
+                          >
+                            <CheckCircle className="h-4 w-4 mr-1" />
+                            {approvingId === t.id ? "Aprovando..." : "Aprovar"}
+                          </Button>
+                        )}
                         <Button size="sm" variant="outline" onClick={() => navigate(`/owner/tenant/${t.id}`)}>
                           <Eye className="h-4 w-4 mr-1" /> Detalhes
                         </Button>
