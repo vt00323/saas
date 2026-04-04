@@ -261,6 +261,20 @@ const LoginPage = () => {
         _user_id: data.user.id,
         _role: "admin" as const,
       });
+
+      // Check if user has any barbershop links
+      const { data: allLinks } = await supabase
+        .from("user_barbershops")
+        .select("barbershop_id")
+        .eq("user_id", data.user.id)
+        .limit(1);
+
+      // If no role AND no barbershop, user is new — send to create barbershop
+      if (roleData !== true && (!allLinks || allLinks.length === 0)) {
+        navigate("/selecionar-barbearia");
+        return;
+      }
+
       if (roleData !== true) {
         localStorage.setItem("auth_blocked_reason", "missing_admin_permission");
         setBlockedNotice({
