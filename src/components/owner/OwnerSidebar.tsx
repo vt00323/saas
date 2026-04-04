@@ -3,7 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Building2, CreditCard, Receipt, TrendingUp,
   Package, BarChart3, FileText, Settings, LogOut, Shield, Menu, X, Users, Activity, Bell,
-  PanelLeftClose, PanelLeftOpen, Tag
+  PanelLeftClose, PanelLeftOpen, Tag, ClipboardCheck
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ const sections: NavSection[] = [
     label: "CONTROL",
     items: [
       { to: "/owner", label: "Dashboard", icon: LayoutDashboard, end: true },
+      { to: "/owner/aprovacoes", label: "Aprovações", icon: ClipboardCheck },
     ],
   },
   {

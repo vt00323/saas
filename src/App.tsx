@@ -73,6 +73,7 @@ import OwnerClientsInsightsPage from "./pages/owner/OwnerClientsInsightsPage";
 import OwnerReportsPage from "./pages/owner/OwnerReportsPage";
 import OwnerMonitoringPage from "./pages/owner/OwnerMonitoringPage";
 import OwnerAlertsPage from "./pages/owner/OwnerAlertsPage";
+import OwnerApprovalsPage from "./pages/owner/OwnerApprovalsPage";
 
 // Backward compatibility: redirect /b/:slug/* to /:slug/*
 const SlugRedirect = () => {
@@ -170,6 +171,7 @@ const App = () => (
                 <Route path="clientes" element={<OwnerClientsInsightsPage />} />
                 <Route path="relatorios" element={<OwnerReportsPage />} />
                 <Route path="avisos" element={<OwnerAlertsPage />} />
+                <Route path="aprovacoes" element={<OwnerApprovalsPage />} />
               </Route>
 
               {/* Redirect /b/:slug/* para /:slug/* (compatibilidade retroativa) */}
