@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TenantStatusBadge } from "@/components/owner/TenantStatusBadge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Building2, Search, Eye } from "lucide-react";
+import { Building2, Search, Eye, CheckCircle } from "lucide-react";
+import { toast } from "sonner";
 import { format } from "date-fns";
 
 type Tenant = {
@@ -29,6 +30,7 @@ const OwnerTenantsPage = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [approvingId, setApprovingId] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -48,6 +50,23 @@ const OwnerTenantsPage = () => {
     const matchStatus = statusFilter === "all" || t.status === statusFilter;
     return matchSearch && matchStatus;
   });
+
+  const handleApprove = async (tenantId: string, tenantName: string) => {
+    setApprovingId(tenantId);
+    try {
+      const { error } = await supabase
+        .from("barbershops")
+        .update({ status: "active" })
+        .eq("id", tenantId);
+      if (error) throw error;
+      setTenants((prev) => prev.map((t) => t.id === tenantId ? { ...t, status: "active" } : t));
+      toast.success(`Barbearia "${tenantName}" aprovada com sucesso!`);
+    } catch (err: any) {
+      toast.error("Erro ao aprovar: " + (err.message || "Erro desconhecido"));
+    } finally {
+      setApprovingId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -107,7 +126,18 @@ const OwnerTenantsPage = () => {
                       <TableCell><TenantStatusBadge status={t.status} /></TableCell>
                       <TableCell className="text-sm">{t.trial_ends_at ? format(new Date(t.trial_ends_at), "dd/MM/yyyy") : "—"}</TableCell>
                       <TableCell className="text-sm">{t.billing_due_date ? format(new Date(t.billing_due_date), "dd/MM/yyyy") : "—"}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right space-x-2">
+                        {t.status === "pending_approval" && (
+                          <Button
+                            size="sm"
+                            variant="default"
+                            disabled={approvingId === t.id}
+                            onClick={() => handleApprove(t.id, t.name)}
+                          >
+                            <CheckCircle className="h-4 w-4 mr-1" />
+                            {approvingId === t.id ? "Aprovando..." : "Aprovar"}
+                          </Button>
+                        )}
                         <Button size="sm" variant="outline" onClick={() => navigate(`/owner/tenant/${t.id}`)}>
                           <Eye className="h-4 w-4 mr-1" /> Detalhes
                         </Button>
