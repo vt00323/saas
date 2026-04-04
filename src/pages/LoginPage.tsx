@@ -268,6 +268,9 @@ const LoginPage = () => {
     }
 
     if (mode === "admin") {
+      const pendingSetup = getPendingBarbershopSetup();
+      const hasPendingBarbershop = !!pendingSetup && (!pendingSetup.userId || pendingSetup.userId === data.user.id);
+
       // Verificar se é admin no user_roles
       const { data: roleData } = await supabase.rpc("has_role", {
         _user_id: data.user.id,
@@ -281,9 +284,9 @@ const LoginPage = () => {
         .eq("user_id", data.user.id)
         .limit(1);
 
-      // If no role AND no barbershop, user is new — send to create barbershop
+      // If no role AND no barbershop, user is new — open creation flow directly
       if (roleData !== true && (!allLinks || allLinks.length === 0)) {
-        navigate("/selecionar-barbearia");
+        navigate(hasPendingBarbershop ? "/selecionar-barbearia" : "/criar-barbearia");
         return;
       }
 

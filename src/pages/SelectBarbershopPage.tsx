@@ -49,7 +49,27 @@ const SelectBarbershopPage = () => {
         return false;
       }
 
-      if (!pendingSetup.planId) {
+      let resolvedPlanId = pendingSetup.planId ?? null;
+
+      if (!resolvedPlanId) {
+        const { data: activePlans } = await supabase
+          .from("plans")
+          .select("id, name, price, recommended")
+          .eq("is_active", true)
+          .order("price", { ascending: true });
+
+        const matchedPlan = (activePlans || []).find((plan) => {
+          const sameName = pendingSetup.selectedPlanName ? plan.name === pendingSetup.selectedPlanName : false;
+          const samePrice = typeof pendingSetup.selectedPlanPrice === "number"
+            ? Number(plan.price) === Number(pendingSetup.selectedPlanPrice)
+            : false;
+          return sameName || samePrice;
+        }) ?? (activePlans || []).find((plan) => plan.recommended) ?? activePlans?.[0];
+
+        resolvedPlanId = matchedPlan?.id ?? null;
+      }
+
+      if (!resolvedPlanId) {
         navigate("/criar-barbearia", { replace: true });
         return true;
       }
@@ -59,7 +79,7 @@ const SelectBarbershopPage = () => {
       try {
         const { data: result, error: createErr } = await supabase.rpc("create_barbershop" as any, {
           _name: pendingSetup.shopName.trim(),
-          _plan_id: pendingSetup.planId,
+          _plan_id: resolvedPlanId,
         });
 
         if (createErr) throw createErr;
