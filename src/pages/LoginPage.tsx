@@ -17,6 +17,7 @@ import {
 import { useTenant, getLastBarbershopId, clearStoredRouteAccessState } from "@/contexts/TenantContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { generateDeviceFingerprint } from "@/lib/deviceFingerprint";
+import { clearSupabaseAuthStorage } from "@/lib/authStorage";
 import MfaVerifyStep from "@/components/security/MfaVerifyStep";
 import { getPendingBarbershopSetup } from "@/lib/pendingBarbershopSetup";
 
@@ -39,7 +40,7 @@ const LoginPage = () => {
   const redirect = searchParams.get("redirect");
   const { toast } = useToast();
   const { setTenant, clearTenant } = useTenant();
-  const { user, isAdmin, loading: authLoading } = useAuth();
+  const { user, isAdmin, loading: authLoading, isApproved } = useAuth();
   const [blockedNotice, setBlockedNotice] = useState<BlockedNotice | null>(null);
   const [mfaRequired, setMfaRequired] = useState(false);
   const [pendingLoginData, setPendingLoginData] = useState<any>(null);
@@ -49,14 +50,19 @@ const LoginPage = () => {
   const signOutAndResetAccess = async () => {
     clearTenant();
     clearStoredRouteAccessState();
-    await supabase.auth.signOut({ scope: "local" });
+
+    try {
+      await supabase.auth.signOut({ scope: "global" });
+    } finally {
+      clearSupabaseAuthStorage();
+    }
   };
 
   // Redirecionar se já estiver logado (aguardar loading para evitar race condition)
   useEffect(() => {
     if (blockedNotice || localStorage.getItem("auth_blocked_reason")) return;
 
-    if (!authLoading && user && !isLoggingInRef.current) {
+    if (!authLoading && user && isApproved && !isLoggingInRef.current) {
       const checkRedirect = async () => {
         const { data: isOwnerRole } = await supabase.rpc("has_role", {
           _user_id: user.id,
@@ -97,7 +103,7 @@ const LoginPage = () => {
       };
       checkRedirect();
     }
-  }, [user, isAdmin, authLoading, navigate, redirect, blockedNotice, clearTenant]);
+  }, [user, isAdmin, isApproved, authLoading, navigate, redirect, blockedNotice, clearTenant]);
 
   useEffect(() => {
     const blockedReason = localStorage.getItem("auth_blocked_reason");

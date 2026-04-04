@@ -16,12 +16,14 @@ const sectionLabel = "text-[11px] font-semibold uppercase tracking-wider text-mu
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { user, roles, signOut, loading: authLoading } = useAuth();
+  const { user, roles, signOut, loading: authLoading, isApproved } = useAuth();
   const { isAdmin, loading: roleLoading } = useIsAdmin();
   const { theme, toggleTheme } = useTheme();
   const { slug, clearTenant } = useTenant();
   const isLoading = authLoading || roleLoading;
   const isOwner = roles.includes("owner");
+  const hasActiveUser = !!user && isApproved && !isLoading;
+  const showGuestNav = !hasActiveUser && !isLoading;
 
   const close = () => setIsOpen(false);
   const handleSignOut = async () => {
@@ -32,6 +34,7 @@ const Navbar = () => {
   };
 
   const clientBasePath = slug ? `/${slug}` : "";
+  const clientSchedulePath = slug ? `${clientBasePath}/agendar` : "/selecionar-barbearia";
 
   const userInitials = user?.user_metadata?.full_name
     ? user.user_metadata.full_name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase()
@@ -48,7 +51,7 @@ const Navbar = () => {
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-6">
-          {!user && !isLoading && (
+          {showGuestNav && (
             <>
               <a href="#recursos" className={linkClass}>Recursos</a>
               <a href="#como-funciona" className={linkClass}>Como Funciona</a>
@@ -57,15 +60,15 @@ const Navbar = () => {
             </>
           )}
 
-          {user && !isLoading && !isAdmin && (
+          {hasActiveUser && !isAdmin && (
             <>
-              <Link to={`${clientBasePath}/agendar`} className={linkClass}>Agendar</Link>
+              <Link to={clientSchedulePath} className={linkClass}>Agendar</Link>
               <Link to="/meus-agendamentos" className={linkClass}>Meus Agendamentos</Link>
               <Link to="/meu-perfil" className={linkClass}>Meu Perfil</Link>
             </>
           )}
 
-          {user && !isLoading && isAdmin && !isOwner && (
+          {hasActiveUser && isAdmin && !isOwner && (
             <>
               <Link to="/admin" className={`${linkClass} font-semibold`}>Dashboard</Link>
               <Link to="/admin/agendamentos" className={linkClass}>Agendamentos</Link>
@@ -76,7 +79,7 @@ const Navbar = () => {
             </>
           )}
 
-          {user && !isLoading && isOwner && (
+          {hasActiveUser && isOwner && (
             <>
               <Link to="/owner" className={`${linkClass} font-semibold`}>Painel Owner</Link>
               <Link to="/owner/tenants" className={linkClass}>Tenants</Link>
@@ -93,7 +96,7 @@ const Navbar = () => {
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
-          {!isLoading && user ? (
+          {!isLoading && hasActiveUser ? (
             <button onClick={handleSignOut} className={linkClass}>Sair</button>
           ) : !isLoading ? (
             <>
@@ -131,7 +134,7 @@ const Navbar = () => {
           >
             <div className="px-6 py-4 flex flex-col gap-1">
               {/* User profile header when logged in */}
-              {user && !isLoading && (
+              {hasActiveUser && (
                 <div className="flex items-center gap-3 pb-3 mb-2 border-b border-border">
                   <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-sm font-bold text-primary">
                     {userInitials}
@@ -144,7 +147,7 @@ const Navbar = () => {
               )}
 
               {/* Visitor menu */}
-              {!user && !isLoading && (
+              {showGuestNav && (
                 <>
                   <a href="#recursos" className={mobileLinkClass} onClick={close}>Recursos</a>
                   <a href="#como-funciona" className={mobileLinkClass} onClick={close}>Como Funciona</a>
@@ -159,9 +162,9 @@ const Navbar = () => {
               )}
 
               {/* Client menu */}
-              {user && !isLoading && !isAdmin && (
+              {hasActiveUser && !isAdmin && (
                 <>
-                  <Link to={`${clientBasePath}/agendar`} className={mobileLinkClass} onClick={close}>
+                  <Link to={clientSchedulePath} className={mobileLinkClass} onClick={close}>
                     <CalendarDays size={16} /> Agendar
                   </Link>
                   <Link to="/meus-agendamentos" className={mobileLinkClass} onClick={close}>
@@ -179,7 +182,7 @@ const Navbar = () => {
               )}
 
               {/* Admin menu (not owner) */}
-              {user && !isLoading && isAdmin && !isOwner && (
+              {hasActiveUser && isAdmin && !isOwner && (
                 <>
                   <p className={sectionLabel}>Sistema</p>
                   <Link to="/admin" className={mobileLinkClass} onClick={close}>
@@ -212,7 +215,7 @@ const Navbar = () => {
               )}
 
               {/* Owner menu */}
-              {user && !isLoading && isOwner && (
+              {hasActiveUser && isOwner && (
                 <>
                   <p className={sectionLabel}>Owner Panel</p>
                   <Link to="/owner" className={mobileLinkClass} onClick={close}>

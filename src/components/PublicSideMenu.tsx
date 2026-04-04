@@ -25,11 +25,12 @@ interface PublicSideMenuProps {
 
 const PublicSideMenu = ({ open, onClose, shopName, logoUrl, menuItems, slug }: PublicSideMenuProps) => {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user, signOut, loading, isApproved } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   const resolvedSlug = slug || localStorage.getItem("tenant_slug") || "";
   const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  const hasActiveUser = !!user && isApproved && !loading;
 
   const handleLogout = async () => {
     onClose();
@@ -81,7 +82,7 @@ const PublicSideMenu = ({ open, onClose, shopName, logoUrl, menuItems, slug }: P
                 </button>
               ))}
 
-              {user ? (
+              {hasActiveUser ? (
                 <>
                   <div className="border-t border-border my-3" />
                   <button

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 import { clearStoredRouteAccessState } from "./TenantContext";
+import { clearSupabaseAuthStorage } from "@/lib/authStorage";
 
 export type AppRole = "admin" | "owner" | "staff" | "user" | "moderator";
 
@@ -59,11 +60,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const blockAndSignOut = async (reason: string = "inactive_profile") => {
+      stopAccessMonitor();
       clearStoredRouteAccessState();
       localStorage.setItem("auth_blocked_reason", reason);
       setSession(null);
       setUser(null);
-      await supabase.auth.signOut({ scope: "local" });
+      clearDerivedAuthState();
+
+      try {
+        await supabase.auth.signOut({ scope: "global" });
+      } finally {
+        clearSupabaseAuthStorage();
+      }
 
       if (typeof window !== "undefined" && window.location.pathname !== "/login") {
         window.location.assign("/login");
@@ -139,12 +147,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       stopAccessMonitor();
       accessMonitorInterval = window.setInterval(() => {
         void fetchAccessState(userId, { silent: true });
-      }, 30000);
+      }, 5000);
     };
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, currentSession) => {
         if (!isMounted) return;
+        if (currentSession?.user) {
+          setLoading(true);
+        }
         setSession(currentSession);
         setUser(currentSession?.user ?? null);
 
@@ -187,9 +198,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const signOut = async () => {
+    setSession(null);
+    setUser(null);
+    setIsAdmin(false);
+    setIsStaff(false);
+    setRoles([]);
+    setProfileStatus(null);
     localStorage.removeItem("auth_blocked_reason");
     clearStoredRouteAccessState();
-    await supabase.auth.signOut({ scope: 'local' });
+
+    try {
+      await supabase.auth.signOut({ scope: 'local' });
+    } finally {
+      clearSupabaseAuthStorage();
+    }
   };
 
   return (

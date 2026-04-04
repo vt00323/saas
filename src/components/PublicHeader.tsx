@@ -14,12 +14,13 @@ interface PublicHeaderProps {
 
 const PublicHeader = ({ shopName, logoUrl, onMenuOpen, slug }: PublicHeaderProps) => {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user, signOut, loading, isApproved } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileData, setProfileData] = useState<{ full_name: string; phone: string | null } | null>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
   const resolvedSlug = slug || localStorage.getItem("tenant_slug") || "";
+  const hasActiveUser = !!user && isApproved && !loading;
 
   const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const userInitials = profileData?.full_name
@@ -28,13 +29,18 @@ const PublicHeader = ({ shopName, logoUrl, onMenuOpen, slug }: PublicHeaderProps
 
   // Fetch profile data
   useEffect(() => {
-    if (!user) return;
+    if (!hasActiveUser || !user) {
+      setProfileData(null);
+      setProfileOpen(false);
+      return;
+    }
+
     import("@/integrations/supabase/client").then(({ supabase }) => {
       supabase.from("profiles").select("full_name, phone").eq("user_id", user.id).single().then(({ data }) => {
         if (data) setProfileData(data);
       });
     });
-  }, [user]);
+  }, [hasActiveUser, user]);
 
   // Close profile dropdown on outside click
   useEffect(() => {
@@ -78,16 +84,16 @@ const PublicHeader = ({ shopName, logoUrl, onMenuOpen, slug }: PublicHeaderProps
         <div className="relative" ref={profileRef}>
           <button
             onClick={() => {
-              if (user) setProfileOpen(!profileOpen);
+              if (hasActiveUser) setProfileOpen(!profileOpen);
               else navigate(`/login?redirect=${resolvedSlug ? `/${resolvedSlug}` : "/"}`);
             }}
             className="w-9 h-9 rounded-full bg-primary/20 border border-border flex items-center justify-center text-sm font-bold text-primary hover:bg-primary/30 transition-colors"
           >
-            {user ? userInitials : <User size={16} />}
+            {hasActiveUser ? userInitials : <User size={16} />}
           </button>
 
           <AnimatePresence>
-            {profileOpen && user && (
+            {profileOpen && hasActiveUser && user && (
               <motion.div
                 initial={{ opacity: 0, y: 8, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
