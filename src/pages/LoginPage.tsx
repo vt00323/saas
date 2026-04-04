@@ -25,6 +25,8 @@ type LoginMode = "select" | "client" | "admin";
 type BlockedNotice = {
   title: string;
   description: string;
+  contactLabel?: string;
+  contactMessage?: string;
 };
 
 const LoginPage = () => {
@@ -104,6 +106,20 @@ const LoginPage = () => {
         title: "Acesso bloqueado",
         description:
           "Sua conta ainda não foi aprovada ou foi desativada pelo proprietário do sistema. Aguarde a liberação ou entre em contato com o suporte.",
+        contactLabel: "Entrar em contato com suporte",
+        contactMessage: "Olá, minha conta foi bloqueada e preciso de suporte para liberação.",
+      });
+      localStorage.removeItem("auth_blocked_reason");
+      return;
+    }
+
+    if (blockedReason === "disabled_profile") {
+      setBlockedNotice({
+        title: "Conta bloqueada",
+        description:
+          "Seu acesso foi removido desta barbearia e sua sessão foi encerrada em todas as áreas. Se precisar de ajuda, fale com o barbeiro ou com o suporte.",
+        contactLabel: "Falar com barbeiro/suporte",
+        contactMessage: "Olá, meu acesso foi bloqueado na barbearia e preciso verificar minha liberação.",
       });
       localStorage.removeItem("auth_blocked_reason");
       return;
@@ -121,7 +137,7 @@ const LoginPage = () => {
 
   const openSupport = () => {
     window.open(
-      `https://wa.me/${supportWhatsApp}?text=${encodeURIComponent("Olá, minha conta foi bloqueada e preciso de suporte para liberação.")}`,
+      `https://wa.me/${supportWhatsApp}?text=${encodeURIComponent(blockedNotice?.contactMessage || "Olá, minha conta foi bloqueada e preciso de suporte para liberação.")}`,
       "_blank"
     );
   };
@@ -223,6 +239,8 @@ const LoginPage = () => {
           title: "Conta Suspensa",
           description:
             "Sua conta foi bloqueada pelo proprietário do sistema. Você não poderá acessar até que seu acesso seja restabelecido. Entre em contato com o suporte para mais informações.",
+        contactLabel: "Entrar em contato com suporte",
+        contactMessage: "Olá, minha conta foi suspensa e preciso de suporte para reativar meu acesso.",
         });
       } else if (isEmailNotConfirmed) {
         setBlockedNotice({
@@ -286,6 +304,8 @@ const LoginPage = () => {
         title: "Conta Suspensa",
         description:
           "Sua conta foi bloqueada pelo proprietário do sistema. Você não pode acessar até que seu acesso seja restabelecido. Entre em contato com o suporte para mais informações.",
+        contactLabel: "Entrar em contato com suporte",
+        contactMessage: "Olá, minha conta foi suspensa e preciso de suporte para reativar meu acesso.",
       });
       await signOutAndResetAccess();
       return;
@@ -297,6 +317,8 @@ const LoginPage = () => {
         title: "Aguardando Aprovação",
         description:
           "Sua conta ainda não foi aprovada pelo administrador. Aguarde a liberação do acesso ou entre em contato com o suporte.",
+        contactLabel: "Entrar em contato com suporte",
+        contactMessage: "Olá, minha conta ainda está pendente de aprovação. Poderia verificar?",
       });
       await signOutAndResetAccess();
       return;
@@ -475,6 +497,8 @@ const LoginPage = () => {
       setBlockedNotice({
         title: "Conta Suspensa",
         description: "Sua conta foi bloqueada pelo proprietário do sistema. Entre em contato com o suporte.",
+        contactLabel: "Entrar em contato com suporte",
+        contactMessage: "Olá, minha conta foi suspensa e preciso de suporte para reativar meu acesso.",
       });
       await signOutAndResetAccess();
       return;
@@ -483,6 +507,8 @@ const LoginPage = () => {
       setBlockedNotice({
         title: "Aguardando Aprovação",
         description: "Sua conta ainda não foi aprovada. Aguarde ou entre em contato com o suporte.",
+        contactLabel: "Entrar em contato com suporte",
+        contactMessage: "Olá, minha conta ainda está pendente de aprovação. Poderia verificar?",
       });
       await signOutAndResetAccess();
       return;
@@ -576,7 +602,7 @@ const LoginPage = () => {
             <div className="space-y-3 mt-4">
               <Button onClick={openSupport} className="w-full gap-2">
                 <MessageCircle className="h-4 w-4" />
-                Entrar em Contato com Suporte
+                {blockedNotice?.contactLabel || "Entrar em Contato com Suporte"}
               </Button>
               <Button
                 variant="outline"
