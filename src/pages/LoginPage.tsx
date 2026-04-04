@@ -11,6 +11,7 @@ import { useTenant, getLastBarbershopId } from "@/contexts/TenantContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { generateDeviceFingerprint } from "@/lib/deviceFingerprint";
 import MfaVerifyStep from "@/components/security/MfaVerifyStep";
+import { getPendingBarbershopSetup } from "@/lib/pendingBarbershopSetup";
 
 type LoginMode = "select" | "client" | "admin";
 
@@ -51,15 +52,25 @@ const LoginPage = () => {
           navigate(redirect || "/admin");
           return;
         }
-        // Check if user has any barbershop links
+
+        const pendingSetup = getPendingBarbershopSetup();
+        const hasPendingBarbershop = !!pendingSetup && (!pendingSetup.userId || pendingSetup.userId === user.id);
+        const lastLoginMode = localStorage.getItem("last_login_mode");
+
         const { data: links } = await supabase
           .from("user_barbershops")
           .select("barbershop_id")
           .eq("user_id", user.id)
           .limit(1);
+
         if (!links || links.length === 0) {
-          // New user without barbershop — send to setup flow
-          navigate("/selecionar-barbearia");
+          if (hasPendingBarbershop) {
+            navigate("/selecionar-barbearia");
+          } else if (lastLoginMode === "admin") {
+            navigate("/criar-barbearia");
+          } else {
+            navigate(redirect || "/selecionar-barbearia");
+          }
         } else {
           navigate(redirect || "/");
         }
@@ -112,6 +123,7 @@ const LoginPage = () => {
     e.preventDefault();
     if (loginCooldown > 0) return;
     setLoading(true);
+    localStorage.setItem("last_login_mode", mode);
 
     const blockAccess = async (title: string, description: string) => {
       localStorage.setItem("auth_blocked_reason", "inactive_profile");
@@ -256,6 +268,9 @@ const LoginPage = () => {
     }
 
     if (mode === "admin") {
+      const pendingSetup = getPendingBarbershopSetup();
+      const hasPendingBarbershop = !!pendingSetup && (!pendingSetup.userId || pendingSetup.userId === data.user.id);
+
       // Verificar se é admin no user_roles
       const { data: roleData } = await supabase.rpc("has_role", {
         _user_id: data.user.id,
@@ -269,9 +284,9 @@ const LoginPage = () => {
         .eq("user_id", data.user.id)
         .limit(1);
 
-      // If no role AND no barbershop, user is new — send to create barbershop
+      // If no role AND no barbershop, user is new — open creation flow directly
       if (roleData !== true && (!allLinks || allLinks.length === 0)) {
-        navigate("/selecionar-barbearia");
+        navigate(hasPendingBarbershop ? "/selecionar-barbearia" : "/criar-barbearia");
         return;
       }
 

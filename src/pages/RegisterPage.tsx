@@ -10,6 +10,7 @@ import { Store, CheckCircle2, Scissors, User, Building2, ArrowRight, QrCode, Loa
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { savePendingBarbershopSetup } from "@/lib/pendingBarbershopSetup";
 
 declare global {
   interface Window {
@@ -427,6 +428,30 @@ const RegisterPage = () => {
           console.error("Error linking to barbershop:", linkError);
         }
       }
+
+      if (mode === "barber") {
+        const matchedPlan = chosenPlanId
+          ? availablePlans.find((plan) => plan.id === chosenPlanId)
+          : availablePlans.find((plan) => {
+              const sameName = selectedPlanName ? plan.name === selectedPlanName : false;
+              const samePrice = selectedPlanPrice ? Number(plan.price) === Number(selectedPlanPrice) : false;
+              return sameName || samePrice;
+            });
+
+        savePendingBarbershopSetup({
+          userId: signUpData.user.id,
+          planId: matchedPlan?.id ?? chosenPlanId ?? null,
+          selectedPlanName: selectedPlanName || matchedPlan?.name || null,
+          selectedPlanPrice: selectedPlanPrice ? Number(selectedPlanPrice) : matchedPlan?.price ?? null,
+          shopName: shopName.trim(),
+          shopPhone: shopPhone.trim() || "",
+          shopAddress: shopAddress.trim() || "",
+          shopDescription: shopDescription.trim() || "",
+          barberName: fullName.trim() || "Barbeiro Principal",
+          barberPhone: phone.trim() || "",
+          paymentMethod: paymentMethod === "select" ? "free" : paymentMethod,
+        });
+      }
     }
 
     setLoading(false);
@@ -434,9 +459,9 @@ const RegisterPage = () => {
     if (mode === "barber") {
       toast({
         title: "Conta criada!",
-        description: "Agora configure sua barbearia.",
+        description: "Estamos abrindo sua barbearia agora.",
       });
-      navigate("/criar-barbearia");
+      navigate("/selecionar-barbearia");
     } else {
       toast({
         title: "Cadastro realizado!",

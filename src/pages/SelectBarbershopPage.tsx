@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Store, ArrowRight, Plus, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
+import {
+  clearPendingBarbershopSetup,
+  getPendingBarbershopSetup,
+} from "@/lib/pendingBarbershopSetup";
 
 type BarbershopLink = {
   barbershop_id: string;
@@ -15,20 +19,132 @@ type BarbershopLink = {
 };
 
 const SelectBarbershopPage = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { setTenant } = useTenant();
   const navigate = useNavigate();
   const [links, setLinks] = useState<BarbershopLink[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusMessage, setStatusMessage] = useState("Carregando...");
 
   useEffect(() => {
-    if (!user) return;
+    if (authLoading) return;
+
+    if (!user) {
+      navigate("/login", { replace: true });
+      return;
+    }
+
+    let active = true;
+
+    const openLinkedBarbershop = (link: BarbershopLink) => {
+      setTenant(link.barbershop.id, link.barbershop.slug, link.barbershop.name);
+      navigate(link.role === "admin" || link.role === "staff" ? "/admin" : `/${link.barbershop.slug}`, {
+        replace: true,
+      });
+    };
+
+    const provisionPendingBarbershop = async () => {
+      const pendingSetup = getPendingBarbershopSetup();
+      if (!pendingSetup || (pendingSetup.userId && pendingSetup.userId !== user.id)) {
+        return false;
+      }
+
+      let resolvedPlanId = pendingSetup.planId ?? null;
+
+      if (!resolvedPlanId) {
+        const { data: activePlans } = await supabase
+          .from("plans")
+          .select("id, name, price, recommended")
+          .eq("is_active", true)
+          .order("price", { ascending: true });
+
+        const matchedPlan = (activePlans || []).find((plan) => {
+          const sameName = pendingSetup.selectedPlanName ? plan.name === pendingSetup.selectedPlanName : false;
+          const samePrice = typeof pendingSetup.selectedPlanPrice === "number"
+            ? Number(plan.price) === Number(pendingSetup.selectedPlanPrice)
+            : false;
+          return sameName || samePrice;
+        }) ?? (activePlans || []).find((plan) => plan.recommended) ?? activePlans?.[0];
+
+        resolvedPlanId = matchedPlan?.id ?? null;
+      }
+
+      if (!resolvedPlanId) {
+        navigate("/criar-barbearia", { replace: true });
+        return true;
+      }
+
+      setStatusMessage("Finalizando sua barbearia...");
+
+      try {
+        const { data: result, error: createErr } = await supabase.rpc("create_barbershop" as any, {
+          _name: pendingSetup.shopName.trim(),
+          _plan_id: resolvedPlanId,
+        });
+
+        if (createErr) throw createErr;
+
+        const barbershop = result as { id: string; slug: string; name: string };
+
+        if (pendingSetup.shopAddress || pendingSetup.shopPhone || pendingSetup.shopDescription) {
+          const { error: settingsError } = await supabase
+            .from("barbershop_settings")
+            .update({
+              address: pendingSetup.shopAddress?.trim() || null,
+              phone: pendingSetup.shopPhone?.trim() || null,
+              description: pendingSetup.shopDescription?.trim() || null,
+            })
+            .eq("barbershop_id", barbershop.id);
+
+          if (settingsError) throw settingsError;
+        }
+
+        const { error: barberError } = await supabase.from("barbers").insert({
+          barbershop_id: barbershop.id,
+          name: pendingSetup.barberName?.trim() || user.user_metadata?.full_name || "Barbeiro Principal",
+          phone: pendingSetup.barberPhone?.trim() || null,
+          bio: pendingSetup.barberBio?.trim() || null,
+          is_active: true,
+          is_available: true,
+        });
+
+        if (barberError) throw barberError;
+
+        if (pendingSetup.paymentMethod === "cash") {
+          const { error: statusError } = await supabase
+            .from("barbershops")
+            .update({ status: "pending_approval" })
+            .eq("id", barbershop.id);
+
+          if (statusError) throw statusError;
+        }
+
+        clearPendingBarbershopSetup();
+        localStorage.removeItem("pending_cash_payment");
+        setTenant(barbershop.id, barbershop.slug, barbershop.name);
+
+        window.location.assign(
+          pendingSetup.paymentMethod === "cash"
+            ? "/admin/plano-bloqueado?reason=pending_approval"
+            : "/admin"
+        );
+
+        return true;
+      } catch (error) {
+        console.error("Erro ao provisionar barbearia pendente:", error);
+        navigate("/criar-barbearia", { replace: true });
+        return true;
+      }
+    };
+
     const fetch = async () => {
-      // If user is owner, redirect to owner panel — they don't need barbershop selection
       const { data: isOwnerRole } = await supabase.rpc("has_role", {
         _user_id: user.id,
         _role: "owner" as const,
       });
+
+      if (!active) return;
+
       if (isOwnerRole) {
         navigate("/owner", { replace: true });
         return;
@@ -39,36 +155,57 @@ const SelectBarbershopPage = () => {
         .select("barbershop_id, role, barbershops(id, name, slug)")
         .eq("user_id", user.id);
 
+      if (!active) return;
+
       const mapped = (data || []).map((d: any) => ({
         barbershop_id: d.barbershop_id,
         role: d.role,
         barbershop: d.barbershops,
       }));
+
+      if (mapped.length === 1) {
+        openLinkedBarbershop(mapped[0]);
+        return;
+      }
+
+      if (mapped.length === 0) {
+        const handled = await provisionPendingBarbershop();
+        if (handled) return;
+      }
+
+      if (!active) return;
+
       setLinks(mapped);
+      setStatusMessage("Carregando...");
       setLoading(false);
     };
-    fetch();
-  }, [user, navigate]);
+
+    void fetch();
+
+    return () => {
+      active = false;
+    };
+  }, [authLoading, navigate, setTenant, user]);
 
   const handleSelect = (link: BarbershopLink) => {
     setTenant(link.barbershop.id, link.barbershop.slug, link.barbershop.name);
     if (link.role === "admin" || link.role === "staff") {
-      navigate("/admin");
+      navigate("/admin", { replace: true });
     } else {
-      navigate(`/${link.barbershop.slug}`);
+      navigate(`/${link.barbershop.slug}`, { replace: true });
     }
   };
 
   const getRoleBadge = (role: string) => {
-    if (role === "admin") return <Badge className="bg-primary/20 text-primary border-primary/30 text-xs">Admin</Badge>;
-    if (role === "staff") return <Badge className="bg-amber-500/20 text-amber-500 border-amber-500/30 text-xs">Staff</Badge>;
+    if (role === "admin") return <Badge className="text-xs">Admin</Badge>;
+    if (role === "staff") return <Badge variant="secondary" className="text-xs">Staff</Badge>;
     return <Badge variant="outline" className="text-xs">Cliente</Badge>;
   };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Carregando...</p>
+        <p className="text-muted-foreground">{statusMessage}</p>
       </div>
     );
   }
