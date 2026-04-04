@@ -251,11 +251,35 @@ const LoginPage = () => {
       return;
     }
 
-    // For disabled/pending users, let them through — RequireApproval will
-    // show context-specific blocked/pending screens with support contact
-    if (profile.status === "disabled" || profile.status === "pending" || profile.status === "pending_approval") {
-      // Navigate to a protected route so RequireApproval can display the proper screen
-      navigate("/meu-perfil", { replace: true });
+    // For disabled users, show blocked popup on login page with support contact
+    if (profile.status === "disabled") {
+      await supabase.auth.signOut({ scope: "local" });
+      setBlockedNotice({
+        title: "Conta Suspensa",
+        description:
+          "Sua conta foi bloqueada pelo proprietário do sistema. Você não pode acessar até que seu acesso seja restabelecido. Entre em contato com o suporte para mais informações.",
+      });
+      toast({
+        title: "Conta Suspensa",
+        description: "Sua conta foi bloqueada. Entre em contato com o suporte.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // For pending users, show pending popup
+    if (profile.status === "pending" || profile.status === "pending_approval") {
+      await supabase.auth.signOut({ scope: "local" });
+      setBlockedNotice({
+        title: "Aguardando Aprovação",
+        description:
+          "Sua conta ainda não foi aprovada pelo administrador. Aguarde a liberação do acesso ou entre em contato com o suporte.",
+      });
+      toast({
+        title: "Aguardando Aprovação",
+        description: "Sua conta está pendente de aprovação.",
+        variant: "destructive",
+      });
       return;
     }
 
