@@ -104,6 +104,25 @@ const BarbershopPage = () => {
     fetchData();
   }, [slug]);
 
+  // Poll barbershop status every 10s so block/unblock reflects in real-time
+  useEffect(() => {
+    if (!barbershopId) return;
+    let mounted = true;
+    const poll = async () => {
+      const { data } = await supabase
+        .from("barbershops")
+        .select("status")
+        .eq("id", barbershopId)
+        .single();
+      if (data && mounted) {
+        const blocked = data.status === "blocked" || data.status === "canceled";
+        setTenantBlocked(blocked);
+      }
+    };
+    const interval = window.setInterval(poll, 10_000);
+    return () => { mounted = false; window.clearInterval(interval); };
+  }, [barbershopId]);
+
   if (notFound) {
     return <NotFound />;
   }
