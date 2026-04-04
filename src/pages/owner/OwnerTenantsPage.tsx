@@ -51,6 +51,23 @@ const OwnerTenantsPage = () => {
     return matchSearch && matchStatus;
   });
 
+  const handleApprove = async (tenantId: string, tenantName: string) => {
+    setApprovingId(tenantId);
+    try {
+      const { error } = await supabase
+        .from("barbershops")
+        .update({ status: "active" })
+        .eq("id", tenantId);
+      if (error) throw error;
+      setTenants((prev) => prev.map((t) => t.id === tenantId ? { ...t, status: "active" } : t));
+      toast.success(`Barbearia "${tenantName}" aprovada com sucesso!`);
+    } catch (err: any) {
+      toast.error("Erro ao aprovar: " + (err.message || "Erro desconhecido"));
+    } finally {
+      setApprovingId(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
