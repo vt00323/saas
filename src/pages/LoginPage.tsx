@@ -46,7 +46,7 @@ const LoginPage = () => {
 
   // Redirecionar se já estiver logado (aguardar loading para evitar race condition)
   useEffect(() => {
-    if (!authLoading && user) {
+    if (!authLoading && user && !isLoggingInRef.current) {
       const checkRedirect = async () => {
         const { data: isOwnerRole } = await supabase.rpc("has_role", {
           _user_id: user.id,
