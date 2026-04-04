@@ -171,6 +171,7 @@ const App = () => (
                 <Route path="clientes" element={<OwnerClientsInsightsPage />} />
                 <Route path="relatorios" element={<OwnerReportsPage />} />
                 <Route path="avisos" element={<OwnerAlertsPage />} />
+                <Route path="aprovacoes" element={<OwnerApprovalsPage />} />
               </Route>
 
               {/* Redirect /b/:slug/* para /:slug/* (compatibilidade retroativa) */}

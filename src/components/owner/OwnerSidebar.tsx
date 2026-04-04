@@ -18,6 +18,7 @@ const sections: NavSection[] = [
     label: "CONTROL",
     items: [
       { to: "/owner", label: "Dashboard", icon: LayoutDashboard, end: true },
+      { to: "/owner/aprovacoes", label: "Aprovações", icon: ClipboardCheck },
     ],
   },
   {
