@@ -351,12 +351,8 @@ const LoginPage = () => {
           navigate("/selecionar-barbearia");
         }
       } else {
-        // Sem vínculo - ir para homepage com mensagem
-        toast({
-          title: "Bem-vindo!",
-          description: "Acesse o link da barbearia desejada para agendar.",
-        });
-        navigate("/");
+        // Sem vínculo - ir para seleção/criação de barbearia
+        navigate("/selecionar-barbearia");
       }
     }
   };
