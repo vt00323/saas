@@ -23,10 +23,16 @@ type PlanOption = {
 };
 
 const CreateBarbershopPage = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { setTenant } = useTenant();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate("/login", { replace: true });
+    }
+  }, [user, authLoading, navigate]);
 
   // Plan selection
   const [plans, setPlans] = useState<PlanOption[]>([]);

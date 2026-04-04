@@ -434,9 +434,9 @@ const RegisterPage = () => {
     if (mode === "barber") {
       toast({
         title: "Conta criada!",
-        description: "Faça login para finalizar a criação da sua barbearia.",
+        description: "Agora configure sua barbearia.",
       });
-      navigate("/login");
+      navigate("/criar-barbearia");
     } else {
       toast({
         title: "Cadastro realizado!",
