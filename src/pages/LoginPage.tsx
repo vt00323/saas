@@ -14,7 +14,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { motion, AnimatePresence } from "framer-motion";
 import { useTenant, getLastBarbershopId } from "@/contexts/TenantContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { generateDeviceFingerprint } from "@/lib/deviceFingerprint";
