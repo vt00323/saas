@@ -9,6 +9,7 @@ import { TenantProvider } from "@/contexts/TenantContext";
 import RequireApproval from "@/components/RequireApproval";
 import { useInactivityTimeout } from "@/hooks/useInactivityTimeout";
 import OfflineBanner from "@/components/OfflineBanner";
+import CursorTrail from "@/components/CursorTrail";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -97,6 +98,7 @@ const App = () => (
       <AuthProvider>
         <TenantProvider>
           <InactivityGuard>
+          <CursorTrail />
           <OfflineBanner />
           <Toaster />
           <Sonner />
