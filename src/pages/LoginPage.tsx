@@ -395,6 +395,9 @@ const LoginPage = () => {
         navigate("/selecionar-barbearia");
       }
     }
+    } finally {
+      isLoggingInRef.current = false;
+    }
   };
 
   const resetForm = () => {
