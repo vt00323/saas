@@ -196,21 +196,27 @@ const LoginPage = () => {
         // Best effort
       }
 
-      // Detect "Email not confirmed" error and show support banner
+      // Detect "User is banned" error from Supabase Auth
+      const isBanned =
+        error.message?.toLowerCase().includes("user is banned") ||
+        (error as any)?.code === "user_banned";
+
+      // Detect "Email not confirmed" error
       const isEmailNotConfirmed =
         error.message?.toLowerCase().includes("email not confirmed") ||
         (error as any)?.code === "email_not_confirmed";
 
-      if (isEmailNotConfirmed) {
+      if (isBanned) {
+        setBlockedNotice({
+          title: "Conta Suspensa",
+          description:
+            "Sua conta foi bloqueada pelo proprietário do sistema. Você não poderá acessar até que seu acesso seja restabelecido. Entre em contato com o suporte para mais informações.",
+        });
+      } else if (isEmailNotConfirmed) {
         setBlockedNotice({
           title: "E-mail não confirmado",
           description:
             "Seu e-mail ainda não foi confirmado. Verifique sua caixa de entrada (e spam) ou entre em contato com o suporte para liberar seu acesso.",
-        });
-        toast({
-          title: "E-mail não confirmado",
-          description: "Confirme seu e-mail ou fale com o suporte.",
-          variant: "destructive",
         });
       } else {
         toast({ title: "Erro ao entrar", description: error.message, variant: "destructive" });
