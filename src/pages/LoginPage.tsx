@@ -5,8 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Shield, User, ChevronLeft, MessageCircle } from "lucide-react";
+import { Shield, ShieldBan, User, ChevronLeft, MessageCircle, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { useTenant, getLastBarbershopId } from "@/contexts/TenantContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { generateDeviceFingerprint } from "@/lib/deviceFingerprint";
@@ -251,35 +258,25 @@ const LoginPage = () => {
       return;
     }
 
-    // For disabled users, show blocked popup on login page with support contact
+    // For disabled users, show blocked dialog on login page
     if (profile.status === "disabled") {
-      await supabase.auth.signOut({ scope: "local" });
       setBlockedNotice({
         title: "Conta Suspensa",
         description:
           "Sua conta foi bloqueada pelo proprietário do sistema. Você não pode acessar até que seu acesso seja restabelecido. Entre em contato com o suporte para mais informações.",
       });
-      toast({
-        title: "Conta Suspensa",
-        description: "Sua conta foi bloqueada. Entre em contato com o suporte.",
-        variant: "destructive",
-      });
+      await supabase.auth.signOut({ scope: "local" });
       return;
     }
 
-    // For pending users, show pending popup
+    // For pending users, show pending dialog
     if (profile.status === "pending" || profile.status === "pending_approval") {
-      await supabase.auth.signOut({ scope: "local" });
       setBlockedNotice({
         title: "Aguardando Aprovação",
         description:
           "Sua conta ainda não foi aprovada pelo administrador. Aguarde a liberação do acesso ou entre em contato com o suporte.",
       });
-      toast({
-        title: "Aguardando Aprovação",
-        description: "Sua conta está pendente de aprovação.",
-        variant: "destructive",
-      });
+      await supabase.auth.signOut({ scope: "local" });
       return;
     }
 
@@ -438,19 +435,19 @@ const LoginPage = () => {
       return;
     }
     if (profile.status === "disabled") {
-      await supabase.auth.signOut({ scope: "local" });
       setBlockedNotice({
         title: "Conta Suspensa",
         description: "Sua conta foi bloqueada pelo proprietário do sistema. Entre em contato com o suporte.",
       });
+      await supabase.auth.signOut({ scope: "local" });
       return;
     }
     if (profile.status === "pending" || profile.status === "pending_approval") {
-      await supabase.auth.signOut({ scope: "local" });
       setBlockedNotice({
         title: "Aguardando Aprovação",
         description: "Sua conta ainda não foi aprovada. Aguarde ou entre em contato com o suporte.",
       });
+      await supabase.auth.signOut({ scope: "local" });
       return;
     }
     if (profile.status !== "active") {
@@ -495,37 +492,54 @@ const LoginPage = () => {
           OppsEvo SaaS
         </Link>
 
-        {/* Blocked banner */}
-        {blockedNotice && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-destructive/10 border border-destructive/30 rounded-2xl p-6 mb-6 text-center space-y-4"
-          >
-            <Shield className="h-8 w-8 text-destructive mx-auto" />
-            <div>
-              <h2 className="text-lg font-bold text-foreground">{blockedNotice.title}</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                {blockedNotice.description}
-              </p>
+        {/* Blocked/Suspended Dialog Modal */}
+        <Dialog open={!!blockedNotice} onOpenChange={(open) => { if (!open) setBlockedNotice(null); }}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader className="text-center items-center space-y-4">
+              <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl ${
+                blockedNotice?.title === "Conta Suspensa"
+                  ? "bg-destructive/15"
+                  : blockedNotice?.title === "Aguardando Aprovação"
+                  ? "bg-amber-500/15"
+                  : "bg-destructive/15"
+              }`}>
+                {blockedNotice?.title === "Conta Suspensa" ? (
+                  <ShieldBan className="h-8 w-8 text-destructive" />
+                ) : blockedNotice?.title === "Aguardando Aprovação" ? (
+                  <Clock className="h-8 w-8 text-amber-500" />
+                ) : (
+                  <Shield className="h-8 w-8 text-destructive" />
+                )}
+              </div>
+              <DialogTitle className="text-xl">{blockedNotice?.title}</DialogTitle>
+              <DialogDescription className="text-sm text-muted-foreground">
+                {blockedNotice?.description}
+              </DialogDescription>
+            </DialogHeader>
+
+            {blockedNotice?.title === "Conta Suspensa" && (
+              <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-4 mt-2">
+                <p className="text-xs text-muted-foreground text-center">
+                  O proprietário do sistema bloqueou sua conta. Para restabelecer o acesso, entre em contato com o suporte.
+                </p>
+              </div>
+            )}
+
+            <div className="space-y-3 mt-4">
+              <Button onClick={openSupport} className="w-full gap-2">
+                <MessageCircle className="h-4 w-4" />
+                Entrar em Contato com Suporte
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full text-xs"
+                onClick={() => setBlockedNotice(null)}
+              >
+                Fechar
+              </Button>
             </div>
-            <Button
-              onClick={openSupport}
-              className="w-full gap-2"
-              variant="outline"
-            >
-              <MessageCircle className="h-4 w-4" />
-              Falar com Suporte (opcional)
-            </Button>
-            <Button
-              variant="ghost"
-              className="w-full text-xs text-muted-foreground"
-              onClick={() => setBlockedNotice(null)}
-            >
-              Fechar aviso
-            </Button>
-          </motion.div>
-        )}
+          </DialogContent>
+        </Dialog>
 
         <AnimatePresence mode="wait">
           {mode === "select" ? (
