@@ -409,7 +409,11 @@ const LoginPage = () => {
       .eq("user_id", loginUser.id)
       .maybeSingle();
 
-    if (!profile || profile.status !== "active") {
+    if (!profile || ["disabled", "pending", "pending_approval"].includes(profile.status)) {
+      navigate("/meu-perfil", { replace: true });
+      return;
+    }
+    if (profile.status !== "active") {
       localStorage.setItem("auth_blocked_reason", "inactive_profile");
       await supabase.auth.signOut({ scope: "local" });
       return;
