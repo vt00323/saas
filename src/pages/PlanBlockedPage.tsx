@@ -1,7 +1,10 @@
+import { useEffect } from "react";
 import { Lock, ArrowUpCircle, AlertTriangle, CreditCard, MessageCircle, Clock } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useTenant } from "@/contexts/TenantContext";
+
+const BLOCKED_STATUSES = ["blocked", "canceled", "pending_approval"];
 
 const PlanBlockedPage = () => {
   const navigate = useNavigate();
@@ -11,6 +14,13 @@ const PlanBlockedPage = () => {
   const reason = searchParams.get("reason");
   const isPendingApproval = reason === "pending_approval" || tenantStatus === "pending_approval";
   const isBilling = reason === "billing" || tenantStatus === "blocked" || tenantStatus === "canceled";
+
+  // Auto-redirect when tenant is unblocked (status changes to non-blocked)
+  useEffect(() => {
+    if (tenantStatus && !BLOCKED_STATUSES.includes(tenantStatus)) {
+      navigate("/admin", { replace: true });
+    }
+  }, [tenantStatus, navigate]);
 
   if (isPendingApproval) {
     return (
