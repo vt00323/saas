@@ -53,22 +53,31 @@ const AdminLayout = () => {
 
   const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
 
-  // Fetch tenant status, billing_due_date, and trial info
+  // Fetch tenant status, billing_due_date, and trial info — poll every 10s
   useEffect(() => {
     if (!barbershopId) return;
+    let mounted = true;
+
     const fetchStatus = async () => {
       const { data } = await supabase
         .from("barbershops")
         .select("status, billing_due_date, trial_ends_at")
         .eq("id", barbershopId)
         .single();
-      if (data) {
+      if (data && mounted) {
         setTenantStatus(data.status || null);
         setBillingDueDate(data.billing_due_date || null);
         setTrialEndsAt(data.trial_ends_at || null);
       }
     };
+
     fetchStatus();
+    const interval = window.setInterval(fetchStatus, 10_000);
+
+    return () => {
+      mounted = false;
+      window.clearInterval(interval);
+    };
   }, [barbershopId]);
 
   // Block access if tenant is blocked/canceled
