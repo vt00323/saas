@@ -433,8 +433,24 @@ const LoginPage = () => {
       .eq("user_id", loginUser.id)
       .maybeSingle();
 
-    if (!profile || ["disabled", "pending", "pending_approval"].includes(profile.status)) {
-      navigate("/meu-perfil", { replace: true });
+    if (!profile) {
+      await supabase.auth.signOut({ scope: "local" });
+      return;
+    }
+    if (profile.status === "disabled") {
+      await supabase.auth.signOut({ scope: "local" });
+      setBlockedNotice({
+        title: "Conta Suspensa",
+        description: "Sua conta foi bloqueada pelo proprietário do sistema. Entre em contato com o suporte.",
+      });
+      return;
+    }
+    if (profile.status === "pending" || profile.status === "pending_approval") {
+      await supabase.auth.signOut({ scope: "local" });
+      setBlockedNotice({
+        title: "Aguardando Aprovação",
+        description: "Sua conta ainda não foi aprovada. Aguarde ou entre em contato com o suporte.",
+      });
       return;
     }
     if (profile.status !== "active") {
