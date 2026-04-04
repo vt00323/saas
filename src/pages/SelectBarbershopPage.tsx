@@ -66,42 +66,38 @@ const SelectBarbershopPage = () => {
 
         const barbershop = result as { id: string; slug: string; name: string };
 
-        const operations: Promise<unknown>[] = [];
-
         if (pendingSetup.shopAddress || pendingSetup.shopPhone || pendingSetup.shopDescription) {
-          operations.push(
-            supabase
-              .from("barbershop_settings")
-              .update({
-                address: pendingSetup.shopAddress?.trim() || null,
-                phone: pendingSetup.shopPhone?.trim() || null,
-                description: pendingSetup.shopDescription?.trim() || null,
-              })
-              .eq("barbershop_id", barbershop.id)
-          );
+          const { error: settingsError } = await supabase
+            .from("barbershop_settings")
+            .update({
+              address: pendingSetup.shopAddress?.trim() || null,
+              phone: pendingSetup.shopPhone?.trim() || null,
+              description: pendingSetup.shopDescription?.trim() || null,
+            })
+            .eq("barbershop_id", barbershop.id);
+
+          if (settingsError) throw settingsError;
         }
 
-        operations.push(
-          supabase.from("barbers").insert({
-            barbershop_id: barbershop.id,
-            name: pendingSetup.barberName?.trim() || user.user_metadata?.full_name || "Barbeiro Principal",
-            phone: pendingSetup.barberPhone?.trim() || null,
-            bio: pendingSetup.barberBio?.trim() || null,
-            is_active: true,
-            is_available: true,
-          })
-        );
+        const { error: barberError } = await supabase.from("barbers").insert({
+          barbershop_id: barbershop.id,
+          name: pendingSetup.barberName?.trim() || user.user_metadata?.full_name || "Barbeiro Principal",
+          phone: pendingSetup.barberPhone?.trim() || null,
+          bio: pendingSetup.barberBio?.trim() || null,
+          is_active: true,
+          is_available: true,
+        });
+
+        if (barberError) throw barberError;
 
         if (pendingSetup.paymentMethod === "cash") {
-          operations.push(
-            supabase
-              .from("barbershops")
-              .update({ status: "pending_approval" })
-              .eq("id", barbershop.id)
-          );
-        }
+          const { error: statusError } = await supabase
+            .from("barbershops")
+            .update({ status: "pending_approval" })
+            .eq("id", barbershop.id);
 
-        await Promise.all(operations);
+          if (statusError) throw statusError;
+        }
 
         clearPendingBarbershopSetup();
         localStorage.removeItem("pending_cash_payment");
