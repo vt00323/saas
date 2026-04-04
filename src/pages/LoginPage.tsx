@@ -251,11 +251,11 @@ const LoginPage = () => {
       return;
     }
 
-    if (profile.status === "pending") {
-      await blockAccess(
-        "Aguardando aprovação",
-        "Sua conta ainda não foi aprovada. Fale com o suporte para liberar o acesso."
-      );
+    // For disabled/pending users, let them through — RequireApproval will
+    // show context-specific blocked/pending screens with support contact
+    if (profile.status === "disabled" || profile.status === "pending" || profile.status === "pending_approval") {
+      // Navigate to a protected route so RequireApproval can display the proper screen
+      navigate("/meu-perfil", { replace: true });
       return;
     }
 
@@ -409,7 +409,11 @@ const LoginPage = () => {
       .eq("user_id", loginUser.id)
       .maybeSingle();
 
-    if (!profile || profile.status !== "active") {
+    if (!profile || ["disabled", "pending", "pending_approval"].includes(profile.status)) {
+      navigate("/meu-perfil", { replace: true });
+      return;
+    }
+    if (profile.status !== "active") {
       localStorage.setItem("auth_blocked_reason", "inactive_profile");
       await supabase.auth.signOut({ scope: "local" });
       return;
