@@ -14,6 +14,23 @@ type TenantContextType = {
   setBillingDueDate: (date: string | null) => void;
 };
 
+const TENANT_BARBERSHOP_ID_KEY = "tenant_barbershop_id";
+const TENANT_SLUG_KEY = "tenant_slug";
+const TENANT_NAME_KEY = "tenant_name";
+const OWNER_IMPERSONATING_KEY = "owner_impersonating";
+const LAST_KEY = "last_barbershop_id";
+
+export const clearStoredTenant = () => {
+  localStorage.removeItem(TENANT_BARBERSHOP_ID_KEY);
+  localStorage.removeItem(TENANT_SLUG_KEY);
+  localStorage.removeItem(TENANT_NAME_KEY);
+};
+
+export const clearStoredRouteAccessState = () => {
+  clearStoredTenant();
+  localStorage.removeItem(OWNER_IMPERSONATING_KEY);
+};
+
 const TenantContext = createContext<TenantContextType>({
   barbershopId: null,
   slug: null,
@@ -30,20 +47,18 @@ const TenantContext = createContext<TenantContextType>({
 
 export const useTenant = () => useContext(TenantContext);
 
-const LAST_KEY = "last_barbershop_id";
-
 export const getLastBarbershopId = (): string | null =>
   localStorage.getItem(LAST_KEY);
 
 export const TenantProvider = ({ children }: { children: ReactNode }) => {
   const [barbershopId, setBarbershopId] = useState<string | null>(() =>
-    localStorage.getItem("tenant_barbershop_id")
+    localStorage.getItem(TENANT_BARBERSHOP_ID_KEY)
   );
   const [slug, setSlug] = useState<string | null>(() =>
-    localStorage.getItem("tenant_slug")
+    localStorage.getItem(TENANT_SLUG_KEY)
   );
   const [barbershopName, setBarbershopName] = useState<string | null>(() =>
-    localStorage.getItem("tenant_name")
+    localStorage.getItem(TENANT_NAME_KEY)
   );
   const [tenantStatus, setTenantStatusState] = useState<string | null>(null);
   const [billingDueDate, setBillingDueDateState] = useState<string | null>(null);
@@ -52,9 +67,9 @@ export const TenantProvider = ({ children }: { children: ReactNode }) => {
     setBarbershopId(id);
     setSlug(slug);
     setBarbershopName(name);
-    localStorage.setItem("tenant_barbershop_id", id);
-    localStorage.setItem("tenant_slug", slug);
-    localStorage.setItem("tenant_name", name);
+    localStorage.setItem(TENANT_BARBERSHOP_ID_KEY, id);
+    localStorage.setItem(TENANT_SLUG_KEY, slug);
+    localStorage.setItem(TENANT_NAME_KEY, name);
     localStorage.setItem(LAST_KEY, id);
   };
 
@@ -64,9 +79,7 @@ export const TenantProvider = ({ children }: { children: ReactNode }) => {
     setBarbershopName(null);
     setTenantStatusState(null);
     setBillingDueDateState(null);
-    localStorage.removeItem("tenant_barbershop_id");
-    localStorage.removeItem("tenant_slug");
-    localStorage.removeItem("tenant_name");
+    clearStoredTenant();
   };
 
   const requireTenant = (): string => {
