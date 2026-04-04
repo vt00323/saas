@@ -2526,6 +2526,10 @@ export type Database = {
       }
     }
     Functions: {
+      create_barbershop: {
+        Args: { _name: string; _plan_id: string }
+        Returns: Json
+      }
       get_admin_barbershop_ids: {
         Args: { _user_id: string }
         Returns: string[]

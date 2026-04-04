@@ -106,9 +106,9 @@ const App = () => (
               <Route path="/registro" element={<RegisterPage />} />
               <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/selecionar-barbearia" element={<RequireApproval><SelectBarbershopPage /></RequireApproval>} />
-              <Route path="/criar-barbearia" element={<RequireApproval><CreateBarbershopPage /></RequireApproval>} />
-              <Route path="/entrar-barbearia" element={<RequireApproval><JoinBarbershopPage /></RequireApproval>} />
+              <Route path="/selecionar-barbearia" element={<SelectBarbershopPage />} />
+              <Route path="/criar-barbearia" element={<CreateBarbershopPage />} />
+              <Route path="/entrar-barbearia" element={<JoinBarbershopPage />} />
 
               {/* Rotas legadas removidas — usar /:slug, /:slug/agendar, /:slug/produtos */}
 
