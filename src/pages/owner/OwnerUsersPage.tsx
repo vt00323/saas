@@ -308,6 +308,9 @@ const OwnerUsersPage = () => {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleConfirmEmail(u)}>
+                              <CheckCircle className="h-4 w-4 mr-2" /> Confirmar Email
+                            </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleResetPassword(u)}>
                               <KeyRound className="h-4 w-4 mr-2" /> Reset Senha
                             </DropdownMenuItem>
