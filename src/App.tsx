@@ -98,6 +98,7 @@ const App = () => (
       <AuthProvider>
         <TenantProvider>
           <InactivityGuard>
+          <CursorTrail />
           <OfflineBanner />
           <Toaster />
           <Sonner />
