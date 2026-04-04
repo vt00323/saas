@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
+import { clearStoredRouteAccessState } from "./TenantContext";
 
 export type AppRole = "admin" | "owner" | "staff" | "user" | "moderator";
 
@@ -58,6 +59,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const blockAndSignOut = async () => {
+      clearStoredRouteAccessState();
       localStorage.setItem("auth_blocked_reason", "inactive_profile");
       await supabase.auth.signOut({ scope: "local" });
     };
@@ -173,6 +175,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signOut = async () => {
     localStorage.removeItem("auth_blocked_reason");
+    clearStoredRouteAccessState();
     await supabase.auth.signOut({ scope: 'local' });
   };
 
