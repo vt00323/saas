@@ -162,10 +162,25 @@ const OwnerUsersPage = () => {
     return <Badge variant="outline" className="text-xs text-muted-foreground">—</Badge>;
   };
 
+  const handleConfirmEmail = async (u: UserRow) => {
+    setActionLoading(u.user_id);
+    try {
+      await callOwnerAction("confirm-user-email", { user_id: u.user_id });
+      toast.success(`Email de ${u.full_name || u.user_id} confirmado com sucesso`);
+      fetchUsers();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     if (status === "active") return <Badge className="bg-emerald-500/20 text-emerald-500 border-emerald-500/30 text-xs">Ativo</Badge>;
     if (status === "pending") return <Badge className="bg-amber-500/20 text-amber-500 border-amber-500/30 text-xs">Pendente</Badge>;
-    return <Badge variant="destructive" className="text-xs">Bloqueado</Badge>;
+    if (status === "pending_approval") return <Badge className="bg-orange-500/20 text-orange-500 border-orange-500/30 text-xs">Aguard. Aprovação</Badge>;
+    if (status === "disabled") return <Badge variant="destructive" className="text-xs">Bloqueado</Badge>;
+    return <Badge variant="outline" className="text-xs">{status}</Badge>;
   };
 
   return (
@@ -202,6 +217,7 @@ const OwnerUsersPage = () => {
               <SelectContent>
                 <SelectItem value="all">Todos</SelectItem>
                 <SelectItem value="pending">Pendentes</SelectItem>
+                <SelectItem value="pending_approval">Aguard. Aprovação</SelectItem>
                 <SelectItem value="active">Ativos</SelectItem>
                 <SelectItem value="disabled">Bloqueados</SelectItem>
               </SelectContent>
@@ -292,6 +308,9 @@ const OwnerUsersPage = () => {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleConfirmEmail(u)}>
+                              <CheckCircle className="h-4 w-4 mr-2" /> Confirmar Email
+                            </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleResetPassword(u)}>
                               <KeyRound className="h-4 w-4 mr-2" /> Reset Senha
                             </DropdownMenuItem>
