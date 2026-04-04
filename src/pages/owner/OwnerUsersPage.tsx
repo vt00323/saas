@@ -217,6 +217,7 @@ const OwnerUsersPage = () => {
               <SelectContent>
                 <SelectItem value="all">Todos</SelectItem>
                 <SelectItem value="pending">Pendentes</SelectItem>
+                <SelectItem value="pending_approval">Aguard. Aprovação</SelectItem>
                 <SelectItem value="active">Ativos</SelectItem>
                 <SelectItem value="disabled">Bloqueados</SelectItem>
               </SelectContent>
