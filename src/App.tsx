@@ -73,6 +73,7 @@ import OwnerClientsInsightsPage from "./pages/owner/OwnerClientsInsightsPage";
 import OwnerReportsPage from "./pages/owner/OwnerReportsPage";
 import OwnerMonitoringPage from "./pages/owner/OwnerMonitoringPage";
 import OwnerAlertsPage from "./pages/owner/OwnerAlertsPage";
+import OwnerApprovalsPage from "./pages/owner/OwnerApprovalsPage";
 
 // Backward compatibility: redirect /b/:slug/* to /:slug/*
 const SlugRedirect = () => {
