@@ -84,9 +84,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const status = profileRes.data?.status ?? null;
         setProfileStatus(status);
 
-        if (profileRes.error || status !== "active") {
+        // Only force sign-out for "disabled" users; pending users stay logged in
+        // but will see the blocked screen via RequireApproval
+        if (profileRes.error || status === "disabled") {
           clearDerivedAuthState();
           await blockAndSignOut();
+          return;
+        }
+
+        // For non-active statuses (pending, pending_approval), skip role loading
+        // but keep the user signed in so they see the approval screen
+        if (status !== "active") {
+          clearDerivedAuthState();
+          if (!silent && isMounted) setLoading(false);
           return;
         }
 
