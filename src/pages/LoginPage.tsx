@@ -123,6 +123,7 @@ const LoginPage = () => {
     e.preventDefault();
     if (loginCooldown > 0) return;
     setLoading(true);
+    localStorage.setItem("last_login_mode", mode);
 
     const blockAccess = async (title: string, description: string) => {
       localStorage.setItem("auth_blocked_reason", "inactive_profile");
