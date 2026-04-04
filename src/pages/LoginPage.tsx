@@ -141,6 +141,8 @@ const LoginPage = () => {
       toast({ title, description, variant: "destructive" });
     };
 
+    try {
+
     // SECURITY LAYER 1: Check brute force protection
     try {
       const { data: rlCheck } = await supabase.rpc("check_login_attempt" as any, { _email: email });
