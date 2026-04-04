@@ -492,37 +492,54 @@ const LoginPage = () => {
           OppsEvo SaaS
         </Link>
 
-        {/* Blocked banner */}
-        {blockedNotice && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-destructive/10 border border-destructive/30 rounded-2xl p-6 mb-6 text-center space-y-4"
-          >
-            <Shield className="h-8 w-8 text-destructive mx-auto" />
-            <div>
-              <h2 className="text-lg font-bold text-foreground">{blockedNotice.title}</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                {blockedNotice.description}
-              </p>
+        {/* Blocked/Suspended Dialog Modal */}
+        <Dialog open={!!blockedNotice} onOpenChange={(open) => { if (!open) setBlockedNotice(null); }}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader className="text-center items-center space-y-4">
+              <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl ${
+                blockedNotice?.title === "Conta Suspensa"
+                  ? "bg-destructive/15"
+                  : blockedNotice?.title === "Aguardando Aprovação"
+                  ? "bg-amber-500/15"
+                  : "bg-destructive/15"
+              }`}>
+                {blockedNotice?.title === "Conta Suspensa" ? (
+                  <ShieldBan className="h-8 w-8 text-destructive" />
+                ) : blockedNotice?.title === "Aguardando Aprovação" ? (
+                  <Clock className="h-8 w-8 text-amber-500" />
+                ) : (
+                  <Shield className="h-8 w-8 text-destructive" />
+                )}
+              </div>
+              <DialogTitle className="text-xl">{blockedNotice?.title}</DialogTitle>
+              <DialogDescription className="text-sm text-muted-foreground">
+                {blockedNotice?.description}
+              </DialogDescription>
+            </DialogHeader>
+
+            {blockedNotice?.title === "Conta Suspensa" && (
+              <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-4 mt-2">
+                <p className="text-xs text-muted-foreground text-center">
+                  O proprietário do sistema bloqueou sua conta. Para restabelecer o acesso, entre em contato com o suporte.
+                </p>
+              </div>
+            )}
+
+            <div className="space-y-3 mt-4">
+              <Button onClick={openSupport} className="w-full gap-2">
+                <MessageCircle className="h-4 w-4" />
+                Entrar em Contato com Suporte
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full text-xs"
+                onClick={() => setBlockedNotice(null)}
+              >
+                Fechar
+              </Button>
             </div>
-            <Button
-              onClick={openSupport}
-              className="w-full gap-2"
-              variant="outline"
-            >
-              <MessageCircle className="h-4 w-4" />
-              Falar com Suporte (opcional)
-            </Button>
-            <Button
-              variant="ghost"
-              className="w-full text-xs text-muted-foreground"
-              onClick={() => setBlockedNotice(null)}
-            >
-              Fechar aviso
-            </Button>
-          </motion.div>
-        )}
+          </DialogContent>
+        </Dialog>
 
         <AnimatePresence mode="wait">
           {mode === "select" ? (
