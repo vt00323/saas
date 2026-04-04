@@ -52,15 +52,25 @@ const LoginPage = () => {
           navigate(redirect || "/admin");
           return;
         }
-        // Check if user has any barbershop links
+
+        const pendingSetup = getPendingBarbershopSetup();
+        const hasPendingBarbershop = !!pendingSetup && (!pendingSetup.userId || pendingSetup.userId === user.id);
+        const lastLoginMode = localStorage.getItem("last_login_mode");
+
         const { data: links } = await supabase
           .from("user_barbershops")
           .select("barbershop_id")
           .eq("user_id", user.id)
           .limit(1);
+
         if (!links || links.length === 0) {
-          // New user without barbershop — send to setup flow
-          navigate("/selecionar-barbearia");
+          if (hasPendingBarbershop) {
+            navigate("/selecionar-barbearia");
+          } else if (lastLoginMode === "admin") {
+            navigate("/criar-barbearia");
+          } else {
+            navigate(redirect || "/selecionar-barbearia");
+          }
         } else {
           navigate(redirect || "/");
         }
