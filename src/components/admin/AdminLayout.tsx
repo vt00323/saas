@@ -65,7 +65,13 @@ const AdminLayout = () => {
         .eq("id", barbershopId)
         .single();
       if (data && mounted) {
-        setTenantStatus(data.status || null);
+        // Client-side trial expiration detection (in case cron hasn't run yet)
+        const isTrialExpired =
+          data.status === "trial" &&
+          data.trial_ends_at &&
+          new Date(data.trial_ends_at) < new Date();
+
+        setTenantStatus(isTrialExpired ? "blocked" : (data.status || null));
         setBillingDueDate(data.billing_due_date || null);
         setTrialEndsAt(data.trial_ends_at || null);
       }

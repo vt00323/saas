@@ -2629,6 +2629,7 @@ export type Database = {
         Args: { _name: string; _plan_id: string }
         Returns: Json
       }
+      expire_trials: { Args: never; Returns: undefined }
       get_admin_barbershop_ids: {
         Args: { _user_id: string }
         Returns: string[]
