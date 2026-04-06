@@ -86,17 +86,11 @@ const AdminDashboard = () => {
       {/* Stats */}
       <DashboardStats />
 
-      {/* Agenda + Charts + Sidebar Widgets */}
+      {/* Agenda + Sidebar Widgets */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Agenda */}
           <AgendaSection />
-
-          {/* Weekly Chart */}
-          <WeeklyAppointmentsChart />
-
-          {/* Top Services & Barbers */}
-          <TopServicesAndBarbers />
         </div>
         <div className="space-y-6">
           {/* Link de Agendamento */}
@@ -156,6 +150,12 @@ const AdminDashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Weekly Chart */}
+      <WeeklyAppointmentsChart />
+
+      {/* Top Services & Barbers */}
+      <TopServicesAndBarbers />
     </div>
   );
 };
