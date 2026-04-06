@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,10 +11,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import {
   CheckCircle, Clock, AlertTriangle, QrCode, Copy, CreditCard,
-  Calendar, Shield, RefreshCw, XCircle,
+  Calendar, Shield, RefreshCw, XCircle, Lock,
 } from "lucide-react";
-import { format, formatDistanceToNow, differenceInDays } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { format, differenceInDays } from "date-fns";
 
 type Subscription = {
   plan_name: string;
@@ -41,6 +41,7 @@ type Invoice = {
 
 const AdminAssinaturaPage = () => {
   const { barbershopId, tenantStatus } = useTenant();
+  const { isAdmin, roles } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [generatingPix, setGeneratingPix] = useState(false);
@@ -54,6 +55,9 @@ const AdminAssinaturaPage = () => {
   const [countdown, setCountdown] = useState(0);
   const [polling, setPolling] = useState(false);
 
+  // Only admin/owner of the barbershop can access this page
+  const canAccessBilling = isAdmin || roles.includes("owner");
+
   const { data: subscription, isLoading: loadingSub } = useQuery({
     queryKey: ["admin-subscription", barbershopId],
     queryFn: async () => {
@@ -65,7 +69,7 @@ const AdminAssinaturaPage = () => {
         .maybeSingle();
       return data as Subscription | null;
     },
-    enabled: !!barbershopId,
+    enabled: !!barbershopId && canAccessBilling,
   });
 
   const { data: invoices, isLoading: loadingInv } = useQuery({
@@ -80,7 +84,7 @@ const AdminAssinaturaPage = () => {
         .limit(20);
       return (data || []) as Invoice[];
     },
-    enabled: !!barbershopId,
+    enabled: !!barbershopId && canAccessBilling,
   });
 
   const { data: barbershop } = useQuery({
@@ -94,7 +98,7 @@ const AdminAssinaturaPage = () => {
         .maybeSingle();
       return data;
     },
-    enabled: !!barbershopId,
+    enabled: !!barbershopId && canAccessBilling,
   });
 
   const pendingInvoice = invoices?.find(
@@ -118,10 +122,14 @@ const AdminAssinaturaPage = () => {
 
   // Poll for payment status
   const checkPaymentStatus = useCallback(async () => {
-    if (!pixData?.payment_id) return;
+    if (!pixData?.payment_id || !barbershopId) return;
     try {
       const { data, error } = await supabase.functions.invoke("saas-payment", {
-        body: { action: "check_payment", payment_id: pixData.payment_id },
+        body: {
+          action: "check_payment",
+          payment_id: pixData.payment_id,
+          barbershop_id: barbershopId,
+        },
       });
       if (!error && data?.paid) {
         setPixData(null);
@@ -132,7 +140,7 @@ const AdminAssinaturaPage = () => {
         queryClient.invalidateQueries({ queryKey: ["admin-barbershop-billing"] });
       }
     } catch { /* silent */ }
-  }, [pixData?.payment_id, queryClient, toast]);
+  }, [pixData?.payment_id, barbershopId, queryClient, toast]);
 
   useEffect(() => {
     if (!polling || !pixData?.payment_id) return;
@@ -179,6 +187,21 @@ const AdminAssinaturaPage = () => {
       toast({ title: "Código PIX copiado!" });
     }
   };
+
+  // Access denied for non-admin users
+  if (!canAccessBilling) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 space-y-4">
+        <div className="p-4 rounded-full bg-destructive/10">
+          <Lock size={32} className="text-destructive" />
+        </div>
+        <h2 className="text-xl font-bold">Acesso Restrito</h2>
+        <p className="text-muted-foreground text-center max-w-md">
+          Apenas o administrador da barbearia pode acessar a área de assinatura e cobrança.
+        </p>
+      </div>
+    );
+  }
 
   const isLoading = loadingSub || loadingInv;
   const isTrial = barbershop?.status === "trial";

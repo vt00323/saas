@@ -13,6 +13,61 @@ function respond(status: number, body: Record<string, unknown>) {
   });
 }
 
+// --- Helper: Authenticate user and return user object ---
+async function authenticateUser(req: Request, supabaseUrl: string) {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) return null;
+
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!anonKey) return null;
+
+  const supabaseAuth = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data: { user }, error } = await supabaseAuth.auth.getUser();
+  if (error || !user) return null;
+  return user;
+}
+
+// --- Helper: Check if user is admin/owner of barbershop ---
+async function checkBarbershopAdmin(supabase: any, userId: string, barbershopId: string): Promise<boolean> {
+  const { data } = await supabase.rpc("is_barbershop_admin", {
+    _user_id: userId,
+    _barbershop_id: barbershopId,
+  });
+  return !!data;
+}
+
+// --- Helper: Check if user is global owner ---
+async function checkIsOwner(supabase: any, userId: string): Promise<boolean> {
+  const { data } = await supabase.rpc("is_owner", { _user_id: userId });
+  return !!data;
+}
+
+// --- Helper: Log billing audit event ---
+async function logBillingAudit(supabase: any, params: {
+  event_type: string;
+  description: string;
+  actor_id?: string;
+  barbershop_id?: string;
+  severity?: string;
+  metadata?: Record<string, unknown>;
+}) {
+  try {
+    await supabase.from("owner_logs").insert({
+      event_type: params.event_type,
+      description: params.description,
+      severity: params.severity || "info",
+      actor: params.actor_id ? "user" : "system",
+      actor_id: params.actor_id || null,
+      barbershop_id: params.barbershop_id || null,
+      metadata: params.metadata || {},
+    });
+  } catch (e) {
+    console.error("Audit log error:", e);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -23,10 +78,6 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
     if (!supabaseUrl || !serviceRoleKey) {
-      console.error("Missing environment variables:", {
-        hasUrl: !!supabaseUrl,
-        hasKey: !!serviceRoleKey,
-      });
       return respond(500, { error: "Server configuration error" });
     }
 
@@ -35,24 +86,14 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    // ACTION: configure - Owner saves their MP Access Token for SaaS payments
+    // ============================================================
+    // ACTION: configure - Owner saves their MP Access Token
+    // ============================================================
     if (action === "configure") {
-      const authHeader = req.headers.get("Authorization");
-      if (!authHeader?.startsWith("Bearer ")) {
-        return respond(401, { error: "Unauthorized" });
-      }
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
 
-      const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-      if (!anonKey) return respond(500, { error: "Server configuration error" });
-
-      const supabaseAuth = createClient(supabaseUrl, anonKey, {
-        global: { headers: { Authorization: authHeader } },
-      });
-
-      const { data: { user }, error: authErr } = await supabaseAuth.auth.getUser();
-      if (authErr || !user) return respond(401, { error: "Unauthorized" });
-
-      const { data: isOwner } = await supabase.rpc("is_owner", { _user_id: user.id });
+      const isOwner = await checkIsOwner(supabase, user.id);
       if (!isOwner) return respond(403, { error: "Apenas o owner pode configurar" });
 
       const { access_token, public_key } = body;
@@ -70,7 +111,6 @@ Deno.serve(async (req) => {
       }
       const mpUser = await mpRes.json();
 
-      // Store securely in owner_settings
       await supabase.from("owner_settings").upsert(
         { key: "saas_mp_access_token", value: JSON.stringify(access_token.trim()), updated_at: new Date().toISOString() },
         { onConflict: "key" }
@@ -80,7 +120,6 @@ Deno.serve(async (req) => {
         { onConflict: "key" }
       );
 
-      // Save public key if provided
       if (public_key && typeof public_key === "string" && public_key.trim().length > 5) {
         await supabase.from("owner_settings").upsert(
           { key: "saas_mp_public_key", value: JSON.stringify(public_key.trim()), updated_at: new Date().toISOString() },
@@ -88,13 +127,11 @@ Deno.serve(async (req) => {
         );
       }
 
-      await supabase.from("owner_logs").insert({
+      await logBillingAudit(supabase, {
         event_type: "saas_mp_configured",
         description: `Mercado Pago SaaS configurado: ${mpUser.nickname || mpUser.email}`,
-        severity: "info",
-        actor: "owner",
         actor_id: user.id,
-        metadata: { nickname: mpUser.nickname, email: mpUser.email, has_public_key: !!(public_key && public_key.trim().length > 5) },
+        metadata: { nickname: mpUser.nickname, email: mpUser.email },
       });
 
       return respond(200, {
@@ -103,25 +140,22 @@ Deno.serve(async (req) => {
       });
     }
 
-    // ACTION: status - Check if SaaS MP is configured
+    // ============================================================
+    // ACTION: status - Check if SaaS MP is configured (owner only)
+    // ============================================================
     if (action === "status") {
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
+
+      const isOwner = await checkIsOwner(supabase, user.id);
+      if (!isOwner) return respond(403, { error: "Acesso restrito ao owner" });
+
       const { data: tokenSetting } = await supabase
-        .from("owner_settings")
-        .select("value")
-        .eq("key", "saas_mp_access_token")
-        .maybeSingle();
-
+        .from("owner_settings").select("value").eq("key", "saas_mp_access_token").maybeSingle();
       const { data: nicknameSetting } = await supabase
-        .from("owner_settings")
-        .select("value")
-        .eq("key", "saas_mp_nickname")
-        .maybeSingle();
-
+        .from("owner_settings").select("value").eq("key", "saas_mp_nickname").maybeSingle();
       const { data: publicKeySetting } = await supabase
-        .from("owner_settings")
-        .select("value")
-        .eq("key", "saas_mp_public_key")
-        .maybeSingle();
+        .from("owner_settings").select("value").eq("key", "saas_mp_public_key").maybeSingle();
 
       const configured = !!tokenSetting?.value && String(tokenSetting.value).replace(/"/g, "").length > 10;
       const nickname = nicknameSetting?.value ? String(nicknameSetting.value).replace(/"/g, "") : null;
@@ -131,21 +165,14 @@ Deno.serve(async (req) => {
       return respond(200, { configured, nickname, has_public_key: hasPublicKey, public_key: hasPublicKey ? publicKey : null });
     }
 
-    // ACTION: disconnect - Remove SaaS MP token
+    // ============================================================
+    // ACTION: disconnect - Remove SaaS MP token (owner only)
+    // ============================================================
     if (action === "disconnect") {
-      const authHeader = req.headers.get("Authorization");
-      if (!authHeader?.startsWith("Bearer ")) return respond(401, { error: "Unauthorized" });
-
-      const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-      if (!anonKey) return respond(500, { error: "Server configuration error" });
-
-      const supabaseAuth = createClient(supabaseUrl, anonKey, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data: { user } } = await supabaseAuth.auth.getUser();
+      const user = await authenticateUser(req, supabaseUrl);
       if (!user) return respond(401, { error: "Unauthorized" });
 
-      const { data: isOwner } = await supabase.rpc("is_owner", { _user_id: user.id });
+      const isOwner = await checkIsOwner(supabase, user.id);
       if (!isOwner) return respond(403, { error: "Apenas o owner" });
 
       await supabase.from("owner_settings").upsert(
@@ -161,10 +188,19 @@ Deno.serve(async (req) => {
         { onConflict: "key" }
       );
 
+      await logBillingAudit(supabase, {
+        event_type: "saas_mp_disconnected",
+        description: "Mercado Pago SaaS desconectado",
+        actor_id: user.id,
+        severity: "warning",
+      });
+
       return respond(200, { success: true });
     }
 
+    // ============================================================
     // ACTION: create_payment - Create PIX payment for SaaS plan
+    // ============================================================
     if (action === "create_payment") {
       const { plan_name, amount, payer_name, payer_email } = body;
 
@@ -177,19 +213,14 @@ Deno.serve(async (req) => {
         return respond(400, { error: "Valor inválido" });
       }
 
-      // Get owner's MP access token
       const { data: tokenSetting } = await supabase
-        .from("owner_settings")
-        .select("value")
-        .eq("key", "saas_mp_access_token")
-        .maybeSingle();
-
+        .from("owner_settings").select("value").eq("key", "saas_mp_access_token").maybeSingle();
       const mpToken = tokenSetting?.value ? String(tokenSetting.value).replace(/"/g, "") : null;
       if (!mpToken || mpToken.length < 10) {
         return respond(503, { error: "Pagamento online não disponível no momento. Entre em contato com o suporte." });
       }
 
-      // Rate limit by payer email
+      // Rate limit
       const rlKey = `saas_payment:${payer_email || payer_name}`;
       const { data: rl } = await supabase.from("rate_limits").select("count, reset_at").eq("key", rlKey).maybeSingle();
       const now = new Date();
@@ -202,7 +233,6 @@ Deno.serve(async (req) => {
         { onConflict: "key" }
       );
 
-      // Create PIX payment via MP
       const expirationDate = new Date();
       expirationDate.setMinutes(expirationDate.getMinutes() + 30);
 
@@ -236,12 +266,9 @@ Deno.serve(async (req) => {
       const pixQrCode = mpData.point_of_interaction?.transaction_data?.qr_code_base64 || null;
       const pixQrCodeText = mpData.point_of_interaction?.transaction_data?.qr_code || null;
 
-      // Log the payment
-      await supabase.from("owner_logs").insert({
+      await logBillingAudit(supabase, {
         event_type: "saas_payment_created",
         description: `Pagamento PIX criado para plano ${plan_name}: R$ ${numAmount.toFixed(2)}`,
-        severity: "info",
-        actor: "system",
         metadata: { payment_id: paymentId, plan_name, amount: numAmount, payer_name: safeName },
       });
 
@@ -254,7 +281,9 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ============================================================
     // ACTION: create_card_payment - Create card payment for SaaS plan
+    // ============================================================
     if (action === "create_card_payment") {
       const { plan_name, amount, payer_name, payer_email, card_token, installments, doc_type, doc_number } = body;
 
@@ -267,19 +296,13 @@ Deno.serve(async (req) => {
         return respond(400, { error: "Valor inválido" });
       }
 
-      // Validate card_token format
       const safeCardToken = String(card_token).replace(/[^a-zA-Z0-9_-]/g, "");
       if (!safeCardToken || safeCardToken.length < 10) {
         return respond(400, { error: "Token de cartão inválido" });
       }
 
-      // Get owner's MP access token
       const { data: tokenSetting } = await supabase
-        .from("owner_settings")
-        .select("value")
-        .eq("key", "saas_mp_access_token")
-        .maybeSingle();
-
+        .from("owner_settings").select("value").eq("key", "saas_mp_access_token").maybeSingle();
       const mpToken = tokenSetting?.value ? String(tokenSetting.value).replace(/"/g, "") : null;
       if (!mpToken || mpToken.length < 10) {
         return respond(503, { error: "Pagamento online não disponível no momento." });
@@ -336,11 +359,10 @@ Deno.serve(async (req) => {
       const paymentId = String(mpData.id);
       const status = mpData.status === "approved" ? "paid" : mpData.status === "rejected" ? "rejected" : "pending";
 
-      await supabase.from("owner_logs").insert({
+      await logBillingAudit(supabase, {
         event_type: "saas_card_payment",
         description: `Pagamento cartão ${status} para plano ${plan_name}: R$ ${numAmount.toFixed(2)}`,
         severity: status === "paid" ? "info" : "warning",
-        actor: "system",
         metadata: { payment_id: paymentId, plan_name, amount: numAmount, status, status_detail: mpData.status_detail },
       });
 
@@ -352,20 +374,45 @@ Deno.serve(async (req) => {
       });
     }
 
-    // ACTION: check_payment - Check payment status
+    // ============================================================
+    // ACTION: check_payment - Check payment status (requires auth + tenant ownership)
+    // ============================================================
     if (action === "check_payment") {
-      const { payment_id } = body;
+      const { payment_id, barbershop_id: bsId } = body;
       if (!payment_id) return respond(400, { error: "payment_id obrigatório" });
 
       const safePaymentId = String(payment_id).replace(/[^a-zA-Z0-9_-]/g, "");
       if (!safePaymentId) return respond(400, { error: "payment_id inválido" });
 
-      const { data: tokenSetting } = await supabase
-        .from("owner_settings")
-        .select("value")
-        .eq("key", "saas_mp_access_token")
-        .maybeSingle();
+      // Require authentication
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
 
+      // If barbershop_id provided, verify tenant ownership
+      if (bsId) {
+        const isAdmin = await checkBarbershopAdmin(supabase, user.id, bsId);
+        const isOwner = await checkIsOwner(supabase, user.id);
+        if (!isAdmin && !isOwner) return respond(403, { error: "Sem permissão para verificar este pagamento" });
+
+        // Verify that payment_id belongs to this barbershop's invoices
+        const { data: invoice } = await supabase
+          .from("billing_invoices")
+          .select("id")
+          .eq("payment_id", safePaymentId)
+          .eq("barbershop_id", bsId)
+          .maybeSingle();
+        if (!invoice) {
+          // Also check if it's a general SaaS payment (owner only)
+          if (!isOwner) return respond(403, { error: "Pagamento não pertence a este tenant" });
+        }
+      } else {
+        // Without barbershop_id, only global owner can check
+        const isOwner = await checkIsOwner(supabase, user.id);
+        if (!isOwner) return respond(403, { error: "barbershop_id obrigatório" });
+      }
+
+      const { data: tokenSetting } = await supabase
+        .from("owner_settings").select("value").eq("key", "saas_mp_access_token").maybeSingle();
       const mpToken = tokenSetting?.value ? String(tokenSetting.value).replace(/"/g, "") : null;
       if (!mpToken || mpToken.length < 10) {
         return respond(503, { error: "Configuração de pagamento não disponível" });
@@ -381,6 +428,34 @@ Deno.serve(async (req) => {
       }
 
       const mpData = await mpRes.json();
+
+      // If payment is approved and linked to a billing invoice, auto-confirm
+      if (mpData.status === "approved" && bsId) {
+        const { data: pendingInvoice } = await supabase
+          .from("billing_invoices")
+          .select("id")
+          .eq("payment_id", safePaymentId)
+          .eq("barbershop_id", bsId)
+          .in("status", ["pending", "awaiting_payment", "overdue"])
+          .maybeSingle();
+
+        if (pendingInvoice) {
+          await supabase.rpc("confirm_billing_payment", {
+            _barbershop_id: bsId,
+            _invoice_id: pendingInvoice.id,
+            _payment_id: safePaymentId,
+          });
+
+          await logBillingAudit(supabase, {
+            event_type: "billing_payment_confirmed_poll",
+            description: `Pagamento confirmado via polling para tenant ${bsId}`,
+            actor_id: user.id,
+            barbershop_id: bsId,
+            metadata: { payment_id: safePaymentId, invoice_id: pendingInvoice.id },
+          });
+        }
+      }
+
       return respond(200, {
         status: mpData.status,
         status_detail: mpData.status_detail,
@@ -388,7 +463,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    // ACTION: generate_billing_pix - Generate PIX for a billing invoice (tenant-facing)
+    // ============================================================
+    // ACTION: generate_billing_pix - Generate PIX for billing invoice (tenant admin)
+    // ============================================================
     if (action === "generate_billing_pix") {
       const { invoice_id, barbershop_id: bsId } = body;
 
@@ -397,26 +474,15 @@ Deno.serve(async (req) => {
       }
 
       // Validate auth
-      const authHeader = req.headers.get("Authorization");
-      if (!authHeader?.startsWith("Bearer ")) return respond(401, { error: "Unauthorized" });
-
-      const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-      if (!anonKey) return respond(500, { error: "Server configuration error" });
-
-      const supabaseAuth = createClient(supabaseUrl, anonKey, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data: { user }, error: authErr } = await supabaseAuth.auth.getUser();
-      if (authErr || !user) return respond(401, { error: "Unauthorized" });
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
 
       // Verify user is admin of this barbershop
-      const { data: isAdmin } = await supabase.rpc("is_barbershop_admin", {
-        _user_id: user.id,
-        _barbershop_id: bsId,
-      });
-      if (!isAdmin) return respond(403, { error: "Sem permissão" });
+      const isAdmin = await checkBarbershopAdmin(supabase, user.id, bsId);
+      const isOwner = await checkIsOwner(supabase, user.id);
+      if (!isAdmin && !isOwner) return respond(403, { error: "Sem permissão" });
 
-      // Get invoice
+      // Get invoice - ALWAYS cross-reference barbershop_id
       const { data: invoice } = await supabase
         .from("billing_invoices")
         .select("*")
@@ -429,12 +495,8 @@ Deno.serve(async (req) => {
 
       // Check for existing active PIX on this invoice
       if (invoice.pix_qr_code && invoice.pix_qr_code_text && invoice.payment_id) {
-        // Check if still valid with MP
         const { data: tokenSetting } = await supabase
-          .from("owner_settings")
-          .select("value")
-          .eq("key", "saas_mp_access_token")
-          .maybeSingle();
+          .from("owner_settings").select("value").eq("key", "saas_mp_access_token").maybeSingle();
         const mpToken = tokenSetting?.value ? String(tokenSetting.value).replace(/"/g, "") : null;
 
         if (mpToken && mpToken.length > 10) {
@@ -454,7 +516,6 @@ Deno.serve(async (req) => {
                   reused: true,
                 });
               }
-              // If approved, confirm it
               if (checkData.status === "approved") {
                 await supabase.rpc("confirm_billing_payment", {
                   _barbershop_id: bsId,
@@ -470,17 +531,13 @@ Deno.serve(async (req) => {
 
       // Get MP token
       const { data: tokenSetting } = await supabase
-        .from("owner_settings")
-        .select("value")
-        .eq("key", "saas_mp_access_token")
-        .maybeSingle();
-
+        .from("owner_settings").select("value").eq("key", "saas_mp_access_token").maybeSingle();
       const mpToken = tokenSetting?.value ? String(tokenSetting.value).replace(/"/g, "") : null;
       if (!mpToken || mpToken.length < 10) {
         return respond(503, { error: "Pagamento online não disponível. Contate o suporte." });
       }
 
-      // Rate limit
+      // Rate limit per barbershop
       const rlKey = `billing_pix:${bsId}`;
       const { data: rl } = await supabase.from("rate_limits").select("count, reset_at").eq("key", rlKey).maybeSingle();
       const now = new Date();
@@ -497,7 +554,6 @@ Deno.serve(async (req) => {
       const expirationDate = new Date();
       expirationDate.setMinutes(expirationDate.getMinutes() + 30);
 
-      // Get barbershop name for description
       const { data: shop } = await supabase.from("barbershops").select("name").eq("id", bsId).maybeSingle();
       const shopName = shop?.name || "Tenant";
 
@@ -540,13 +596,22 @@ Deno.serve(async (req) => {
         })
         .eq("id", invoice_id);
 
-      // Log
+      // Log attempt
       await supabase.from("billing_attempts").insert({
         invoice_id,
         barbershop_id: bsId,
         attempt_number: invoice.attempt_number,
         status: "pending",
         origin: "pix",
+      });
+
+      // Audit log
+      await logBillingAudit(supabase, {
+        event_type: "billing_pix_generated",
+        description: `PIX gerado para fatura ${invoice_id}: R$ ${numAmount.toFixed(2)}`,
+        actor_id: user.id,
+        barbershop_id: bsId,
+        metadata: { payment_id: paymentId, invoice_id, amount: numAmount },
       });
 
       return respond(200, {
