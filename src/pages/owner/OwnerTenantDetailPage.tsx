@@ -245,6 +245,46 @@ const OwnerTenantDetailPage = () => {
     } catch (e: any) { toast.error(e.message); } finally { setActionLoading(null); }
   };
 
+  const openPasswordDialog = (u: TenantUser) => {
+    setPasswordDialog({ open: true, user: u });
+    setPasswordMode("generate");
+    setCustomPassword("");
+    setGeneratedPassword(null);
+    setShowPassword(false);
+  };
+
+  const handleResetPassword = async () => {
+    const u = passwordDialog.user;
+    if (!u) return;
+    setResettingPassword(true);
+    try {
+      const params: Record<string, any> = { user_id: u.user_id };
+      if (passwordMode === "custom") {
+        if (customPassword.length < 6) {
+          toast.error("A senha deve ter no mínimo 6 caracteres");
+          setResettingPassword(false);
+          return;
+        }
+        params.custom_password = customPassword;
+      }
+      const result = await callOwnerAction("reset-user-password", params);
+      setGeneratedPassword(result.generated_password);
+      setShowPassword(true);
+      toast.success("Senha redefinida com sucesso!");
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setResettingPassword(false);
+    }
+  };
+
+  const copyPassword = () => {
+    if (generatedPassword) {
+      navigator.clipboard.writeText(generatedPassword);
+      toast.success("Senha copiada!");
+    }
+  };
+
   if (loading) return <p className="text-muted-foreground p-8">Carregando...</p>;
   if (!tenant) return <p className="text-destructive p-8">Tenant não encontrado.</p>;
 
