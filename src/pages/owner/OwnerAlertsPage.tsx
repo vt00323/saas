@@ -251,9 +251,24 @@ const OwnerAlertsPage = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="info">ℹ️ Informativo</SelectItem>
-                  <SelectItem value="warning">⚠️ Atenção</SelectItem>
-                  <SelectItem value="critical">🚨 Crítico</SelectItem>
+                  <SelectItem value="info">
+                    <span className="flex items-center gap-2">
+                      <Info className="h-3.5 w-3.5" />
+                      Informativo
+                    </span>
+                  </SelectItem>
+                  <SelectItem value="warning">
+                    <span className="flex items-center gap-2">
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      Atenção
+                    </span>
+                  </SelectItem>
+                  <SelectItem value="critical">
+                    <span className="flex items-center gap-2">
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      Crítico
+                    </span>
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
