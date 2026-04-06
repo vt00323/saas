@@ -115,10 +115,32 @@ Deno.serve(async (req) => {
       results.errors.push(`Snapshot: ${String(err)}`);
     }
 
-    // 5. Expire trials before billing cycle processes them
+    // 5. Apply scheduled downgrades
+    try {
+      const { data: subsWithDowngrade } = await supabase
+        .from("billing_subscriptions")
+        .select("barbershop_id, current_period_end")
+        .not("scheduled_plan_id", "is", null);
+
+      if (subsWithDowngrade) {
+        for (const sub of subsWithDowngrade) {
+          if (sub.current_period_end && new Date(sub.current_period_end) <= new Date()) {
+            try {
+              await supabase.rpc("apply_scheduled_downgrade", { _barbershop_id: sub.barbershop_id });
+            } catch (e) {
+              results.errors.push(`Downgrade ${sub.barbershop_id}: ${String(e)}`);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      results.errors.push(`Scheduled downgrades: ${String(err)}`);
+    }
+
+    // 6. Expire trials before billing cycle processes them
     try { await supabase.rpc("expire_trials"); } catch { /* non-critical */ }
 
-    // 6. Non-critical maintenance
+    // 7. Non-critical maintenance
     try { await supabase.rpc("check_system_alerts"); } catch { /* non-critical */ }
     try { await supabase.rpc("decay_risk_scores"); } catch { /* non-critical */ }
     try { await supabase.rpc("cleanup_old_request_logs"); } catch { /* non-critical */ }

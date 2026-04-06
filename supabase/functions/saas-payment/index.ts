@@ -624,6 +624,219 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ============================================================
+    // ACTION: upgrade_plan - Upgrade plan with proration (tenant admin)
+    // ============================================================
+    if (action === "upgrade_plan") {
+      const { barbershop_id: bsId, new_plan_id } = body;
+      if (!bsId || !new_plan_id) return respond(400, { error: "barbershop_id e new_plan_id obrigatórios" });
+
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
+
+      const isAdmin = await checkBarbershopAdmin(supabase, user.id, bsId);
+      const isOwner = await checkIsOwner(supabase, user.id);
+      if (!isAdmin && !isOwner) return respond(403, { error: "Sem permissão" });
+
+      // Get current subscription
+      const { data: sub } = await supabase
+        .from("billing_subscriptions")
+        .select("*")
+        .eq("barbershop_id", bsId)
+        .maybeSingle();
+
+      if (!sub) return respond(404, { error: "Assinatura não encontrada" });
+
+      // Get new plan
+      const { data: newPlan } = await supabase
+        .from("plans")
+        .select("*")
+        .eq("id", new_plan_id)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (!newPlan) return respond(404, { error: "Plano não encontrado" });
+
+      const oldAmount = Number(sub.amount);
+      const newAmount = Number(newPlan.price);
+
+      if (newAmount <= oldAmount) {
+        return respond(400, { error: "Para downgrade, use schedule_downgrade" });
+      }
+
+      // Calculate proration
+      const periodEnd = sub.current_period_end ? new Date(sub.current_period_end) : new Date(Date.now() + 30 * 86400000);
+      const now = new Date();
+      const remainingMs = Math.max(0, periodEnd.getTime() - now.getTime());
+      const remainingDays = remainingMs / 86400000;
+      const credit = remainingDays * (oldAmount / 30);
+      const charge = remainingDays * (newAmount / 30);
+      const prorationAmount = Math.max(0, Math.round((charge - credit) * 100) / 100);
+
+      // Update subscription immediately
+      await supabase
+        .from("billing_subscriptions")
+        .update({
+          plan_id: newPlan.id,
+          plan_name: newPlan.name,
+          amount: newAmount,
+          scheduled_plan_id: null,
+          scheduled_plan_name: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("barbershop_id", bsId);
+
+      // Update barbershop plan reference
+      await supabase.from("barbershops").update({ plan_id: newPlan.id }).eq("id", bsId);
+
+      // Log billing event
+      await supabase.from("billing_events").insert({
+        barbershop_id: bsId,
+        event_type: "upgrade",
+        from_plan_id: sub.plan_id,
+        to_plan_id: newPlan.id,
+        from_amount: oldAmount,
+        to_amount: newAmount,
+        proration_credit: Math.round(credit * 100) / 100,
+        proration_charge: Math.round(charge * 100) / 100,
+        metadata: { remaining_days: Math.round(remainingDays * 10) / 10, proration_amount: prorationAmount },
+      });
+
+      // If there's a proration charge, create an invoice
+      let pixResult = null;
+      if (prorationAmount > 1) {
+        const { data: invoice } = await supabase
+          .from("billing_invoices")
+          .insert({
+            barbershop_id: bsId,
+            amount: prorationAmount,
+            status: "pending",
+            payment_method: "pix",
+            due_date: new Date(Date.now() + 3 * 86400000).toISOString().split("T")[0],
+            metadata: { type: "proration", from_plan: sub.plan_name, to_plan: newPlan.name },
+          })
+          .select("id")
+          .single();
+
+        if (invoice) {
+          pixResult = { invoice_id: invoice.id, amount: prorationAmount };
+        }
+      }
+
+      await logBillingAudit(supabase, {
+        event_type: "plan_upgraded",
+        description: `Upgrade: ${sub.plan_name} → ${newPlan.name} (R$ ${prorationAmount.toFixed(2)} proporcional)`,
+        actor_id: user.id,
+        barbershop_id: bsId,
+        metadata: { from: sub.plan_name, to: newPlan.name, proration: prorationAmount },
+      });
+
+      return respond(200, {
+        success: true,
+        new_plan: newPlan.name,
+        new_amount: newAmount,
+        proration_amount: prorationAmount,
+        proration_invoice: pixResult,
+      });
+    }
+
+    // ============================================================
+    // ACTION: schedule_downgrade - Schedule downgrade for next cycle
+    // ============================================================
+    if (action === "schedule_downgrade") {
+      const { barbershop_id: bsId, new_plan_id } = body;
+      if (!bsId || !new_plan_id) return respond(400, { error: "barbershop_id e new_plan_id obrigatórios" });
+
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
+
+      const isAdmin = await checkBarbershopAdmin(supabase, user.id, bsId);
+      const isOwner = await checkIsOwner(supabase, user.id);
+      if (!isAdmin && !isOwner) return respond(403, { error: "Sem permissão" });
+
+      const { data: sub } = await supabase
+        .from("billing_subscriptions")
+        .select("plan_id, plan_name, amount")
+        .eq("barbershop_id", bsId)
+        .maybeSingle();
+
+      if (!sub) return respond(404, { error: "Assinatura não encontrada" });
+
+      const { data: newPlan } = await supabase
+        .from("plans")
+        .select("id, name, price")
+        .eq("id", new_plan_id)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (!newPlan) return respond(404, { error: "Plano não encontrado" });
+
+      if (Number(newPlan.price) >= Number(sub.amount)) {
+        return respond(400, { error: "Para upgrade, use upgrade_plan" });
+      }
+
+      await supabase
+        .from("billing_subscriptions")
+        .update({
+          scheduled_plan_id: newPlan.id,
+          scheduled_plan_name: newPlan.name,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("barbershop_id", bsId);
+
+      await supabase.from("billing_events").insert({
+        barbershop_id: bsId,
+        event_type: "downgrade_scheduled",
+        from_plan_id: sub.plan_id,
+        to_plan_id: newPlan.id,
+        from_amount: Number(sub.amount),
+        to_amount: Number(newPlan.price),
+      });
+
+      await logBillingAudit(supabase, {
+        event_type: "plan_downgrade_scheduled",
+        description: `Downgrade agendado: ${sub.plan_name} → ${newPlan.name}`,
+        actor_id: user.id,
+        barbershop_id: bsId,
+        metadata: { from: sub.plan_name, to: newPlan.name },
+      });
+
+      return respond(200, {
+        success: true,
+        scheduled_plan: newPlan.name,
+        effective_at: "next_billing_cycle",
+      });
+    }
+
+    // ============================================================
+    // ACTION: cancel_downgrade - Cancel scheduled downgrade
+    // ============================================================
+    if (action === "cancel_downgrade") {
+      const { barbershop_id: bsId } = body;
+      if (!bsId) return respond(400, { error: "barbershop_id obrigatório" });
+
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
+
+      const isAdmin = await checkBarbershopAdmin(supabase, user.id, bsId);
+      const isOwner = await checkIsOwner(supabase, user.id);
+      if (!isAdmin && !isOwner) return respond(403, { error: "Sem permissão" });
+
+      await supabase
+        .from("billing_subscriptions")
+        .update({ scheduled_plan_id: null, scheduled_plan_name: null, updated_at: new Date().toISOString() })
+        .eq("barbershop_id", bsId);
+
+      await logBillingAudit(supabase, {
+        event_type: "downgrade_cancelled",
+        description: "Downgrade agendado cancelado",
+        actor_id: user.id,
+        barbershop_id: bsId,
+      });
+
+      return respond(200, { success: true });
+    }
+
     return respond(400, { error: "Ação inválida" });
   } catch (err) {
     console.error("Error:", err);
