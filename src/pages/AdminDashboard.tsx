@@ -11,6 +11,7 @@ import DashboardStats from "@/components/admin/DashboardStats";
 import AgendaSection from "@/components/admin/AgendaSection";
 import QuickActions from "@/components/admin/QuickActions";
 import AdminAlerts from "@/components/admin/AdminAlerts";
+import PlanUsageDashboard from "@/components/admin/PlanUsageDashboard";
 import { getFullBarbershopUrl } from "@/lib/barbershopUrls";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -106,6 +107,9 @@ const AdminDashboard = () => {
               Compartilhe este link com seus clientes para que possam agendar serviços diretamente.
             </p>
           </div>
+
+          {/* Uso do Plano */}
+          <PlanUsageDashboard />
 
           {/* Ações Rápidas */}
           <QuickActions />
