@@ -43,6 +43,7 @@ import AdminLogsPage from "./pages/AdminLogsPage";
 import AdminRelatorioGeralPage from "./pages/AdminRelatorioGeralPage";
 import AdminRelatorioFinanceiroPage from "./pages/AdminRelatorioFinanceiroPage";
 import AdminFaturasPage from "./pages/AdminFaturasPage";
+import AdminAssinaturaPage from "./pages/AdminAssinaturaPage";
 import AdminAniversariantesPage from "./pages/AdminAniversariantesPage";
 import NotFound from "./pages/NotFound";
 import TermosDeUsoPage from "./pages/TermosDeUsoPage";
@@ -148,6 +149,7 @@ const App = () => (
                 <Route path="aniversariantes" element={<AdminAniversariantesPage />} />
                 <Route path="galeria" element={<AdminGalleryPage />} />
                 <Route path="faturas" element={<AdminFaturasPage />} />
+                <Route path="assinatura" element={<AdminAssinaturaPage />} />
                 <Route path="site" element={<AdminSettingsPage />} />
                 <Route path="minha-conta" element={<AdminAccountPage />} />
               </Route>
