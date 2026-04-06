@@ -407,14 +407,14 @@ const OwnerDashboardPage = () => {
                   .map(s => ({ name: s.name, revenue: revenueByShop[s.id] || 0 }))
                   .sort((a, b) => b.revenue - a.revenue)
                   .slice(0, 5);
-                const medals = ["🥇", "🥈", "🥉"];
+                const medalColors = ["text-primary", "text-primary/80", "text-muted-foreground"];
                 return top.length === 0 || top[0].revenue === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-8">Sem dados no período</p>
                 ) : (
                   <div className="space-y-3">
                     {top.map((s, i) => (
                       <div key={i} className="flex items-center gap-3">
-                        <span className="text-lg w-6 text-center">{medals[i] || `${i + 1}º`}</span>
+                        <span className="flex w-6 items-center justify-center">{i < 3 ? <BarChart3 className={`h-4 w-4 ${medalColors[i]}`} /> : <span className="text-xs font-semibold text-muted-foreground">{`${i + 1}º`}</span>}</span>
                         <p className="text-sm font-medium truncate flex-1">{s.name}</p>
                         <span className="text-sm font-bold text-primary">R$ {s.revenue.toFixed(2)}</span>
                       </div>
@@ -442,14 +442,14 @@ const OwnerDashboardPage = () => {
                   .map(s => ({ name: s.name, clients: clientsByShop[s.id] || 0 }))
                   .sort((a, b) => b.clients - a.clients)
                   .slice(0, 5);
-                const medals = ["🥇", "🥈", "🥉"];
+                const medalColors = ["text-primary", "text-primary/80", "text-muted-foreground"];
                 return top.length === 0 || top[0].clients === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-8">Sem dados no período</p>
                 ) : (
                   <div className="space-y-3">
                     {top.map((s, i) => (
                       <div key={i} className="flex items-center gap-3">
-                        <span className="text-lg w-6 text-center">{medals[i] || `${i + 1}º`}</span>
+                        <span className="flex w-6 items-center justify-center">{i < 3 ? <Users className={`h-4 w-4 ${medalColors[i]}`} /> : <span className="text-xs font-semibold text-muted-foreground">{`${i + 1}º`}</span>}</span>
                         <p className="text-sm font-medium truncate flex-1">{s.name}</p>
                         <span className="text-sm font-bold text-primary">{s.clients} membros</span>
                       </div>
