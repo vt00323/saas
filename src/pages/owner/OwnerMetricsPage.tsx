@@ -193,25 +193,46 @@ const OwnerMetricsPage = () => {
         {/* Status Distribution */}
         <Card className="lg:col-span-2">
           <CardContent className="p-5">
-            <h3 className="font-semibold mb-4">Distribuição de Status</h3>
-            <div className="h-64">
+            <h3 className="font-semibold mb-4">Distribuição de Tenants</h3>
+            <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={statusData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={60}
-                    outerRadius={100}
-                    paddingAngle={3}
+                    innerRadius={65}
+                    outerRadius={105}
+                    paddingAngle={4}
                     dataKey="value"
-                    label={({ name, value }) => `${name}: ${value}`}
+                    label={({ cx, cy, midAngle, outerRadius: or, name, value }) => {
+                      const RADIAN = Math.PI / 180;
+                      const radius = (or as number) + 28;
+                      const x = (cx as number) + radius * Math.cos(-midAngle * RADIAN);
+                      const y = (cy as number) + radius * Math.sin(-midAngle * RADIAN);
+                      return (
+                        <text
+                          x={x}
+                          y={y}
+                          fill="hsl(var(--foreground))"
+                          textAnchor={x > (cx as number) ? "start" : "end"}
+                          dominantBaseline="central"
+                          fontSize={13}
+                          fontWeight={600}
+                        >
+                          {`${name}: ${value}`}
+                        </text>
+                      );
+                    }}
+                    labelLine={{ stroke: "hsl(var(--muted-foreground))", strokeWidth: 1 }}
                   >
                     {statusData.map((entry, index) => (
                       <Cell key={index} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip
+                    contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }}
+                  />
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
