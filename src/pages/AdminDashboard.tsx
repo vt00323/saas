@@ -8,6 +8,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import DashboardStats from "@/components/admin/DashboardStats";
+import TopServicesAndBarbers from "@/components/admin/TopServicesAndBarbers";
 import AgendaSection from "@/components/admin/AgendaSection";
 import QuickActions from "@/components/admin/QuickActions";
 import AdminAlerts from "@/components/admin/AdminAlerts";
