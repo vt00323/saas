@@ -17,7 +17,7 @@ export const notifyClientConfirmed = async (params: {
 }) => {
   const formattedDate = new Date(params.appointmentDate + "T12:00:00").toLocaleDateString("pt-BR");
   const time = params.appointmentTime.slice(0, 5);
-  const message = `✅ Seu agendamento foi confirmado! ${params.serviceName} em ${formattedDate} às ${time} com ${params.barberName}.`;
+  const message = `Seu agendamento foi confirmado! ${params.serviceName} em ${formattedDate} às ${time} com ${params.barberName}.`;
 
   // WhatsApp
   if (params.clientPhone) {
@@ -59,7 +59,7 @@ export const notifyClientRejected = async (params: {
   const formattedDate = new Date(params.appointmentDate + "T12:00:00").toLocaleDateString("pt-BR");
   const time = params.appointmentTime.slice(0, 5);
   const reasonText = params.reason ? ` Motivo: ${params.reason}.` : "";
-  const message = `❌ Seu agendamento de ${params.serviceName} em ${formattedDate} às ${time} foi recusado.${reasonText} Entre em contato para reagendar.`;
+  const message = `Seu agendamento de ${params.serviceName} em ${formattedDate} às ${time} foi recusado.${reasonText} Entre em contato para reagendar.`;
 
   if (params.clientPhone) {
     try {
@@ -148,7 +148,7 @@ export const notifyClientBookingCreated = async (params: {
 }) => {
   const formattedDate = new Date(params.appointmentDate + "T12:00:00").toLocaleDateString("pt-BR");
   const time = params.appointmentTime.slice(0, 5);
-  const message = `Agendamento solicitado! ✅ ${params.serviceName} em ${formattedDate} às ${time} com ${params.barberName}. Aguarde a confirmação.`;
+  const message = `Agendamento solicitado! ${params.serviceName} em ${formattedDate} às ${time} com ${params.barberName}. Aguarde a confirmação.`;
 
   if (params.clientPhone) {
     try {
