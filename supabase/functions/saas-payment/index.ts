@@ -6,6 +6,8 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+
 function respond(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
     status,
@@ -66,6 +68,24 @@ async function logBillingAudit(supabase: any, params: {
   } catch (e) {
     console.error("Audit log error:", e);
   }
+}
+
+function getValidPayerEmail(candidate: unknown, fallbackKey: string) {
+  const normalized = typeof candidate === "string" ? candidate.trim().toLowerCase() : "";
+  if (EMAIL_REGEX.test(normalized)) {
+    return normalized.slice(0, 254);
+  }
+
+  const safeKey = fallbackKey
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "")
+    .slice(0, 64) || crypto.randomUUID().slice(0, 8);
+
+  return `${safeKey}@example.com`;
+}
+
+function getMercadoPagoError(payload: any, fallback: string) {
+  return payload?.cause?.[0]?.description || payload?.message || fallback;
 }
 
 Deno.serve(async (req) => {
@@ -237,7 +257,7 @@ Deno.serve(async (req) => {
       expirationDate.setMinutes(expirationDate.getMinutes() + 30);
 
       const safeName = String(payer_name).replace(/[<>&"'`\\\/\x00-\x1f]/g, "").trim().slice(0, 100);
-      const safeEmail = payer_email || `saas_${Date.now()}@pagamento.local`;
+      const safeEmail = getValidPayerEmail(payer_email, `saas_${Date.now()}`);
 
       const mpResponse = await fetch("https://api.mercadopago.com/v1/payments", {
         method: "POST",
@@ -258,8 +278,9 @@ Deno.serve(async (req) => {
 
       const mpData = await mpResponse.json();
       if (!mpResponse.ok) {
+        const providerError = getMercadoPagoError(mpData, "Erro ao gerar pagamento PIX");
         console.error("MP Error:", JSON.stringify(mpData));
-        return respond(500, { error: "Erro ao gerar pagamento PIX" });
+        return respond(502, { error: providerError });
       }
 
       const paymentId = String(mpData.id);
@@ -322,7 +343,7 @@ Deno.serve(async (req) => {
       );
 
       const safeName = String(payer_name).replace(/[<>&"'`\\\/\x00-\x1f]/g, "").trim().slice(0, 100);
-      const safeEmail = payer_email || `saas_${Date.now()}@pagamento.local`;
+      const safeEmail = getValidPayerEmail(payer_email, `saas_${Date.now()}`);
       const safeDocType = doc_type === "CNPJ" ? "CNPJ" : "CPF";
       const safeDocNumber = doc_number ? String(doc_number).replace(/[^0-9]/g, "").slice(0, 14) : null;
 
@@ -352,7 +373,7 @@ Deno.serve(async (req) => {
       const mpData = await mpResponse.json();
       if (!mpResponse.ok) {
         console.error("MP Card Error:", JSON.stringify(mpData));
-        const cause = mpData?.cause?.[0]?.description || mpData?.message || "Erro ao processar cartão";
+        const cause = getMercadoPagoError(mpData, "Erro ao processar cartão");
         return respond(400, { error: cause, status: "rejected" });
       }
 
@@ -557,6 +578,8 @@ Deno.serve(async (req) => {
       const { data: shop } = await supabase.from("barbershops").select("name").eq("id", bsId).maybeSingle();
       const shopName = shop?.name || "Tenant";
 
+      const payerEmail = getValidPayerEmail(null, `billing_${bsId.substring(0, 8)}`);
+
       const mpResponse = await fetch("https://api.mercadopago.com/v1/payments", {
         method: "POST",
         headers: {
@@ -568,7 +591,7 @@ Deno.serve(async (req) => {
           transaction_amount: numAmount,
           description: `Fatura SaaS - ${shopName}`,
           payment_method_id: "pix",
-          payer: { first_name: shopName.slice(0, 100), email: `billing_${bsId.substring(0, 8)}@saas.local` },
+          payer: { first_name: shopName.slice(0, 100), email: payerEmail },
           date_of_expiration: expirationDate.toISOString(),
           metadata: { invoice_id, barbershop_id: bsId, type: "billing_invoice" },
         }),
@@ -576,8 +599,9 @@ Deno.serve(async (req) => {
 
       const mpData = await mpResponse.json();
       if (!mpResponse.ok) {
+        const providerError = getMercadoPagoError(mpData, "Erro ao gerar PIX");
         console.error("MP Billing PIX Error:", JSON.stringify(mpData));
-        return respond(500, { error: "Erro ao gerar PIX" });
+        return respond(502, { error: providerError });
       }
 
       const paymentId = String(mpData.id);
@@ -727,6 +751,8 @@ Deno.serve(async (req) => {
       const { data: shop } = await supabase.from("barbershops").select("name").eq("id", bsId).maybeSingle();
       const shopName = shop?.name || "Tenant";
 
+      const payerEmail = getValidPayerEmail(null, `billing_${bsId.substring(0, 8)}`);
+
       const mpResponse = await fetch("https://api.mercadopago.com/v1/payments", {
         method: "POST",
         headers: {
@@ -738,7 +764,7 @@ Deno.serve(async (req) => {
           transaction_amount: numAmount,
           description: `Assinatura ${plan.name} - ${shopName}`,
           payment_method_id: "pix",
-          payer: { first_name: shopName.slice(0, 100), email: `billing_${bsId.substring(0, 8)}@saas.local` },
+          payer: { first_name: shopName.slice(0, 100), email: payerEmail },
           date_of_expiration: expirationDate.toISOString(),
           metadata: { invoice_id: invoice.id, barbershop_id: bsId, plan_name: plan.name, type: "first_subscription" },
         }),
@@ -746,18 +772,10 @@ Deno.serve(async (req) => {
 
       const mpData = await mpResponse.json();
       if (!mpResponse.ok) {
+        const providerError = getMercadoPagoError(mpData, "Erro ao gerar PIX da assinatura");
         console.error("MP Subscribe PIX Error:", JSON.stringify(mpData));
         // Invoice created but PIX failed - return partial
-        return respond(200, {
-          success: true,
-          invoice_id: invoice.id,
-          amount: numAmount,
-          plan_name: plan.name,
-          payment_id: null,
-          pix_qr_code: null,
-          pix_qr_code_text: null,
-          message: "Fatura criada mas erro ao gerar PIX. Tente novamente em Minhas Faturas.",
-        });
+        return respond(502, { error: providerError, invoice_id: invoice.id });
       }
 
       const paymentId = String(mpData.id);
