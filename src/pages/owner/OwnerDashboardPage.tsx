@@ -390,58 +390,73 @@ const OwnerDashboardPage = () => {
             </CardContent>
           </Card>
 
-          {/* Top Services */}
+          {/* Top Barbershops by Revenue */}
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Scissors className="h-4 w-4 text-primary" /> Serviços Mais Vendidos
+                <Building2 className="h-4 w-4 text-emerald-500" /> Barbearias que Mais Faturam
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {topServices.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-8">Sem dados no período</p>
-              ) : (
-                <div className="h-52">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={topServices} layout="vertical">
-                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                      <XAxis type="number" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} />
-                      <YAxis dataKey="name" type="category" width={100} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} />
-                      <Tooltip contentStyle={tooltipStyle} />
-                      <Bar dataKey="count" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} name="Agendamentos" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
+              {(() => {
+                const revenueByShop: Record<string, number> = {};
+                ownerPayments.forEach((p: any) => {
+                  revenueByShop[p.barbershop_id] = (revenueByShop[p.barbershop_id] || 0) + Number(p.amount);
+                });
+                const top = tenants
+                  .map(s => ({ name: s.name, revenue: revenueByShop[s.id] || 0 }))
+                  .sort((a, b) => b.revenue - a.revenue)
+                  .slice(0, 5);
+                const medals = ["🥇", "🥈", "🥉"];
+                return top.length === 0 || top[0].revenue === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">Sem dados no período</p>
+                ) : (
+                  <div className="space-y-3">
+                    {top.map((s, i) => (
+                      <div key={i} className="flex items-center gap-3">
+                        <span className="text-lg w-6 text-center">{medals[i] || `${i + 1}º`}</span>
+                        <p className="text-sm font-medium truncate flex-1">{s.name}</p>
+                        <span className="text-sm font-bold text-primary">R$ {s.revenue.toFixed(2)}</span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
 
-          {/* Top Barbers */}
+          {/* Top Barbershops by Clients */}
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Users className="h-4 w-4 text-emerald-500" /> Barbeiros Mais Produtivos
+                <Users className="h-4 w-4 text-primary" /> Barbearias com Mais Clientes
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {topBarbers.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-8">Sem dados no período</p>
-              ) : (
-                <div className="space-y-3">
-                  {topBarbers.map((b, i) => (
-                    <div key={i} className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary text-xs font-bold">{i + 1}</span>
-                        <div>
-                          <p className="text-sm font-medium">{b.name}</p>
-                          <p className="text-xs text-muted-foreground">{b.count} atendimentos</p>
-                        </div>
+              {(() => {
+                const clientsByShop: Record<string, number> = {};
+                userBarbershops.forEach((u: any) => {
+                  clientsByShop[u.barbershop_id] = (clientsByShop[u.barbershop_id] || 0) + 1;
+                });
+                const top = tenants
+                  .map(s => ({ name: s.name, clients: clientsByShop[s.id] || 0 }))
+                  .sort((a, b) => b.clients - a.clients)
+                  .slice(0, 5);
+                const medals = ["🥇", "🥈", "🥉"];
+                return top.length === 0 || top[0].clients === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">Sem dados no período</p>
+                ) : (
+                  <div className="space-y-3">
+                    {top.map((s, i) => (
+                      <div key={i} className="flex items-center gap-3">
+                        <span className="text-lg w-6 text-center">{medals[i] || `${i + 1}º`}</span>
+                        <p className="text-sm font-medium truncate flex-1">{s.name}</p>
+                        <span className="text-sm font-bold text-primary">{s.clients} membros</span>
                       </div>
-                      <span className="text-sm font-bold text-emerald-500">R$ {b.revenue.toFixed(0)}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
         </div>
