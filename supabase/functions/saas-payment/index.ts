@@ -625,6 +625,177 @@ Deno.serve(async (req) => {
     }
 
     // ============================================================
+    // ACTION: subscribe_plan - First subscription after trial (tenant admin)
+    // ============================================================
+    if (action === "subscribe_plan") {
+      const { barbershop_id: bsId, plan_id } = body;
+      if (!bsId || !plan_id) return respond(400, { error: "barbershop_id e plan_id obrigatórios" });
+
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
+
+      const isAdmin = await checkBarbershopAdmin(supabase, user.id, bsId);
+      const isOwner = await checkIsOwner(supabase, user.id);
+      if (!isAdmin && !isOwner) return respond(403, { error: "Sem permissão" });
+
+      // Get plan
+      const { data: plan } = await supabase
+        .from("plans")
+        .select("*")
+        .eq("id", plan_id)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (!plan) return respond(404, { error: "Plano não encontrado" });
+
+      const numAmount = Number(plan.price);
+      if (numAmount <= 0) return respond(400, { error: "Plano com preço inválido" });
+
+      // Check if subscription already exists
+      const { data: existingSub } = await supabase
+        .from("billing_subscriptions")
+        .select("barbershop_id, plan_id")
+        .eq("barbershop_id", bsId)
+        .maybeSingle();
+
+      if (existingSub?.plan_id) {
+        return respond(400, { error: "Já possui assinatura ativa. Use upgrade_plan." });
+      }
+
+      // Upsert subscription
+      await supabase.from("billing_subscriptions").upsert({
+        barbershop_id: bsId,
+        plan_id: plan.id,
+        plan_name: plan.name,
+        amount: numAmount,
+        status: "pending",
+        billing_cycle: "monthly",
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "barbershop_id" });
+
+      // Update barbershop plan reference
+      await supabase.from("barbershops").update({ plan_id: plan.id }).eq("id", bsId);
+
+      // Create invoice
+      const dueDate = new Date(Date.now() + 3 * 86400000).toISOString().split("T")[0];
+      const { data: invoice } = await supabase
+        .from("billing_invoices")
+        .insert({
+          barbershop_id: bsId,
+          amount: numAmount,
+          status: "pending",
+          payment_method: "pix",
+          due_date: dueDate,
+          metadata: { type: "first_subscription", plan_name: plan.name },
+        })
+        .select("id")
+        .single();
+
+      if (!invoice) return respond(500, { error: "Erro ao criar fatura" });
+
+      // Try to generate PIX via Mercado Pago
+      const { data: tokenSetting } = await supabase
+        .from("owner_settings").select("value").eq("key", "saas_mp_access_token").maybeSingle();
+      const mpToken = tokenSetting?.value ? String(tokenSetting.value).replace(/"/g, "") : null;
+
+      if (!mpToken || mpToken.length < 10) {
+        // No MP configured - return invoice without PIX
+        await logBillingAudit(supabase, {
+          event_type: "subscription_created_no_mp",
+          description: `Assinatura ${plan.name} criada sem MP configurado`,
+          actor_id: user.id,
+          barbershop_id: bsId,
+          metadata: { plan_name: plan.name, amount: numAmount },
+        });
+
+        return respond(200, {
+          success: true,
+          invoice_id: invoice.id,
+          amount: numAmount,
+          plan_name: plan.name,
+          payment_id: null,
+          pix_qr_code: null,
+          pix_qr_code_text: null,
+          message: "Fatura criada. Contate o suporte para pagamento.",
+        });
+      }
+
+      // Generate PIX
+      const expirationDate = new Date();
+      expirationDate.setMinutes(expirationDate.getMinutes() + 30);
+
+      const { data: shop } = await supabase.from("barbershops").select("name").eq("id", bsId).maybeSingle();
+      const shopName = shop?.name || "Tenant";
+
+      const mpResponse = await fetch("https://api.mercadopago.com/v1/payments", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${mpToken}`,
+          "Content-Type": "application/json",
+          "X-Idempotency-Key": `subscribe_${invoice.id}_${Date.now()}`,
+        },
+        body: JSON.stringify({
+          transaction_amount: numAmount,
+          description: `Assinatura ${plan.name} - ${shopName}`,
+          payment_method_id: "pix",
+          payer: { first_name: shopName.slice(0, 100), email: `billing_${bsId.substring(0, 8)}@saas.local` },
+          date_of_expiration: expirationDate.toISOString(),
+          metadata: { invoice_id: invoice.id, barbershop_id: bsId, plan_name: plan.name, type: "first_subscription" },
+        }),
+      });
+
+      const mpData = await mpResponse.json();
+      if (!mpResponse.ok) {
+        console.error("MP Subscribe PIX Error:", JSON.stringify(mpData));
+        // Invoice created but PIX failed - return partial
+        return respond(200, {
+          success: true,
+          invoice_id: invoice.id,
+          amount: numAmount,
+          plan_name: plan.name,
+          payment_id: null,
+          pix_qr_code: null,
+          pix_qr_code_text: null,
+          message: "Fatura criada mas erro ao gerar PIX. Tente novamente em Minhas Faturas.",
+        });
+      }
+
+      const paymentId = String(mpData.id);
+      const pixQrCode = mpData.point_of_interaction?.transaction_data?.qr_code_base64 || null;
+      const pixQrCodeText = mpData.point_of_interaction?.transaction_data?.qr_code || null;
+
+      // Update invoice with PIX data
+      await supabase
+        .from("billing_invoices")
+        .update({
+          payment_id: paymentId,
+          pix_qr_code: pixQrCode,
+          pix_qr_code_text: pixQrCodeText,
+          status: "awaiting_payment",
+        })
+        .eq("id", invoice.id);
+
+      await logBillingAudit(supabase, {
+        event_type: "subscription_created",
+        description: `Assinatura ${plan.name} criada: R$ ${numAmount.toFixed(2)}`,
+        actor_id: user.id,
+        barbershop_id: bsId,
+        metadata: { plan_name: plan.name, amount: numAmount, payment_id: paymentId, invoice_id: invoice.id },
+      });
+
+      return respond(200, {
+        success: true,
+        invoice_id: invoice.id,
+        amount: numAmount,
+        plan_name: plan.name,
+        payment_id: paymentId,
+        pix_qr_code: pixQrCode,
+        pix_qr_code_text: pixQrCodeText,
+        expiration: expirationDate.toISOString(),
+      });
+    }
+
+    // ============================================================
     // ACTION: upgrade_plan - Upgrade plan with proration (tenant admin)
     // ============================================================
     if (action === "upgrade_plan") {
