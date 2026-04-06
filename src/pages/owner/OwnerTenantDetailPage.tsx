@@ -535,6 +535,103 @@ const OwnerTenantDetailPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Password Reset Dialog */}
+      <Dialog open={passwordDialog.open} onOpenChange={(open) => {
+        if (!open) {
+          setPasswordDialog({ open: false, user: null });
+          setGeneratedPassword(null);
+          setCustomPassword("");
+          setShowPassword(false);
+        }
+      }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <KeyRound className="h-5 w-5" /> Redefinir Senha
+            </DialogTitle>
+            <DialogDescription>
+              Redefinir a senha de <strong>{passwordDialog.user?.full_name || "usuário"}</strong> sem que ele precise solicitar.
+            </DialogDescription>
+          </DialogHeader>
+
+          {generatedPassword ? (
+            <div className="space-y-4">
+              <div className="rounded-lg border border-border bg-muted/50 p-4 space-y-3">
+                <p className="text-sm font-medium text-foreground">Nova senha definida com sucesso:</p>
+                <div className="flex items-center gap-2">
+                  <Input
+                    value={generatedPassword}
+                    readOnly
+                    type={showPassword ? "text" : "password"}
+                    className="font-mono text-sm"
+                  />
+                  <Button size="icon" variant="outline" onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                  <Button size="icon" variant="outline" onClick={copyPassword}>
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+                <p className="text-xs text-amber-600 dark:text-amber-400">
+                  ⚠️ Copie e envie esta senha ao usuário. Ela não será exibida novamente.
+                </p>
+              </div>
+              <DialogFooter>
+                <Button onClick={() => { setPasswordDialog({ open: false, user: null }); setGeneratedPassword(null); setCustomPassword(""); setShowPassword(false); }}>
+                  Fechar
+                </Button>
+              </DialogFooter>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <RadioGroup value={passwordMode} onValueChange={(v) => setPasswordMode(v as "generate" | "custom")} className="space-y-3">
+                <div className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer hover:bg-muted/50" onClick={() => setPasswordMode("generate")}>
+                  <RadioGroupItem value="generate" id="gen-tenant" className="mt-0.5" />
+                  <div>
+                    <Label htmlFor="gen-tenant" className="font-medium cursor-pointer">Gerar senha automática</Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">Uma senha forte de 12 caracteres será gerada automaticamente</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer hover:bg-muted/50" onClick={() => setPasswordMode("custom")}>
+                  <RadioGroupItem value="custom" id="cust-tenant" className="mt-0.5" />
+                  <div className="flex-1">
+                    <Label htmlFor="cust-tenant" className="font-medium cursor-pointer">Definir senha personalizada</Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">Escolha uma senha específica para o usuário</p>
+                    {passwordMode === "custom" && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <Input
+                          type={showPassword ? "text" : "password"}
+                          value={customPassword}
+                          onChange={(e) => setCustomPassword(e.target.value)}
+                          placeholder="Mínimo 6 caracteres"
+                          className="text-sm"
+                        />
+                        <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); setShowPassword(!showPassword); }}>
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </RadioGroup>
+
+              <DialogFooter className="gap-2">
+                <Button variant="outline" onClick={() => { setPasswordDialog({ open: false, user: null }); setCustomPassword(""); }}>
+                  Cancelar
+                </Button>
+                <Button
+                  onClick={handleResetPassword}
+                  disabled={resettingPassword || (passwordMode === "custom" && customPassword.length < 6)}
+                >
+                  {resettingPassword && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                  Redefinir Senha
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
