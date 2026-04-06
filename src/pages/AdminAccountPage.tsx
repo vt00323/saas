@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { User, Phone, Calendar, Mail, Shield, Copy, LogOut, Bell, Palette, Loader2, AlertCircle } from "lucide-react";
+import { User, Phone, Calendar, Mail, Shield, Copy, LogOut, Loader2, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
