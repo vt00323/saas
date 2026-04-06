@@ -30,6 +30,7 @@ const OwnerPendingPaymentsPage = () => {
 
   const invalidateAll = () => {
     queryClient.invalidateQueries({ queryKey: ["owner-pending-payments"] });
+    queryClient.invalidateQueries({ queryKey: ["owner-release-logs"] });
   };
 
   const { data: tenants, isLoading } = useQuery({
