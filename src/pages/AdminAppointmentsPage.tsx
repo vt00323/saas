@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Trash2, CalendarDays, CheckCircle, Loader2, Bell, MessageCircle, CheckCheck, AlertCircle, CheckSquare, Filter, XCircle } from "lucide-react";
+import { Trash2, CalendarDays, CheckCircle, Loader2, Bell, MessageCircle, CheckCheck, AlertCircle, CheckSquare, Filter, XCircle, Smartphone } from "lucide-react";
 import { notifyClientConfirmed, notifyClientRejected, notifyClientCancelled } from "@/services/whatsapp/clientNotifications";
 
 type Appointment = {
@@ -331,7 +331,7 @@ const AdminAppointmentsPage = () => {
             Barbeiro: {a.barber_name} · {a.service_name}
           </p>
           <p className="text-xs text-muted-foreground">
-            📱 {a.client_phone || "Sem telefone cadastrado"}
+            <Smartphone size={12} className="inline mr-1" />{a.client_phone || "Sem telefone cadastrado"}
           </p>
           {a.status === "confirmed" && autoNotifEnabled && (
             a.notification_sent ? (

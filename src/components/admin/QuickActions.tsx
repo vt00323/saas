@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CalendarDays, Users, Scissors, UserCheck, ChevronRight } from "lucide-react";
+import { CalendarDays, Users, Scissors, UserCheck, ChevronRight, Zap } from "lucide-react";
 
 const actions = [
   { icon: CalendarDays, label: "Ver minha agenda", desc: "Gerencie seus agendamentos", path: "/admin/agendamentos", iconBg: "bg-blue-500" },
@@ -12,7 +12,7 @@ const QuickActions = () => {
   return (
     <div className="bg-card rounded-xl border border-border p-5">
       <div className="flex items-center gap-2 mb-4">
-        <span className="text-lg">⚡</span>
+        <Zap size={20} className="text-primary" />
         <h2 className="text-lg font-bold">Ações Rápidas</h2>
       </div>
       <div className="space-y-1">

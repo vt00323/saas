@@ -15,7 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import {
   AlertTriangle, Clock, CheckCircle, Ban, DollarSign, QrCode,
-  RefreshCw, TrendingUp, Zap, Receipt, RotateCcw, History, Filter, CreditCard
+  RefreshCw, TrendingUp, Zap, Receipt, RotateCcw, History, Filter, CreditCard, KeyRound
 } from "lucide-react";
 import { differenceInDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -670,7 +670,7 @@ const OwnerBillingPage = () => {
                 placeholder="email@exemplo.com ou chave aleatória"
               />
               {!selectedTenant?.billing?.pix_key && masterPixKey && pixForm.pix_key === masterPixKey && (
-                <p className="text-xs text-muted-foreground">🔑 Usando chave PIX master (global)</p>
+                <p className="text-xs text-muted-foreground flex items-center gap-1"><KeyRound size={12} /> Usando chave PIX master (global)</p>
               )}
             </div>
             <div className="space-y-2">

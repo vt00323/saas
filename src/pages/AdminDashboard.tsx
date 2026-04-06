@@ -3,7 +3,7 @@ import { useTenant } from "@/contexts/TenantContext";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Link as RouterLink } from "react-router-dom";
-import { LinkIcon, Copy, CheckCircle, ChevronRight, CalendarDays, Users, Scissors, UserCheck, AlertTriangle } from "lucide-react";
+import { LinkIcon, Copy, CheckCircle, ChevronRight, CalendarDays, Users, Scissors, UserCheck, AlertTriangle, Lightbulb, Bell } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -121,7 +121,7 @@ const AdminDashboard = () => {
           {/* Guia de Início */}
           <div className="bg-card rounded-xl border border-border p-5">
             <div className="flex items-center gap-2 mb-4">
-              <span className="text-lg">💡</span>
+              <Lightbulb size={20} className="text-primary" />
               <h2 className="text-lg font-bold">Guia de Início</h2>
             </div>
             <div className="space-y-3">
@@ -144,7 +144,7 @@ const AdminDashboard = () => {
           {/* Avisos Importantes */}
           <div className="bg-card rounded-xl border border-border p-5">
             <div className="flex items-center gap-2 mb-4">
-              <span className="text-lg">🔔</span>
+              <Bell size={20} className="text-primary" />
               <h2 className="text-lg font-bold">Avisos Importantes</h2>
             </div>
             <AdminAlerts barbershopId={barbershopId} mpConnected={mpConnected} />

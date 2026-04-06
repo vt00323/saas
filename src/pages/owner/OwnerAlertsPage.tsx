@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Bell, Plus, Trash2, CheckCircle, AlertTriangle, Info, Building2, Send, Monitor } from "lucide-react";
+import { Bell, Plus, Trash2, CheckCircle, AlertTriangle, Info, Building2, Send, Monitor, Megaphone } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
@@ -237,7 +237,7 @@ const OwnerAlertsPage = () => {
                   <SelectValue placeholder="Selecione a barbearia" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">📢 Todas as Barbearias</SelectItem>
+                  <SelectItem value="all"><span className="flex items-center gap-1.5"><Megaphone size={12} /> Todas as Barbearias</span></SelectItem>
                   {barbershops.map(b => (
                     <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
                   ))}

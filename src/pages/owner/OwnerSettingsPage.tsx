@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Settings, Save, Shield, RefreshCw, Trash2, CreditCard, MessageSquare, Building, Globe, QrCode, CheckCircle, XCircle, Loader2, Bell } from "lucide-react";
+import { Settings, Save, Shield, RefreshCw, Trash2, CreditCard, MessageSquare, Building, Globe, QrCode, CheckCircle, XCircle, Loader2, Bell, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
 
 type Plan = { id: string; name: string; price: number; is_active: boolean };
@@ -440,7 +440,7 @@ const OwnerSettingsPage = () => {
               {homepageFields.map(renderField)}
               <div className="pt-4 border-t border-border">
                 <p className="text-xs text-muted-foreground">
-                  💡 Essas configurações controlam as opções exibidas na página inicial pública do sistema.
+                  <Lightbulb size={12} className="inline mr-1" />Essas configurações controlam as opções exibidas na página inicial pública do sistema.
                   As alterações são aplicadas imediatamente.
                 </p>
               </div>
@@ -540,7 +540,7 @@ const OwnerSettingsPage = () => {
               )}
 
               <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
-                <p className="font-medium text-foreground mb-1">💡 Como funciona:</p>
+                <p className="font-medium text-foreground mb-1 flex items-center gap-1"><Lightbulb size={12} /> Como funciona:</p>
                 <ol className="list-decimal list-inside space-y-0.5">
                   <li>Configure seu Access Token acima (obrigatório para PIX e Cartão)</li>
                   <li>Configure a Public Key para habilitar pagamento com Cartão</li>
