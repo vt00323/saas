@@ -1,10 +1,14 @@
 import { useEffect, useRef } from "react";
 
+const FADE_DELAY = 1500; // ms without movement before fading
+
 const CursorTrail = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mouse = useRef({ x: -100, y: -100 });
   const smoothMouse = useRef({ x: -100, y: -100 });
   const animRef = useRef<number>(0);
+  const lastMoveTime = useRef<number>(0);
+  const opacity = useRef(1);
 
   useEffect(() => {
     const canvas = canvasRef.current;
