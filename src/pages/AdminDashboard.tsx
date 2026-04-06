@@ -86,11 +86,17 @@ const AdminDashboard = () => {
       {/* Stats */}
       <DashboardStats />
 
-      {/* Agenda + Sidebar Widgets */}
+      {/* Agenda + Charts + Sidebar Widgets */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Agenda */}
           <AgendaSection />
+
+          {/* Weekly Chart */}
+          <WeeklyAppointmentsChart />
+
+          {/* Top Services & Barbers */}
+          <TopServicesAndBarbers />
         </div>
         <div className="space-y-6">
           {/* Link de Agendamento */}
@@ -116,46 +122,41 @@ const AdminDashboard = () => {
 
           {/* Ações Rápidas */}
           <QuickActions />
-
-          {/* Guia de Início */}
-          <div className="bg-card rounded-xl border border-border p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Lightbulb size={20} className="text-primary" />
-              <h2 className="text-lg font-bold">Guia de Início</h2>
-            </div>
-            <div className="space-y-3">
-              {[
-                "Configure o nome da barbearia e os horários de funcionamento",
-                "Escolha o intervalo de tempo entre os agendamentos",
-                "Adicione os serviços oferecidos pela barbearia",
-                "Insira os dados dos profissionais da equipe",
-              ].map((step, i) => (
-                <div key={i} className="flex items-start gap-3">
-                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0 mt-0.5">
-                    {i + 1}
-                  </span>
-                  <p className="text-sm text-muted-foreground">{step}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Avisos Importantes */}
-          <div className="bg-card rounded-xl border border-border p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Bell size={20} className="text-primary" />
-              <h2 className="text-lg font-bold">Avisos Importantes</h2>
-            </div>
-            <AdminAlerts barbershopId={barbershopId} mpConnected={mpConnected} />
-          </div>
         </div>
       </div>
 
-      {/* Weekly Chart */}
-      <WeeklyAppointmentsChart />
+      {/* Guia de Início + Avisos Importantes - full width */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-card rounded-xl border border-border p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <Lightbulb size={20} className="text-primary" />
+            <h2 className="text-lg font-bold">Guia de Início</h2>
+          </div>
+          <div className="space-y-3">
+            {[
+              "Configure o nome da barbearia e os horários de funcionamento",
+              "Escolha o intervalo de tempo entre os agendamentos",
+              "Adicione os serviços oferecidos pela barbearia",
+              "Insira os dados dos profissionais da equipe",
+            ].map((step, i) => (
+              <div key={i} className="flex items-start gap-3">
+                <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold shrink-0 mt-0.5">
+                  {i + 1}
+                </span>
+                <p className="text-sm text-muted-foreground">{step}</p>
+              </div>
+            ))}
+          </div>
+        </div>
 
-      {/* Top Services & Barbers */}
-      <TopServicesAndBarbers />
+        <div className="bg-card rounded-xl border border-border p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <Bell size={20} className="text-primary" />
+            <h2 className="text-lg font-bold">Avisos Importantes</h2>
+          </div>
+          <AdminAlerts barbershopId={barbershopId} mpConnected={mpConnected} />
+        </div>
+      </div>
     </div>
   );
 };
