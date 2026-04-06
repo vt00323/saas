@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Scissors, Users, Trophy } from "lucide-react";
+import { Scissors, Users, Trophy, Medal } from "lucide-react";
 import { startOfMonth, format } from "date-fns";
 
 const TopServicesAndBarbers = () => {
@@ -57,7 +57,7 @@ const TopServicesAndBarbers = () => {
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
-  const medals = ["🥇", "🥈", "🥉"];
+  const medalColors = ["text-yellow-500", "text-muted-foreground", "text-orange-400"];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -75,7 +75,9 @@ const TopServicesAndBarbers = () => {
             <div className="space-y-3">
               {topServices.map((s, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <span className="text-lg w-6 text-center">{medals[i] || `${i + 1}º`}</span>
+                  <span className="text-lg w-6 text-center flex items-center justify-center">
+                    {i < 3 ? <Medal className={`h-5 w-5 ${medalColors[i]}`} /> : <span className="text-sm font-bold text-muted-foreground">{i + 1}º</span>}
+                  </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{s.name}</p>
                   </div>
@@ -101,7 +103,9 @@ const TopServicesAndBarbers = () => {
             <div className="space-y-3">
               {topBarbers.map((b, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <span className="text-lg w-6 text-center">{medals[i] || `${i + 1}º`}</span>
+                  <span className="text-lg w-6 text-center flex items-center justify-center">
+                    {i < 3 ? <Medal className={`h-5 w-5 ${medalColors[i]}`} /> : <span className="text-sm font-bold text-muted-foreground">{i + 1}º</span>}
+                  </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{b.name}</p>
                   </div>
