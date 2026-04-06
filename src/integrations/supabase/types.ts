@@ -2733,6 +2733,8 @@ export type Database = {
         Args: { _user_id: string }
         Returns: string[]
       }
+      get_public_barbers: { Args: { _barbershop_id: string }; Returns: Json[] }
+      get_public_barbershop: { Args: { _slug: string }; Returns: Json }
       get_public_billing_config: { Args: never; Returns: Json }
       get_public_plans: { Args: never; Returns: Json }
       get_tenant_usage: { Args: { _barbershop_id: string }; Returns: Json }
