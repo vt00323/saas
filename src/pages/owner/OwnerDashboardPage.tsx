@@ -45,9 +45,9 @@ const OwnerDashboardPage = () => {
   // Operational metrics
   const [appointments, setAppointments] = useState<any[]>([]);
   const [comandas, setComandas] = useState<any[]>([]);
-  const [topServices, setTopServices] = useState<{ name: string; count: number }[]>([]);
-  const [topBarbers, setTopBarbers] = useState<{ name: string; revenue: number; count: number }[]>([]);
   const [dailyRevenue, setDailyRevenue] = useState<{ date: string; receita: number }[]>([]);
+  const [userBarbershops, setUserBarbershops] = useState<any[]>([]);
+  const [ownerPayments, setOwnerPayments] = useState<any[]>([]);
 
   // Dialogs
   const [changePlanOpen, setChangePlanOpen] = useState(false);
@@ -66,47 +66,22 @@ const OwnerDashboardPage = () => {
 
   const fetchData = async () => {
     try {
-      const [tenantsRes, plansRes, apptRes, comandasRes] = await Promise.all([
+      const [tenantsRes, plansRes, apptRes, comandasRes, ubRes, opRes] = await Promise.all([
         supabase.from("barbershops").select("id, name, slug, status, plan, plan_id, trial_ends_at, billing_due_date, created_at, is_active").order("created_at", { ascending: false }),
         supabase.from("plans").select("id, name, price, is_active").order("price"),
         supabase.from("appointments").select("id, appointment_date, status, service_id, barber_id, barbershop_id, created_at").gte("appointment_date", subDays(now, 30).toISOString().split("T")[0]),
         supabase.from("comandas").select("id, total, status, closed_at, barber_id, barbershop_id, created_at").eq("status", "fechada").gte("created_at", subDays(now, 30).toISOString()),
+        supabase.from("user_barbershops").select("barbershop_id, role"),
+        supabase.from("owner_payments").select("amount, status, barbershop_id").eq("status", "paid"),
       ]);
       setTenants((tenantsRes.data as Tenant[]) || []);
       setPlans((plansRes.data as Plan[]) || []);
       setAppointments(apptRes.data || []);
       setComandas(comandasRes.data || []);
+      setUserBarbershops(ubRes.data || []);
+      setOwnerPayments(opRes.data || []);
 
-      // Top services
-      const serviceIds = (apptRes.data || []).map((a: any) => a.service_id).filter(Boolean);
-      if (serviceIds.length > 0) {
-        const uniqueIds = [...new Set(serviceIds)];
-        const { data: services } = await supabase.from("services").select("id, name").in("id", uniqueIds.slice(0, 50));
-        const serviceMap = new Map((services || []).map(s => [s.id, s.name]));
-        const counts: Record<string, number> = {};
-        serviceIds.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
-        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-        setTopServices(sorted.map(([id, count]) => ({ name: serviceMap.get(id) || "Serviço", count })));
-      }
-
-      // Top barbers by revenue
-      const barberRevenue: Record<string, { revenue: number; count: number }> = {};
-      (comandasRes.data || []).forEach((c: any) => {
-        if (c.barber_id) {
-          if (!barberRevenue[c.barber_id]) barberRevenue[c.barber_id] = { revenue: 0, count: 0 };
-          barberRevenue[c.barber_id].revenue += Number(c.total);
-          barberRevenue[c.barber_id].count += 1;
-        }
-      });
-      const barberIds = Object.keys(barberRevenue);
-      if (barberIds.length > 0) {
-        const { data: barbers } = await supabase.from("barbers").select("id, name").in("id", barberIds.slice(0, 50));
-        const barberMap = new Map((barbers || []).map(b => [b.id, b.name]));
-        const sorted = Object.entries(barberRevenue).sort((a, b) => b[1].revenue - a[1].revenue).slice(0, 5);
-        setTopBarbers(sorted.map(([id, data]) => ({ name: barberMap.get(id) || "Barbeiro", ...data })));
-      }
-
-      // Daily revenue (last 30 days)
+      // Daily revenue (last 14 days)
       const dailyMap: Record<string, number> = {};
       (comandasRes.data || []).forEach((c: any) => {
         const d = c.closed_at ? format(new Date(c.closed_at), "dd/MM") : format(new Date(c.created_at), "dd/MM");
