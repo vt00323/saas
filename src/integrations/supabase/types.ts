@@ -514,6 +514,73 @@ export type Database = {
           },
         ]
       }
+      billing_events: {
+        Row: {
+          barbershop_id: string
+          created_at: string
+          event_type: string
+          from_amount: number | null
+          from_plan_id: string | null
+          id: string
+          metadata: Json | null
+          proration_charge: number | null
+          proration_credit: number | null
+          subscription_id: string | null
+          to_amount: number | null
+          to_plan_id: string | null
+        }
+        Insert: {
+          barbershop_id: string
+          created_at?: string
+          event_type: string
+          from_amount?: number | null
+          from_plan_id?: string | null
+          id?: string
+          metadata?: Json | null
+          proration_charge?: number | null
+          proration_credit?: number | null
+          subscription_id?: string | null
+          to_amount?: number | null
+          to_plan_id?: string | null
+        }
+        Update: {
+          barbershop_id?: string
+          created_at?: string
+          event_type?: string
+          from_amount?: number | null
+          from_plan_id?: string | null
+          id?: string
+          metadata?: Json | null
+          proration_charge?: number | null
+          proration_credit?: number | null
+          subscription_id?: string | null
+          to_amount?: number | null
+          to_plan_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_events_barbershop_id_fkey"
+            columns: ["barbershop_id"]
+            isOneToOne: false
+            referencedRelation: "barbershops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "billing_events_from_plan_id_fkey"
+            columns: ["from_plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "billing_events_to_plan_id_fkey"
+            columns: ["to_plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       billing_invoices: {
         Row: {
           amount: number
@@ -657,6 +724,8 @@ export type Database = {
           provider_customer_id: string | null
           provider_subscription_id: string | null
           retry_count: number
+          scheduled_plan_id: string | null
+          scheduled_plan_name: string | null
           status: string
           updated_at: string
         }
@@ -684,6 +753,8 @@ export type Database = {
           provider_customer_id?: string | null
           provider_subscription_id?: string | null
           retry_count?: number
+          scheduled_plan_id?: string | null
+          scheduled_plan_name?: string | null
           status?: string
           updated_at?: string
         }
@@ -711,6 +782,8 @@ export type Database = {
           provider_customer_id?: string | null
           provider_subscription_id?: string | null
           retry_count?: number
+          scheduled_plan_id?: string | null
+          scheduled_plan_name?: string | null
           status?: string
           updated_at?: string
         }
@@ -725,6 +798,13 @@ export type Database = {
           {
             foreignKeyName: "billing_subscriptions_plan_id_fkey"
             columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "billing_subscriptions_scheduled_plan_id_fkey"
+            columns: ["scheduled_plan_id"]
             isOneToOne: false
             referencedRelation: "plans"
             referencedColumns: ["id"]
@@ -2529,6 +2609,10 @@ export type Database = {
       }
     }
     Functions: {
+      apply_scheduled_downgrade: {
+        Args: { _barbershop_id: string }
+        Returns: Json
+      }
       confirm_billing_payment: {
         Args: {
           _barbershop_id: string
