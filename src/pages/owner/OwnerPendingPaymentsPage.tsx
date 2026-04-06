@@ -463,6 +463,74 @@ const OwnerPendingPaymentsPage = () => {
         </CardContent>
       </Card>
 
+      {/* Release/Activity Log */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <History size={18} className="text-primary" />
+            Histórico de Liberações e Bloqueios
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {(!releaseLogs || releaseLogs.length === 0) ? (
+            <div className="text-center py-8 text-muted-foreground text-sm">
+              Nenhuma ação registrada ainda.
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {releaseLogs.map((log: any) => {
+                const isRelease = log.event_type === "manual_access_release" || log.event_type === "billing_payment_confirmed";
+                const isBlock = log.event_type === "manual_block" || log.event_type === "trial_expired";
+                const meta = log.metadata || {};
+
+                return (
+                  <div key={log.id} className="px-4 py-3 flex items-start gap-3">
+                    <div className={`mt-0.5 rounded-full p-1.5 shrink-0 ${
+                      isRelease
+                        ? "bg-green-500/10 text-green-600"
+                        : isBlock
+                          ? "bg-destructive/10 text-destructive"
+                          : "bg-muted text-muted-foreground"
+                    }`}>
+                      {isRelease ? <ShieldCheck size={14} /> : isBlock ? <Ban size={14} /> : <Clock size={14} />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium">{log.description}</p>
+                      <div className="flex flex-wrap items-center gap-2 mt-1">
+                        <span className="text-xs text-muted-foreground">
+                          {format(new Date(log.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                        </span>
+                        {log.event_type === "manual_access_release" && (
+                          <Badge variant="default" className="text-[10px]">Liberado</Badge>
+                        )}
+                        {log.event_type === "billing_payment_confirmed" && (
+                          <Badge variant="default" className="text-[10px]">Pago via PIX</Badge>
+                        )}
+                        {log.event_type === "manual_block" && (
+                          <Badge variant="destructive" className="text-[10px]">Bloqueado</Badge>
+                        )}
+                        {log.event_type === "trial_expired" && (
+                          <Badge className="bg-yellow-500/20 text-yellow-600 border-yellow-500/30 text-[10px]">Trial Expirado</Badge>
+                        )}
+                        {log.event_type === "plan_downgrade_applied" && (
+                          <Badge variant="secondary" className="text-[10px]">Downgrade</Badge>
+                        )}
+                        {meta.reason && (
+                          <span className="text-xs text-muted-foreground italic">— {meta.reason}</span>
+                        )}
+                        {meta.pending_amount > 0 && (
+                          <span className="text-xs text-destructive">R$ {Number(meta.pending_amount).toFixed(2)} pendente</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Release Dialog */}
       <Dialog open={releaseDialog} onOpenChange={setReleaseDialog}>
         <DialogContent>
