@@ -45,6 +45,7 @@ const menuItems: MenuItem[] = [
   { icon: ShoppingBag, label: "Pedidos", path: "/admin/pedidos" },
   { icon: Camera, label: "Galeria", path: "/admin/galeria" },
   { icon: Receipt, label: "Minhas Faturas", path: "/admin/faturas" },
+  { icon: CreditCard, label: "Assinatura", path: "/admin/assinatura" },
   { icon: History, label: "Logs de Atividades", path: "/admin/logs" },
   { icon: Settings, label: "Config. Barbearia", path: "/admin/site" },
 ];
