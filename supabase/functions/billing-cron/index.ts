@@ -100,11 +100,12 @@ Deno.serve(async (req) => {
 
     // 2. Process card charges for pending card invoices
     try {
+      const cronSecretForCharge = await getCronSecret();
       const chargeResponse = await fetch(`${SUPABASE_URL}/functions/v1/billing-charge`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-cron-secret": Deno.env.get("CRON_SECRET") || "",
+          "x-cron-secret": cronSecretForCharge || "",
         },
         body: JSON.stringify({}),
       });
