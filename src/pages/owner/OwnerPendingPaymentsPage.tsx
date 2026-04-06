@@ -123,6 +123,26 @@ const OwnerPendingPaymentsPage = () => {
     refetchInterval: 30000,
   });
 
+  // Query recent release/block logs
+  const { data: releaseLogs } = useQuery({
+    queryKey: ["owner-release-logs"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("owner_logs")
+        .select("*")
+        .in("event_type", [
+          "manual_access_release",
+          "manual_block",
+          "billing_payment_confirmed",
+          "plan_downgrade_applied",
+          "trial_expired",
+        ])
+        .order("created_at", { ascending: false })
+        .limit(20);
+      return data || [];
+    },
+  });
+
   const releaseAccess = async () => {
     if (!selectedTenant) return;
     setLoading(true);
