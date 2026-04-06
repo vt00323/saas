@@ -16,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Building2, Users, AlertTriangle, Ban, Search, Eye, DollarSign, Clock,
   TrendingUp, MoreVertical, Shield, ShieldOff, CalendarPlus, ArrowRightLeft,
-  UserPlus, LogIn, Plus, Scissors, Calendar, BarChart3, Percent, XCircle
+  UserPlus, LogIn, Plus, Calendar, BarChart3, XCircle
 } from "lucide-react";
 import { format, differenceInDays, isToday, addDays, isBefore, parseISO, startOfDay, startOfWeek, startOfMonth, subDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
