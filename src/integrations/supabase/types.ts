@@ -2613,6 +2613,10 @@ export type Database = {
         Args: { _barbershop_id: string }
         Returns: Json
       }
+      check_plan_limit: {
+        Args: { _barbershop_id: string; _resource: string }
+        Returns: Json
+      }
       confirm_billing_payment: {
         Args: {
           _barbershop_id: string
@@ -2635,6 +2639,7 @@ export type Database = {
       }
       get_public_billing_config: { Args: never; Returns: Json }
       get_public_plans: { Args: never; Returns: Json }
+      get_tenant_usage: { Args: { _barbershop_id: string }; Returns: Json }
       get_user_barbershop_ids: { Args: { _user_id: string }; Returns: string[] }
       has_role: {
         Args: {
