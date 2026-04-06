@@ -28,6 +28,16 @@ const CursorTrail = () => {
     };
     window.addEventListener("mousemove", onMove);
 
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) mouse.current = { x: t.clientX, y: t.clientY };
+    };
+    const onTouchEnd = () => {
+      mouse.current = { x: -100, y: -100 };
+    };
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("touchend", onTouchEnd);
+
     const getColor = () => {
       const raw = getComputedStyle(document.documentElement)
         .getPropertyValue("--primary")
