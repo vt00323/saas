@@ -837,6 +837,60 @@ Deno.serve(async (req) => {
       return respond(200, { success: true });
     }
 
+    // ============================================================
+    // ACTION: check_plan_limit - Server-side plan limit validation
+    // ============================================================
+    if (action === "check_plan_limit") {
+      const { barbershop_id: bsId, resource } = body;
+      if (!bsId || !resource) return respond(400, { error: "barbershop_id e resource obrigatórios" });
+
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
+
+      const isAdmin = await checkBarbershopAdmin(supabase, user.id, bsId);
+      const isOwner = await checkIsOwner(supabase, user.id);
+      if (!isAdmin && !isOwner) return respond(403, { error: "Sem permissão" });
+
+      const safeResource = String(resource).replace(/[^a-z_]/g, "").slice(0, 50);
+      const { data, error } = await supabase.rpc("check_plan_limit", {
+        _barbershop_id: bsId,
+        _resource: safeResource,
+      });
+
+      if (error) {
+        console.error("check_plan_limit error:", error);
+        return respond(500, { error: "Erro ao verificar limite" });
+      }
+
+      return respond(200, data);
+    }
+
+    // ============================================================
+    // ACTION: get_usage - Server-side tenant usage summary
+    // ============================================================
+    if (action === "get_usage") {
+      const { barbershop_id: bsId } = body;
+      if (!bsId) return respond(400, { error: "barbershop_id obrigatório" });
+
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
+
+      const isAdmin = await checkBarbershopAdmin(supabase, user.id, bsId);
+      const isOwner = await checkIsOwner(supabase, user.id);
+      if (!isAdmin && !isOwner) return respond(403, { error: "Sem permissão" });
+
+      const { data, error } = await supabase.rpc("get_tenant_usage", {
+        _barbershop_id: bsId,
+      });
+
+      if (error) {
+        console.error("get_tenant_usage error:", error);
+        return respond(500, { error: "Erro ao obter uso" });
+      }
+
+      return respond(200, data);
+    }
+
     return respond(400, { error: "Ação inválida" });
   } catch (err) {
     console.error("Error:", err);
