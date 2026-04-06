@@ -1,105 +1,97 @@
 import { useEffect, useRef } from "react";
 
-const FADE_DELAY = 1500; // ms without movement before fading
+const FADE_DELAY = 1500;
+const GLOW_RADIUS = 40;
 
 const CursorTrail = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mouse = useRef({ x: -100, y: -100 });
-  const smoothMouse = useRef({ x: -100, y: -100 });
+  const pos = useRef({ x: -100, y: -100 });
   const animRef = useRef<number>(0);
-  const lastMoveTime = useRef<number>(0);
-  const opacity = useRef(1);
+  const lastMove = useRef<number>(0);
+  const alpha = useRef(0);
+  const cachedHsl = useRef("");
+  const colorTick = useRef(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    let w = 0, h = 0;
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w;
+      canvas.height = h;
     };
     resize();
     window.addEventListener("resize", resize);
 
     const onMove = (e: MouseEvent) => {
-      mouse.current = { x: e.clientX, y: e.clientY };
-      lastMoveTime.current = performance.now();
-      opacity.current = 1;
+      mouse.current.x = e.clientX;
+      mouse.current.y = e.clientY;
+      lastMove.current = performance.now();
+      alpha.current = 1;
     };
     window.addEventListener("mousemove", onMove);
 
     const onTouch = (e: TouchEvent) => {
       const t = e.touches[0];
       if (t) {
-        mouse.current = { x: t.clientX, y: t.clientY };
-        lastMoveTime.current = performance.now();
-        opacity.current = 1;
+        mouse.current.x = t.clientX;
+        mouse.current.y = t.clientY;
+        lastMove.current = performance.now();
+        alpha.current = 1;
       }
     };
     const onTouchEnd = () => {
-      mouse.current = { x: -100, y: -100 };
+      mouse.current.x = -200;
+      mouse.current.y = -200;
     };
     window.addEventListener("touchmove", onTouch, { passive: true });
     window.addEventListener("touchend", onTouchEnd);
 
-    const getColor = () => {
-      const raw = getComputedStyle(document.documentElement)
-        .getPropertyValue("--primary")
-        .trim();
-      return raw;
-    };
-
     const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, w, h);
 
-      // Fade out after inactivity
-      const elapsed = performance.now() - lastMoveTime.current;
+      // Fade logic
+      const elapsed = performance.now() - lastMove.current;
       if (elapsed > FADE_DELAY) {
-        opacity.current = Math.max(0, opacity.current - 0.03);
+        alpha.current = Math.max(0, alpha.current - 0.04);
       }
 
-      if (opacity.current <= 0) {
+      if (alpha.current <= 0.01) {
         animRef.current = requestAnimationFrame(animate);
         return;
       }
 
-      // Smooth follow with easing
-      smoothMouse.current.x += (mouse.current.x - smoothMouse.current.x) * 0.15;
-      smoothMouse.current.y += (mouse.current.y - smoothMouse.current.y) * 0.15;
+      // Smooth follow
+      pos.current.x += (mouse.current.x - pos.current.x) * 0.18;
+      pos.current.y += (mouse.current.y - pos.current.y) * 0.18;
 
-      const { x, y } = smoothMouse.current;
-      const a = opacity.current;
-      const hsl = getColor();
+      const { x, y } = pos.current;
+      const a = alpha.current;
 
-      // Outer soft glow
-      const outerGrad = ctx.createRadialGradient(x, y, 0, x, y, 60);
-      outerGrad.addColorStop(0, `hsla(${hsl} / ${0.12 * a})`);
-      outerGrad.addColorStop(0.5, `hsla(${hsl} / ${0.05 * a})`);
-      outerGrad.addColorStop(1, `hsla(${hsl} / 0)`);
+      // Cache color read (every 30 frames)
+      if (colorTick.current % 30 === 0) {
+        cachedHsl.current = getComputedStyle(document.documentElement)
+          .getPropertyValue("--primary").trim();
+      }
+      colorTick.current++;
+      const hsl = cachedHsl.current;
+
+      // Single radial gradient glow - much cheaper than 3 separate ones
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, GLOW_RADIUS);
+      grad.addColorStop(0, `hsla(${hsl} / ${0.45 * a})`);
+      grad.addColorStop(0.3, `hsla(${hsl} / ${0.2 * a})`);
+      grad.addColorStop(0.7, `hsla(${hsl} / ${0.06 * a})`);
+      grad.addColorStop(1, `hsla(${hsl} / 0)`);
+
       ctx.beginPath();
-      ctx.arc(x, y, 60, 0, Math.PI * 2);
-      ctx.fillStyle = outerGrad;
-      ctx.fill();
-
-      // Inner bright blur
-      const innerGrad = ctx.createRadialGradient(x, y, 0, x, y, 24);
-      innerGrad.addColorStop(0, `hsla(${hsl} / ${0.35 * a})`);
-      innerGrad.addColorStop(0.4, `hsla(${hsl} / ${0.15 * a})`);
-      innerGrad.addColorStop(1, `hsla(${hsl} / 0)`);
-      ctx.beginPath();
-      ctx.arc(x, y, 24, 0, Math.PI * 2);
-      ctx.fillStyle = innerGrad;
-      ctx.fill();
-
-      // Core dot
-      const coreGrad = ctx.createRadialGradient(x, y, 0, x, y, 6);
-      coreGrad.addColorStop(0, `hsla(${hsl} / ${0.6 * a})`);
-      coreGrad.addColorStop(1, `hsla(${hsl} / 0)`);
-      ctx.beginPath();
-      ctx.arc(x, y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = coreGrad;
+      ctx.arc(x, y, GLOW_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
       ctx.fill();
 
       animRef.current = requestAnimationFrame(animate);
