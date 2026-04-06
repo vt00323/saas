@@ -75,8 +75,8 @@ const CursorTrail = () => {
 
       // Outer soft glow
       const outerGrad = ctx.createRadialGradient(x, y, 0, x, y, 60);
-      outerGrad.addColorStop(0, `hsla(${hsl} / 0.12)`);
-      outerGrad.addColorStop(0.5, `hsla(${hsl} / 0.05)`);
+      outerGrad.addColorStop(0, `hsla(${hsl} / ${0.12 * a})`);
+      outerGrad.addColorStop(0.5, `hsla(${hsl} / ${0.05 * a})`);
       outerGrad.addColorStop(1, `hsla(${hsl} / 0)`);
       ctx.beginPath();
       ctx.arc(x, y, 60, 0, Math.PI * 2);
@@ -85,8 +85,8 @@ const CursorTrail = () => {
 
       // Inner bright blur
       const innerGrad = ctx.createRadialGradient(x, y, 0, x, y, 24);
-      innerGrad.addColorStop(0, `hsla(${hsl} / 0.35)`);
-      innerGrad.addColorStop(0.4, `hsla(${hsl} / 0.15)`);
+      innerGrad.addColorStop(0, `hsla(${hsl} / ${0.35 * a})`);
+      innerGrad.addColorStop(0.4, `hsla(${hsl} / ${0.15 * a})`);
       innerGrad.addColorStop(1, `hsla(${hsl} / 0)`);
       ctx.beginPath();
       ctx.arc(x, y, 24, 0, Math.PI * 2);
@@ -95,7 +95,7 @@ const CursorTrail = () => {
 
       // Core dot
       const coreGrad = ctx.createRadialGradient(x, y, 0, x, y, 6);
-      coreGrad.addColorStop(0, `hsla(${hsl} / 0.6)`);
+      coreGrad.addColorStop(0, `hsla(${hsl} / ${0.6 * a})`);
       coreGrad.addColorStop(1, `hsla(${hsl} / 0)`);
       ctx.beginPath();
       ctx.arc(x, y, 6, 0, Math.PI * 2);
