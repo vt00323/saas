@@ -3,7 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Building2, CreditCard, Receipt, TrendingUp,
   Package, BarChart3, FileText, Settings, LogOut, Shield, Menu, X, Users, Activity, Bell,
-  PanelLeftClose, PanelLeftOpen, Tag, ClipboardCheck, Ticket
+  PanelLeftClose, PanelLeftOpen, Tag, ClipboardCheck, Ticket, AlertTriangle
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,7 @@ const sections: NavSection[] = [
     items: [
       { to: "/owner/relatorios", label: "Relatórios", icon: BarChart3 },
       { to: "/owner/cobranca", label: "Cobrança", icon: Receipt },
+      { to: "/owner/pendencias", label: "Pendências", icon: AlertTriangle },
       { to: "/owner/pagamentos", label: "Pagamentos", icon: CreditCard },
       { to: "/owner/receita", label: "Receita / MRR", icon: TrendingUp },
     ],
