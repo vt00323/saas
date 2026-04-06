@@ -8,12 +8,31 @@ const corsHeaders = {
 let lastExecution = 0;
 const MIN_INTERVAL_MS = 30_000;
 
+async function getCronSecret(): Promise<string | null> {
+  // Prefer ENV, fallback to owner_settings DB
+  const envSecret = Deno.env.get("CRON_SECRET");
+  if (envSecret && envSecret.length > 0) return envSecret;
+
+  try {
+    const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data } = await svc
+      .from("owner_settings")
+      .select("value")
+      .eq("key", "cron_secret")
+      .maybeSingle();
+    const val = data?.value as Record<string, string> | null;
+    return val?.secret || null;
+  } catch {
+    return null;
+  }
+}
+
 async function validateCaller(req: Request): Promise<{ ok: boolean; error?: string; status?: number }> {
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 
   const cronSecret = req.headers.get("x-cron-secret");
   if (cronSecret) {
-    const expected = Deno.env.get("CRON_SECRET");
+    const expected = await getCronSecret();
     if (expected && cronSecret === expected) return { ok: true };
     return { ok: false, error: "Unauthorized: invalid cron secret", status: 401 };
   }
@@ -81,11 +100,12 @@ Deno.serve(async (req) => {
 
     // 2. Process card charges for pending card invoices
     try {
+      const cronSecretForCharge = await getCronSecret();
       const chargeResponse = await fetch(`${SUPABASE_URL}/functions/v1/billing-charge`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-cron-secret": Deno.env.get("CRON_SECRET") || "",
+          "x-cron-secret": cronSecretForCharge || "",
         },
         body: JSON.stringify({}),
       });
