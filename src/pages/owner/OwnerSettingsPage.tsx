@@ -191,6 +191,7 @@ const OwnerSettingsPage = () => {
       setVapidLoading(false);
     }
 
+  };
   const connectSaasMp = async () => {
     if (!saasMpToken.trim() || saasMpToken.trim().length < 10) {
       toast.error("Insira um Access Token válido do Mercado Pago");
