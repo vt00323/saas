@@ -3,13 +3,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Search, MoreVertical, UserX, UserCheck, KeyRound, ShieldCheck, Users, CheckCircle, ShieldOff, Store } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Search, MoreVertical, UserX, UserCheck, KeyRound, ShieldCheck, Users, CheckCircle, ShieldOff, Store, Copy, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 type UserRow = {
@@ -32,6 +34,14 @@ const OwnerUsersPage = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [blockDialog, setBlockDialog] = useState<{ open: boolean; user: UserRow | null; action: "block" | "unblock" }>({ open: false, user: null, action: "block" });
+
+  // Password reset dialog state
+  const [passwordDialog, setPasswordDialog] = useState<{ open: boolean; user: UserRow | null }>({ open: false, user: null });
+  const [passwordMode, setPasswordMode] = useState<"generate" | "custom">("generate");
+  const [customPassword, setCustomPassword] = useState("");
+  const [generatedPassword, setGeneratedPassword] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [resettingPassword, setResettingPassword] = useState(false);
 
   const fetchUsers = async () => {
     try {
@@ -108,15 +118,43 @@ const OwnerUsersPage = () => {
     }
   };
 
-  const handleResetPassword = async (u: UserRow) => {
-    setActionLoading(u.user_id);
+  const openPasswordDialog = (u: UserRow) => {
+    setPasswordDialog({ open: true, user: u });
+    setPasswordMode("generate");
+    setCustomPassword("");
+    setGeneratedPassword(null);
+    setShowPassword(false);
+  };
+
+  const handleResetPassword = async () => {
+    const u = passwordDialog.user;
+    if (!u) return;
+    setResettingPassword(true);
     try {
-      await callOwnerAction("reset-user-password", { user_id: u.user_id });
-      toast.success("Link de reset de senha gerado com sucesso");
+      const params: Record<string, any> = { user_id: u.user_id };
+      if (passwordMode === "custom") {
+        if (customPassword.length < 6) {
+          toast.error("A senha deve ter no mínimo 6 caracteres");
+          setResettingPassword(false);
+          return;
+        }
+        params.custom_password = customPassword;
+      }
+      const result = await callOwnerAction("reset-user-password", params);
+      setGeneratedPassword(result.generated_password);
+      setShowPassword(true);
+      toast.success("Senha redefinida com sucesso!");
     } catch (e: any) {
       toast.error(e.message);
     } finally {
-      setActionLoading(null);
+      setResettingPassword(false);
+    }
+  };
+
+  const copyPassword = () => {
+    if (generatedPassword) {
+      navigator.clipboard.writeText(generatedPassword);
+      toast.success("Senha copiada!");
     }
   };
 
@@ -147,6 +185,19 @@ const OwnerUsersPage = () => {
     }
   };
 
+  const handleConfirmEmail = async (u: UserRow) => {
+    setActionLoading(u.user_id);
+    try {
+      await callOwnerAction("confirm-user-email", { user_id: u.user_id });
+      toast.success(`Email de ${u.full_name || u.user_id} confirmado com sucesso`);
+      fetchUsers();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const filtered = users.filter(u => {
     const matchSearch = (u.full_name || "").toLowerCase().includes(search.toLowerCase()) ||
       (u.barbershop_name || "").toLowerCase().includes(search.toLowerCase());
@@ -160,19 +211,6 @@ const OwnerUsersPage = () => {
     if (role === "staff") return <Badge className="bg-amber-500/20 text-amber-500 border-amber-500/30 text-xs">Staff</Badge>;
     if (role === "client") return <Badge variant="outline" className="text-xs">Cliente</Badge>;
     return <Badge variant="outline" className="text-xs text-muted-foreground">—</Badge>;
-  };
-
-  const handleConfirmEmail = async (u: UserRow) => {
-    setActionLoading(u.user_id);
-    try {
-      await callOwnerAction("confirm-user-email", { user_id: u.user_id });
-      toast.success(`Email de ${u.full_name || u.user_id} confirmado com sucesso`);
-      fetchUsers();
-    } catch (e: any) {
-      toast.error(e.message);
-    } finally {
-      setActionLoading(null);
-    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -311,7 +349,7 @@ const OwnerUsersPage = () => {
                             <DropdownMenuItem onClick={() => handleConfirmEmail(u)}>
                               <CheckCircle className="h-4 w-4 mr-2" /> Confirmar Email
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleResetPassword(u)}>
+                            <DropdownMenuItem onClick={() => openPasswordDialog(u)}>
                               <KeyRound className="h-4 w-4 mr-2" /> Reset Senha
                             </DropdownMenuItem>
                             {u.role && u.role !== "client" && (
@@ -348,7 +386,7 @@ const OwnerUsersPage = () => {
         </div>
       </Card>
 
-      {/* Confirmation Dialog */}
+      {/* Block/Unblock Confirmation Dialog */}
       <Dialog open={blockDialog.open} onOpenChange={(open) => !open && setBlockDialog({ open: false, user: null, action: "block" })}>
         <DialogContent>
           <DialogHeader>
@@ -393,6 +431,103 @@ const OwnerUsersPage = () => {
               )}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Password Reset Dialog */}
+      <Dialog open={passwordDialog.open} onOpenChange={(open) => {
+        if (!open) {
+          setPasswordDialog({ open: false, user: null });
+          setGeneratedPassword(null);
+          setCustomPassword("");
+          setShowPassword(false);
+        }
+      }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <KeyRound className="h-5 w-5" /> Redefinir Senha
+            </DialogTitle>
+            <DialogDescription>
+              Redefinir a senha de <strong>{passwordDialog.user?.full_name || "usuário"}</strong> sem que ele precise solicitar.
+            </DialogDescription>
+          </DialogHeader>
+
+          {generatedPassword ? (
+            <div className="space-y-4">
+              <div className="rounded-lg border border-border bg-muted/50 p-4 space-y-3">
+                <p className="text-sm font-medium text-foreground">Nova senha definida com sucesso:</p>
+                <div className="flex items-center gap-2">
+                  <Input
+                    value={generatedPassword}
+                    readOnly
+                    type={showPassword ? "text" : "password"}
+                    className="font-mono text-sm"
+                  />
+                  <Button size="icon" variant="outline" onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                  <Button size="icon" variant="outline" onClick={copyPassword}>
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+                <p className="text-xs text-amber-600 dark:text-amber-400">
+                  ⚠️ Copie e envie esta senha ao usuário. Ela não será exibida novamente.
+                </p>
+              </div>
+              <DialogFooter>
+                <Button onClick={() => { setPasswordDialog({ open: false, user: null }); setGeneratedPassword(null); setCustomPassword(""); setShowPassword(false); }}>
+                  Fechar
+                </Button>
+              </DialogFooter>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <RadioGroup value={passwordMode} onValueChange={(v) => setPasswordMode(v as "generate" | "custom")} className="space-y-3">
+                <div className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer hover:bg-muted/50" onClick={() => setPasswordMode("generate")}>
+                  <RadioGroupItem value="generate" id="generate" className="mt-0.5" />
+                  <div>
+                    <Label htmlFor="generate" className="font-medium cursor-pointer">Gerar senha automática</Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">Uma senha forte de 12 caracteres será gerada automaticamente</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer hover:bg-muted/50" onClick={() => setPasswordMode("custom")}>
+                  <RadioGroupItem value="custom" id="custom" className="mt-0.5" />
+                  <div className="flex-1">
+                    <Label htmlFor="custom" className="font-medium cursor-pointer">Definir senha personalizada</Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">Escolha uma senha específica para o usuário</p>
+                    {passwordMode === "custom" && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <Input
+                          type={showPassword ? "text" : "password"}
+                          value={customPassword}
+                          onChange={(e) => setCustomPassword(e.target.value)}
+                          placeholder="Mínimo 6 caracteres"
+                          className="text-sm"
+                        />
+                        <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); setShowPassword(!showPassword); }}>
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </RadioGroup>
+
+              <DialogFooter className="gap-2">
+                <Button variant="outline" onClick={() => { setPasswordDialog({ open: false, user: null }); setCustomPassword(""); }}>
+                  Cancelar
+                </Button>
+                <Button
+                  onClick={handleResetPassword}
+                  disabled={resettingPassword || (passwordMode === "custom" && customPassword.length < 6)}
+                >
+                  {resettingPassword && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                  Redefinir Senha
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
