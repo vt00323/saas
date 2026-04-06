@@ -25,12 +25,18 @@ const CursorTrail = () => {
 
     const onMove = (e: MouseEvent) => {
       mouse.current = { x: e.clientX, y: e.clientY };
+      lastMoveTime.current = performance.now();
+      opacity.current = 1;
     };
     window.addEventListener("mousemove", onMove);
 
     const onTouch = (e: TouchEvent) => {
       const t = e.touches[0];
-      if (t) mouse.current = { x: t.clientX, y: t.clientY };
+      if (t) {
+        mouse.current = { x: t.clientX, y: t.clientY };
+        lastMoveTime.current = performance.now();
+        opacity.current = 1;
+      }
     };
     const onTouchEnd = () => {
       mouse.current = { x: -100, y: -100 };
@@ -48,11 +54,23 @@ const CursorTrail = () => {
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      // Fade out after inactivity
+      const elapsed = performance.now() - lastMoveTime.current;
+      if (elapsed > FADE_DELAY) {
+        opacity.current = Math.max(0, opacity.current - 0.03);
+      }
+
+      if (opacity.current <= 0) {
+        animRef.current = requestAnimationFrame(animate);
+        return;
+      }
+
       // Smooth follow with easing
       smoothMouse.current.x += (mouse.current.x - smoothMouse.current.x) * 0.15;
       smoothMouse.current.y += (mouse.current.y - smoothMouse.current.y) * 0.15;
 
       const { x, y } = smoothMouse.current;
+      const a = opacity.current;
       const hsl = getColor();
 
       // Outer soft glow
