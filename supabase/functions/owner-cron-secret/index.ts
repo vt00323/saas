@@ -39,10 +39,27 @@ Deno.serve(async (req) => {
     const { action } = await req.json();
 
     if (action === "status") {
-      // Check ENV first, then DB as legacy fallback
+      // Check ENV first, then DB (owner_settings) as persistent fallback
       const envSecret = Deno.env.get("CRON_SECRET");
-      const configured = !!envSecret && envSecret.length > 0;
-      const masked = configured ? "••••••••" + envSecret.slice(-8) : "";
+      if (envSecret && envSecret.length > 0) {
+        return new Response(JSON.stringify({ configured: true, masked: "••••••••" + envSecret.slice(-8) }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Check owner_settings for stored secret
+      const { data: setting } = await adminClient
+        .from("owner_settings")
+        .select("value")
+        .eq("key", "cron_secret")
+        .maybeSingle();
+
+      const storedSecret = setting?.value && typeof setting.value === "object" && "secret" in (setting.value as Record<string, unknown>)
+        ? (setting.value as Record<string, string>).secret
+        : null;
+
+      const configured = !!storedSecret && storedSecret.length > 0;
+      const masked = configured ? "••••••••" + storedSecret!.slice(-8) : "";
 
       return new Response(JSON.stringify({ configured, masked }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -54,36 +71,50 @@ Deno.serve(async (req) => {
       crypto.getRandomValues(bytes);
       const hex = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
 
-      // Store ONLY in owner_logs for audit trail - the actual secret must be set as ENV
+      // Store in owner_settings for persistent access
+      await adminClient
+        .from("owner_settings")
+        .upsert(
+          { key: "cron_secret", value: { secret: hex, generated_at: new Date().toISOString() } },
+          { onConflict: "key" }
+        );
+
+      // Audit log
       await adminClient.from("owner_logs").insert({
         event_type: "cron_secret_generated",
-        description: "Novo CRON Secret gerado. Configure como variável de ambiente CRON_SECRET.",
+        description: "Novo CRON Secret gerado e armazenado.",
         actor: "owner",
         actor_id: userId,
         severity: "warning",
-        metadata: { masked: "••••••••" + hex.slice(-8), instruction: "Set as CRON_SECRET env var" },
+        metadata: { masked: "••••••••" + hex.slice(-8) },
       });
 
-      // Return the secret ONE TIME so the owner can copy and configure it as ENV
       return new Response(
         JSON.stringify({
           success: true,
           secret: hex,
           masked: "••••••••" + hex.slice(-8),
-          instruction: "Copie este secret e configure-o como variável de ambiente CRON_SECRET. Ele não será exibido novamente.",
         }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     if (action === "revoke") {
+      // Remove from owner_settings
+      await adminClient
+        .from("owner_settings")
+        .upsert(
+          { key: "cron_secret", value: { secret: null, revoked_at: new Date().toISOString() } },
+          { onConflict: "key" }
+        );
+
       await adminClient.from("owner_logs").insert({
         event_type: "cron_secret_revoked",
-        description: "CRON Secret revogado. Remova a variável de ambiente CRON_SECRET.",
+        description: "CRON Secret revogado.",
         actor: "owner",
         actor_id: userId,
         severity: "warning",
-        metadata: { instruction: "Remove CRON_SECRET env var" },
+        metadata: {},
       });
 
       return new Response(JSON.stringify({ success: true }), {
