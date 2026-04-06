@@ -8,6 +8,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import DashboardStats from "@/components/admin/DashboardStats";
+import TopServicesAndBarbers from "@/components/admin/TopServicesAndBarbers";
 import AgendaSection from "@/components/admin/AgendaSection";
 import QuickActions from "@/components/admin/QuickActions";
 import AdminAlerts from "@/components/admin/AdminAlerts";
@@ -83,6 +84,9 @@ const AdminDashboard = () => {
 
       {/* Stats */}
       <DashboardStats />
+
+      {/* Top Services & Barbers */}
+      <TopServicesAndBarbers />
 
       {/* Agenda + Sidebar Widgets */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
