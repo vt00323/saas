@@ -144,7 +144,7 @@ const AdminAssinaturaPage = () => {
 
   useEffect(() => {
     if (!polling || !pixData?.payment_id) return;
-    const interval = setInterval(checkPaymentStatus, 5000);
+    const interval = setInterval(checkPaymentStatus, 12000);
     return () => clearInterval(interval);
   }, [polling, pixData?.payment_id, checkPaymentStatus]);
 

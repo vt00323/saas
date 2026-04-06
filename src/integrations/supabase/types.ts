@@ -531,6 +531,7 @@ export type Database = {
           payment_method: string | null
           pix_qr_code: string | null
           pix_qr_code_text: string | null
+          processed_at: string | null
           status: string
           subscription_id: string | null
         }
@@ -550,6 +551,7 @@ export type Database = {
           payment_method?: string | null
           pix_qr_code?: string | null
           pix_qr_code_text?: string | null
+          processed_at?: string | null
           status?: string
           subscription_id?: string | null
         }
@@ -569,6 +571,7 @@ export type Database = {
           payment_method?: string | null
           pix_qr_code?: string | null
           pix_qr_code_text?: string | null
+          processed_at?: string | null
           status?: string
           subscription_id?: string | null
         }
@@ -2526,6 +2529,14 @@ export type Database = {
       }
     }
     Functions: {
+      confirm_billing_payment: {
+        Args: {
+          _barbershop_id: string
+          _invoice_id: string
+          _payment_id: string
+        }
+        Returns: Json
+      }
       create_barbershop: {
         Args: { _name: string; _plan_id: string }
         Returns: Json
