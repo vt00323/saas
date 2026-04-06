@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
-import { Cake, Gift, CalendarDays, Settings } from "lucide-react";
+import { Cake, Gift, CalendarDays, Settings, Smartphone } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
@@ -190,7 +190,7 @@ const AdminAniversariantesPage = () => {
                       <p className="text-xs text-muted-foreground flex items-center gap-1">
                         <CalendarDays size={12} /> {formatDate(c.birth_date)} · {c.age} anos
                       </p>
-                      {c.phone && <p className="text-xs text-muted-foreground">📱 {c.phone}</p>}
+                      {c.phone && <p className="text-xs text-muted-foreground flex items-center gap-1"><Smartphone size={12} />{c.phone}</p>}
                     </div>
                   </div>
                   <span className={`text-xs px-3 py-1 rounded-full font-medium whitespace-nowrap ${getDaysColor(c.days_until)}`}>

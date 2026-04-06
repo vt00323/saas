@@ -956,7 +956,7 @@ const SchedulePage = () => {
               {/* Advance payment info */}
               {advancePaymentEnabled && advancePaymentType !== "none" && advanceInfo.remaining > 0 && (
                 <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 mb-6 space-y-1">
-                  <p className="text-sm font-semibold text-primary">💳 Pagamento antecipado obrigatório</p>
+                  <p className="text-sm font-semibold text-primary flex items-center gap-1.5"><CreditCard size={14} /> Pagamento antecipado obrigatório</p>
                   <p className="text-sm text-foreground">
                     Pagar agora: <span className="font-bold">R$ {advanceInfo.payNow.toFixed(2)}</span>
                   </p>

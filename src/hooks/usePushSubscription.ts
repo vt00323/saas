@@ -60,7 +60,7 @@ export const usePushSubscription = () => {
 
       if (subError) throw subError;
 
-      toast({ title: "Notificações ativadas! 🔔", description: "Você receberá alertas de novos agendamentos." });
+      toast({ title: "Notificações ativadas!", description: "Você receberá alertas de novos agendamentos." });
       return true;
     } catch (error) {
       console.error("Push subscription error:", error);

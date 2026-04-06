@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Trash2, Plus, Edit2, Users, Bell, Lock, ArrowUpRight } from "lucide-react";
+import { Trash2, Plus, Edit2, Users, Bell, BellOff, Lock, ArrowUpRight, Smartphone } from "lucide-react";
 import BarberAvailabilityControl from "@/components/admin/BarberAvailabilityControl";
 
 type Barber = { id: string; name: string; bio: string | null; photo_url: string | null; is_active: boolean; phone: string | null; receive_whatsapp_notification: boolean; is_available: boolean; unavailable_until: string | null; unavailable_message: string | null };
@@ -119,7 +119,7 @@ const AdminBarbersPage = () => {
                 <p className="font-semibold">{b.name}</p>
                 {b.bio && <p className="text-sm text-muted-foreground">{b.bio}</p>}
                 <p className="text-xs text-muted-foreground">
-                  📱 {b.phone || "Sem telefone"} · {b.receive_whatsapp_notification ? "🔔 Notificações ativas" : "🔕 Notificações desativadas"}
+                  <Smartphone size={12} className="inline mr-1" />{b.phone || "Sem telefone"} · {b.receive_whatsapp_notification ? <><Bell size={12} className="inline mx-1" />Notificações ativas</> : <><BellOff size={12} className="inline mx-1" />Notificações desativadas</>}
                 </p>
               </div>
 

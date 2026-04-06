@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Trash2, CalendarDays, CheckCircle, Loader2, Bell, MessageCircle, CheckCheck, AlertCircle, CheckSquare, Filter, XCircle } from "lucide-react";
+import { Trash2, CalendarDays, CheckCircle, Loader2, Bell, MessageCircle, CheckCheck, AlertCircle, CheckSquare, Filter, XCircle, Smartphone } from "lucide-react";
 import { notifyClientConfirmed, notifyClientRejected, notifyClientCancelled } from "@/services/whatsapp/clientNotifications";
 
 type Appointment = {
@@ -156,7 +156,7 @@ const AdminAppointmentsPage = () => {
         const result = await onBookingConfirmed(appointment.id);
         const confirmation = (result.results as Record<string, any>)?.confirmation;
         if (confirmation?.sent) {
-          toast({ title: "Agendamento confirmado", description: "Notificação enviada ao cliente via WhatsApp ✅" });
+          toast({ title: "Agendamento confirmado", description: "Notificação enviada ao cliente via WhatsApp" });
         } else if (confirmation?.reason === "no_phone") {
           toast({ title: "Agendamento confirmado", description: "Cliente sem telefone cadastrado." });
         } else {
@@ -186,7 +186,7 @@ const AdminAppointmentsPage = () => {
             action: "send",
             barberId: appointment.barber_id,
             barbershopId,
-            title: "✅ Agendamento confirmado",
+            title: "Agendamento confirmado",
             body: `${appointment.client_name} — ${appointment.service_name} em ${formattedDate} às ${appointment.appointment_time.slice(0, 5)}`,
           },
         }).catch(() => {});
@@ -257,7 +257,7 @@ const AdminAppointmentsPage = () => {
       });
 
       if (result.success) {
-        toast({ title: "Notificação enviada", description: "O profissional foi notificado via WhatsApp ✅" });
+        toast({ title: "Notificação enviada", description: "O profissional foi notificado via WhatsApp" });
       } else if (result.reason === "no_phone") {
         toast({ title: "Sem telefone", description: "O profissional não possui telefone cadastrado.", variant: "destructive" });
       } else if (result.reason === "notifications_disabled") {
@@ -293,7 +293,7 @@ const AdminAppointmentsPage = () => {
 
   const handleComplete = async (id: string) => {
     await supabase.from("appointments").update({ status: "completed" }).eq("id", id);
-    toast({ title: "Agendamento finalizado ✅" });
+    toast({ title: "Agendamento finalizado" });
     fetchAppointments();
   };
 
@@ -331,7 +331,7 @@ const AdminAppointmentsPage = () => {
             Barbeiro: {a.barber_name} · {a.service_name}
           </p>
           <p className="text-xs text-muted-foreground">
-            📱 {a.client_phone || "Sem telefone cadastrado"}
+            <Smartphone size={12} className="inline mr-1" />{a.client_phone || "Sem telefone cadastrado"}
           </p>
           {a.status === "confirmed" && autoNotifEnabled && (
             a.notification_sent ? (
@@ -393,7 +393,7 @@ const AdminAppointmentsPage = () => {
                 const phone = a.client_phone!.replace(/\D/g, "");
                 const formattedDate = new Date(a.appointment_date + "T00:00:00").toLocaleDateString("pt-BR");
                 const time = a.appointment_time.slice(0, 5);
-                const message = `Olá ${a.client_name}, seu horário para ${a.service_name} no dia ${formattedDate} às ${time} foi confirmado ✅`;
+                const message = `Olá ${a.client_name}, seu horário para ${a.service_name} no dia ${formattedDate} às ${time} foi confirmado`;
                 const url = `https://wa.me/55${phone}?text=${encodeURIComponent(message)}`;
                 window.open(url, "_blank");
               }}

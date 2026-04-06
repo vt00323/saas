@@ -154,7 +154,7 @@ const RescheduleModal = ({
     if (error) {
       toast({ title: "Erro ao reagendar", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Agendamento reagendado com sucesso! ✅" });
+      toast({ title: "Agendamento reagendado com sucesso!" });
       onSuccess();
       onClose();
     }

@@ -64,7 +64,7 @@ const LgpdSection = () => {
       });
       if (error) throw error;
       toast({
-        title: "Solicitação enviada! 📦",
+        title: "Solicitação enviada!",
         description: "Seus dados serão preparados em breve. Verifique esta seção novamente em alguns minutos.",
       });
     } catch (err: any) {
