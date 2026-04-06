@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Settings, Save, Shield, RefreshCw, Trash2, CreditCard, MessageSquare, Building, Globe, QrCode, CheckCircle, XCircle, Loader2, Bell, Lightbulb } from "lucide-react";
+import { Settings, Save, Shield, RefreshCw, Trash2, CreditCard, MessageSquare, Building, Globe, QrCode, CheckCircle, XCircle, Loader2, Bell, Lightbulb, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
 type Plan = { id: string; name: string; price: number; is_active: boolean };
@@ -636,7 +636,7 @@ const OwnerSettingsPage = () => {
 
               {vapidConfigured && (
                 <div className="rounded-lg border border-yellow-500/20 bg-yellow-500/5 p-3 text-xs text-muted-foreground">
-                  <p className="font-medium text-foreground mb-1">⚠️ Atenção ao regenerar:</p>
+                  <p className="font-medium text-foreground mb-1 flex items-center gap-1"><AlertTriangle className="h-3.5 w-3.5" /> Atenção ao regenerar:</p>
                   <p>Regenerar as chaves VAPID invalida todas as assinaturas push existentes. Os usuários precisarão aceitar notificações novamente.</p>
                 </div>
               )}

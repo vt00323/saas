@@ -141,7 +141,7 @@ const OwnerMetricsPage = () => {
     .sort((a: any, b: any) => b.clients - a.clients)
     .slice(0, 10);
 
-  const medals = ["🥇", "🥈", "🥉"];
+  const medals = [Trophy, Trophy, Trophy];
 
   if (loading) {
     return (
@@ -194,7 +194,7 @@ const OwnerMetricsPage = () => {
               <div className="space-y-3">
                 {topByRevenue.map((s: any, i: number) => (
                   <div key={s.id} className="flex items-center gap-3">
-                    <span className="text-lg w-6 text-center">{medals[i] || `${i + 1}º`}</span>
+                    <span className="flex w-6 items-center justify-center">{medals[i] ? (() => { const MedalIcon = medals[i]; return <MedalIcon className="h-4 w-4 text-primary" />; })() : <span className="text-xs font-semibold text-muted-foreground">{`${i + 1}º`}</span>}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{s.name}</p>
                     </div>
@@ -219,7 +219,7 @@ const OwnerMetricsPage = () => {
               <div className="space-y-3">
                 {topByClients.map((s: any, i: number) => (
                   <div key={s.id} className="flex items-center gap-3">
-                    <span className="text-lg w-6 text-center">{medals[i] || `${i + 1}º`}</span>
+                    <span className="flex w-6 items-center justify-center">{medals[i] ? (() => { const MedalIcon = medals[i]; return <MedalIcon className="h-4 w-4 text-primary" />; })() : <span className="text-xs font-semibold text-muted-foreground">{`${i + 1}º`}</span>}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{s.name}</p>
                     </div>

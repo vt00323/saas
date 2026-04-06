@@ -16,7 +16,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { TenantStatusBadge } from "@/components/owner/TenantStatusBadge";
 import {
   ArrowLeft, Save, LogIn, MoreVertical, KeyRound, UserX, UserCheck,
-  ShieldCheck, CheckCircle, Trash2, Calendar, Scissors, Users, DollarSign, Link2, AlertTriangle
+  ShieldCheck, CheckCircle, Trash2, Calendar, Scissors, Users, DollarSign, Link2, AlertTriangle, XCircle
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -297,8 +297,8 @@ const OwnerTenantDetailPage = () => {
                 <Link2 className="h-3.5 w-3.5" /> Slug (URL)
               </Label>
               <Input value={editSlug} onChange={(e) => setEditSlug(e.target.value)} />
-              {slugAvailable === true && <p className="text-xs text-emerald-500">✓ Disponível</p>}
-              {slugAvailable === false && <p className="text-xs text-destructive">✗ Indisponível</p>}
+              {slugAvailable === true && <p className="text-xs text-emerald-500 inline-flex items-center gap-1"><CheckCircle className="h-3.5 w-3.5" /> Disponível</p>}
+              {slugAvailable === false && <p className="text-xs text-destructive inline-flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> Indisponível</p>}
               <p className="text-xs text-muted-foreground">Link público: /{editSlug}</p>
             </div>
 

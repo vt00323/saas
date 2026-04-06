@@ -15,7 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import {
   AlertTriangle, Clock, CheckCircle, Ban, DollarSign, QrCode,
-  RefreshCw, TrendingUp, Zap, Receipt, RotateCcw, History, Filter, CreditCard, KeyRound
+  RefreshCw, TrendingUp, Zap, Receipt, RotateCcw, History, Filter, CreditCard, KeyRound, Camera
 } from "lucide-react";
 import { differenceInDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -338,7 +338,7 @@ const OwnerBillingPage = () => {
       {latestSnapshot && (
         <Card className="bg-muted/30">
           <CardContent className="p-3 flex items-center gap-4 flex-wrap text-xs text-muted-foreground">
-            <span>📸 {format(new Date(latestSnapshot.snapshot_date), "dd/MM/yyyy")}</span>
+            <span className="inline-flex items-center gap-1"><Camera className="h-3.5 w-3.5" /> {format(new Date(latestSnapshot.snapshot_date), "dd/MM/yyyy")}</span>
             <span>MRR: R$ {Number(latestSnapshot.mrr).toFixed(0)}</span>
             <span>Ativos: {latestSnapshot.active_tenants}</span>
             <span>Churn: {latestSnapshot.churn_count}</span>
