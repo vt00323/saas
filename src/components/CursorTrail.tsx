@@ -1,13 +1,9 @@
 import { useEffect, useRef } from "react";
 
-const TRAIL_LENGTH = 12;
-const DOT_SIZE_START = 10;
-const DOT_SIZE_END = 2;
-
 const CursorTrail = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const points = useRef<{ x: number; y: number }[]>([]);
   const mouse = useRef({ x: -100, y: -100 });
+  const smoothMouse = useRef({ x: -100, y: -100 });
   const animRef = useRef<number>(0);
 
   useEffect(() => {
@@ -42,31 +38,47 @@ const CursorTrail = () => {
       const raw = getComputedStyle(document.documentElement)
         .getPropertyValue("--primary")
         .trim();
-      // raw = "217 91% 60%"
       return raw;
     };
 
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      points.current.unshift({ ...mouse.current });
-      if (points.current.length > TRAIL_LENGTH) {
-        points.current.length = TRAIL_LENGTH;
-      }
+      // Smooth follow with easing
+      smoothMouse.current.x += (mouse.current.x - smoothMouse.current.x) * 0.15;
+      smoothMouse.current.y += (mouse.current.y - smoothMouse.current.y) * 0.15;
 
+      const { x, y } = smoothMouse.current;
       const hsl = getColor();
 
-      for (let i = points.current.length - 1; i >= 0; i--) {
-        const p = points.current[i];
-        const t = i / TRAIL_LENGTH;
-        const size = DOT_SIZE_START - (DOT_SIZE_START - DOT_SIZE_END) * t;
-        const alpha = 1 - t;
+      // Outer soft glow
+      const outerGrad = ctx.createRadialGradient(x, y, 0, x, y, 60);
+      outerGrad.addColorStop(0, `hsla(${hsl} / 0.12)`);
+      outerGrad.addColorStop(0.5, `hsla(${hsl} / 0.05)`);
+      outerGrad.addColorStop(1, `hsla(${hsl} / 0)`);
+      ctx.beginPath();
+      ctx.arc(x, y, 60, 0, Math.PI * 2);
+      ctx.fillStyle = outerGrad;
+      ctx.fill();
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, size / 2, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${hsl} / ${alpha * 0.7})`;
-        ctx.fill();
-      }
+      // Inner bright blur
+      const innerGrad = ctx.createRadialGradient(x, y, 0, x, y, 24);
+      innerGrad.addColorStop(0, `hsla(${hsl} / 0.35)`);
+      innerGrad.addColorStop(0.4, `hsla(${hsl} / 0.15)`);
+      innerGrad.addColorStop(1, `hsla(${hsl} / 0)`);
+      ctx.beginPath();
+      ctx.arc(x, y, 24, 0, Math.PI * 2);
+      ctx.fillStyle = innerGrad;
+      ctx.fill();
+
+      // Core dot
+      const coreGrad = ctx.createRadialGradient(x, y, 0, x, y, 6);
+      coreGrad.addColorStop(0, `hsla(${hsl} / 0.6)`);
+      coreGrad.addColorStop(1, `hsla(${hsl} / 0)`);
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = coreGrad;
+      ctx.fill();
 
       animRef.current = requestAnimationFrame(animate);
     };
