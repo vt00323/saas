@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
 
     // ===== RESET USER PASSWORD =====
     if (action === "reset-user-password") {
-      const { user_id } = params;
+      const { user_id, custom_password } = params;
       if (!user_id || !UUID_REGEX.test(user_id)) {
         return new Response(JSON.stringify({ error: "user_id inválido" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
@@ -117,25 +117,39 @@ Deno.serve(async (req) => {
         return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
 
-      const { error: linkErr } = await adminClient.auth.admin.generateLink({
-        type: "recovery",
-        email: targetUser.user.email,
+      // If custom_password is provided, set it directly; otherwise generate a random one
+      let finalPassword: string;
+      if (custom_password && typeof custom_password === "string") {
+        if (custom_password.length < 6 || custom_password.length > 128) {
+          return new Response(JSON.stringify({ error: "Senha deve ter entre 6 e 128 caracteres" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        finalPassword = custom_password;
+      } else {
+        // Generate a random 12-char password
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%";
+        const arr = new Uint8Array(12);
+        crypto.getRandomValues(arr);
+        finalPassword = Array.from(arr, (b) => chars[b % chars.length]).join("");
+      }
+
+      const { error: updateErr } = await adminClient.auth.admin.updateUserById(user_id, {
+        password: finalPassword,
       });
 
-      if (linkErr) {
-        return new Response(JSON.stringify({ error: linkErr.message }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      if (updateErr) {
+        return new Response(JSON.stringify({ error: updateErr.message }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
 
       await adminClient.from("owner_logs").insert({
         event_type: "password_reset",
-        description: `Reset de senha para ${targetUser.user.email}`,
+        description: `Senha redefinida para ${targetUser.user.email}${custom_password ? " (senha personalizada)" : " (senha gerada)"}`,
         actor: "owner",
         actor_id: callerId,
         severity: "warning",
-        metadata: { target_user_id: user_id },
+        metadata: { target_user_id: user_id, method: custom_password ? "custom" : "generated" },
       });
 
-      return new Response(JSON.stringify({ success: true, message: "Link de reset gerado" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ success: true, generated_password: finalPassword }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     // ===== DISABLE USER =====
