@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Settings, Save, Shield, RefreshCw, Trash2, CreditCard, MessageSquare, Building, Globe, QrCode, CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { Settings, Save, Shield, RefreshCw, Trash2, CreditCard, MessageSquare, Building, Globe, QrCode, CheckCircle, XCircle, Loader2, Bell } from "lucide-react";
 import { toast } from "sonner";
 
 type Plan = { id: string; name: string; price: number; is_active: boolean };
@@ -42,6 +42,13 @@ const OwnerSettingsPage = () => {
   const [saasMpHasPublicKey, setSaasMpHasPublicKey] = useState(false);
   const [saasMpLoading, setSaasMpLoading] = useState(false);
 
+  // VAPID Push Config
+  const [vapidConfigured, setVapidConfigured] = useState(false);
+  const [vapidSource, setVapidSource] = useState("");
+  const [vapidPreview, setVapidPreview] = useState("");
+  const [vapidSubCount, setVapidSubCount] = useState(0);
+  const [vapidLoading, setVapidLoading] = useState(false);
+
   useEffect(() => {
     const load = async () => {
       const [settingsRes, plansRes] = await Promise.all([
@@ -59,6 +66,7 @@ const OwnerSettingsPage = () => {
       // Check cron secret status via edge function
       checkCronStatus();
       checkSaasMpStatus();
+      checkVapidStatus();
     };
     load();
   }, []);
@@ -150,6 +158,40 @@ const OwnerSettingsPage = () => {
     } catch { /* silent */ }
   };
 
+  const checkVapidStatus = async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke("push-notifications", {
+        body: { action: "vapid-status" },
+      });
+      if (!error && data) {
+        setVapidConfigured(data.configured);
+        setVapidSource(data.source || "");
+        setVapidPreview(data.public_key_preview || "");
+        setVapidSubCount(data.total_subscriptions || 0);
+      }
+    } catch { /* silent */ }
+  };
+
+  const generateVapidKeys = async () => {
+    setVapidLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("push-notifications", {
+        body: { action: "vapid-generate" },
+      });
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+      toast.success(data?.message || "Chaves VAPID geradas com sucesso!");
+      setVapidConfigured(true);
+      setVapidPreview(data?.public_key_preview || "");
+      setVapidSubCount(0);
+      setVapidSource("database");
+    } catch (err: any) {
+      toast.error(err.message || "Erro ao gerar chaves VAPID");
+    } finally {
+      setVapidLoading(false);
+    }
+
+  };
   const connectSaasMp = async () => {
     if (!saasMpToken.trim() || saasMpToken.trim().length < 10) {
       toast.error("Insira um Access Token válido do Mercado Pago");
@@ -538,7 +580,70 @@ const OwnerSettingsPage = () => {
           </Card>
         </TabsContent>
 
-        <TabsContent value="security">
+        <TabsContent value="security" className="space-y-4">
+          {/* VAPID Push Notifications */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Bell className="h-5 w-5 text-primary" />
+                Web Push — Chaves VAPID
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                As chaves VAPID são obrigatórias para enviar notificações push no navegador.
+                Elas são geradas automaticamente na primeira utilização, mas podem ser regeneradas aqui.
+              </p>
+
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium">Status:</span>
+                {vapidConfigured ? (
+                  <Badge className="bg-green-600 hover:bg-green-700 gap-1">
+                    <CheckCircle size={12} /> Configurado ({vapidSource === "env" ? "Variável de ambiente" : "Banco de dados"})
+                  </Badge>
+                ) : (
+                  <Badge variant="destructive" className="gap-1">
+                    <XCircle size={12} /> Não configurado
+                  </Badge>
+                )}
+              </div>
+
+              {vapidConfigured && vapidPreview && (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Label className="text-xs">Public Key:</Label>
+                    <code className="text-xs bg-muted px-2 py-1 rounded font-mono">{vapidPreview}</code>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Label className="text-xs">Assinaturas ativas:</Label>
+                    <Badge variant="secondary">{vapidSubCount}</Badge>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex gap-2 pt-2">
+                <Button
+                  onClick={generateVapidKeys}
+                  disabled={vapidLoading}
+                  variant={vapidConfigured ? "outline" : "default"}
+                  size="sm"
+                  className="gap-1"
+                >
+                  {vapidLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                  {vapidConfigured ? "Regenerar Chaves" : "Gerar Chaves VAPID"}
+                </Button>
+              </div>
+
+              {vapidConfigured && (
+                <div className="rounded-lg border border-yellow-500/20 bg-yellow-500/5 p-3 text-xs text-muted-foreground">
+                  <p className="font-medium text-foreground mb-1">⚠️ Atenção ao regenerar:</p>
+                  <p>Regenerar as chaves VAPID invalida todas as assinaturas push existentes. Os usuários precisarão aceitar notificações novamente.</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* CRON Secret */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">

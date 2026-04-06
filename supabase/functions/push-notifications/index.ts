@@ -295,6 +295,128 @@ Deno.serve(async (req) => {
         return new Response(JSON.stringify({ publicKey }), { headers: allHeaders });
       }
 
+      case "vapid-status": {
+        // Owner-only: check if VAPID keys are configured
+        const { userId, error: authError } = await authenticateCaller(req);
+        if (authError || !userId) return authError!;
+
+        const { data: isOwner } = await supabase.rpc("is_owner", { _user_id: userId });
+        if (!isOwner) {
+          return new Response(JSON.stringify({ error: "Sem permissão" }), { status: 403, headers: allHeaders });
+        }
+
+        const envPub = Deno.env.get("VAPID_PUBLIC_KEY");
+        const envPriv = Deno.env.get("VAPID_PRIVATE_KEY");
+        const hasEnvKeys = !!(envPub && envPriv);
+
+        const { data: dbKeys } = await supabase.from("vapid_keys").select("id, public_key, created_at").order("created_at", { ascending: false }).limit(1);
+        const hasDbKeys = dbKeys && dbKeys.length > 0;
+
+        const { count: subCount } = await supabase.from("push_subscriptions").select("id", { count: "exact", head: true });
+
+        return new Response(JSON.stringify({
+          configured: hasEnvKeys || hasDbKeys,
+          source: hasEnvKeys ? "env" : hasDbKeys ? "database" : "none",
+          public_key_preview: hasEnvKeys ? envPub!.slice(0, 20) + "..." : hasDbKeys ? dbKeys[0].public_key.slice(0, 20) + "..." : null,
+          created_at: hasDbKeys ? dbKeys[0].created_at : null,
+          total_subscriptions: subCount || 0,
+        }), { headers: allHeaders });
+      }
+
+      case "vapid-generate": {
+        // Owner-only: generate new VAPID keys
+        const { userId: ownerId, error: ownerAuthError } = await authenticateCaller(req);
+        if (ownerAuthError || !ownerId) return ownerAuthError!;
+
+        const { data: ownerCheck } = await supabase.rpc("is_owner", { _user_id: ownerId });
+        if (!ownerCheck) {
+          return new Response(JSON.stringify({ error: "Sem permissão" }), { status: 403, headers: allHeaders });
+        }
+
+        // Generate new keys
+        const newKeyPair = await crypto.subtle.generateKey(
+          { name: 'ECDSA', namedCurve: 'P-256' },
+          true,
+          ['sign', 'verify']
+        );
+        const newPublicRaw = await crypto.subtle.exportKey('raw', newKeyPair.publicKey);
+        const newPrivateJwk = await crypto.subtle.exportKey('jwk', newKeyPair.privateKey);
+
+        const newPublicKey = base64UrlEncode(newPublicRaw);
+        const newPrivateKey = JSON.stringify(newPrivateJwk);
+
+        // Delete old keys and insert new
+        await supabase.from("vapid_keys").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+        await supabase.from("vapid_keys").insert({ public_key: newPublicKey, private_key: newPrivateKey });
+
+        // Clear old subscriptions (they won't work with new keys)
+        await supabase.from("push_subscriptions").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+
+        return new Response(JSON.stringify({
+          success: true,
+          public_key_preview: newPublicKey.slice(0, 20) + "...",
+          message: "Chaves VAPID geradas. Assinaturas push anteriores foram invalidadas.",
+        }), { headers: allHeaders });
+      }
+
+      case "send-to-user": {
+        // Authenticated: send push to a specific barber in a barbershop
+        const { userId: senderId, error: senderAuth } = await authenticateCaller(req);
+        if (senderAuth || !senderId) return senderAuth!;
+
+        const { barberId: targetBarberId, barbershopId: targetShopId, title: pushTitle, body: pushBody, url: pushUrl } = params;
+
+        if (!targetBarberId || !UUID_REGEX.test(targetBarberId)) {
+          return new Response(JSON.stringify({ error: "barberId inválido" }), { status: 400, headers: allHeaders });
+        }
+        if (!targetShopId || !UUID_REGEX.test(targetShopId)) {
+          return new Response(JSON.stringify({ error: "barbershopId inválido" }), { status: 400, headers: allHeaders });
+        }
+
+        const hasAccess = await validateTenantAccess(supabase, senderId, targetShopId);
+        if (!hasAccess) {
+          return new Response(JSON.stringify({ error: "Sem permissão" }), { status: 403, headers: allHeaders });
+        }
+
+        // Get VAPID keys
+        const keys = await getVapidKeys(supabase);
+        if (!keys) {
+          return new Response(JSON.stringify({ skipped: true, reason: "VAPID keys not configured" }), { headers: allHeaders });
+        }
+
+        const { data: subs } = await supabase.from("push_subscriptions").select("*")
+          .eq("barber_id", targetBarberId).eq("barbershop_id", targetShopId);
+
+        if (!subs || subs.length === 0) {
+          return new Response(JSON.stringify({ success: false, reason: "no_subscriptions" }), { headers: allHeaders });
+        }
+
+        const payload = JSON.stringify({
+          title: String(pushTitle || "BarberBook").slice(0, 200),
+          body: String(pushBody || "").slice(0, 500),
+          url: pushUrl || "/",
+        });
+
+        const results = [];
+        for (const sub of subs) {
+          try {
+            const resp = await sendWebPush(sub, payload, keys.public_key, keys.private_key, 'mailto:admin@barberbook.app');
+            if (resp.status === 410 || resp.status === 404) {
+              await supabase.from("push_subscriptions").delete().eq("id", sub.id);
+              results.push({ status: 'expired_removed' });
+            } else if (resp.ok || resp.status === 201) {
+              results.push({ status: 'sent' });
+            } else {
+              results.push({ status: 'failed' });
+            }
+          } catch {
+            results.push({ status: 'error' });
+          }
+        }
+
+        return new Response(JSON.stringify({ success: true, results }), { headers: allHeaders });
+      }
+
       case "subscribe": {
         const { userId, error: authError } = await authenticateCaller(req);
         if (authError || !userId) return authError!;
