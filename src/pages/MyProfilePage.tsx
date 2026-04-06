@@ -73,7 +73,7 @@ const MyProfilePage = () => {
     if (error) {
       toast({ title: "Erro ao salvar", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Perfil atualizado! ✅" });
+      toast({ title: "Perfil atualizado!" });
     }
     setSaving(false);
   };

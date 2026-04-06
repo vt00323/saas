@@ -393,7 +393,7 @@ const AdminAppointmentsPage = () => {
                 const phone = a.client_phone!.replace(/\D/g, "");
                 const formattedDate = new Date(a.appointment_date + "T00:00:00").toLocaleDateString("pt-BR");
                 const time = a.appointment_time.slice(0, 5);
-                const message = `Olá ${a.client_name}, seu horário para ${a.service_name} no dia ${formattedDate} às ${time} foi confirmado ✅`;
+                const message = `Olá ${a.client_name}, seu horário para ${a.service_name} no dia ${formattedDate} às ${time} foi confirmado`;
                 const url = `https://wa.me/55${phone}?text=${encodeURIComponent(message)}`;
                 window.open(url, "_blank");
               }}

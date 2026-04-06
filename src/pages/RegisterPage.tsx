@@ -311,7 +311,7 @@ const RegisterPage = () => {
       if (data?.paid) {
         setCardResult("approved");
         setPaymentStatus("paid");
-        toast({ title: "Pagamento aprovado! ✅", description: "Finalizando cadastro..." });
+        toast({ title: "Pagamento aprovado!", description: "Finalizando cadastro..." });
         setTimeout(() => {
           const fakeEvent = { preventDefault: () => {} } as React.FormEvent;
           handleRegister(fakeEvent);
@@ -336,7 +336,7 @@ const RegisterPage = () => {
       });
       if (!error && data?.paid) {
         setPaymentStatus("paid");
-        toast({ title: "Pagamento confirmado! ✅", description: "Seu pagamento foi aprovado. Finalizando cadastro..." });
+        toast({ title: "Pagamento confirmado!", description: "Seu pagamento foi aprovado. Finalizando cadastro..." });
         setTimeout(() => {
           const fakeEvent = { preventDefault: () => {} } as React.FormEvent;
           handleRegister(fakeEvent);

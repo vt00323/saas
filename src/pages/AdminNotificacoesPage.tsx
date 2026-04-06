@@ -396,7 +396,7 @@ const AdminNotificacoesPage = () => {
                     variant="outline"
                     onClick={() => sendMutation.mutate({
                       phone: sendPhone,
-                      message: "🔔 Teste de notificação! Se recebeu esta mensagem, a integração está funcionando."
+                      message: "Teste de notificação! Se recebeu esta mensagem, a integração está funcionando."
                     })}
                     disabled={!sendPhone || sendMutation.isPending}
                   >
