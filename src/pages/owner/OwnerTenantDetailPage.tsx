@@ -13,10 +13,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { TenantStatusBadge } from "@/components/owner/TenantStatusBadge";
 import {
   ArrowLeft, Save, LogIn, MoreVertical, KeyRound, UserX, UserCheck,
-  ShieldCheck, CheckCircle, Trash2, Calendar, Scissors, Users, DollarSign, Link2, AlertTriangle, XCircle
+  ShieldCheck, CheckCircle, Trash2, Calendar, Scissors, Users, DollarSign, Link2, AlertTriangle, XCircle, Copy, Eye, EyeOff, Loader2
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -57,6 +58,14 @@ const OwnerTenantDetailPage = () => {
   // Delete dialog
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirmName, setDeleteConfirmName] = useState("");
+
+  // Password reset dialog state
+  const [passwordDialog, setPasswordDialog] = useState<{ open: boolean; user: TenantUser | null }>({ open: false, user: null });
+  const [passwordMode, setPasswordMode] = useState<"generate" | "custom">("generate");
+  const [customPassword, setCustomPassword] = useState("");
+  const [generatedPassword, setGeneratedPassword] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [resettingPassword, setResettingPassword] = useState(false);
 
   const fetchAll = async () => {
     try {
