@@ -1,9 +1,17 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://esm.sh/zod@3.25.76";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+const requestSchema = z.object({
+  email: z.string().email().optional(),
+  password: z.string().min(10).max(128).optional(),
+  full_name: z.string().min(3).max(80).optional(),
+  trial_minutes: z.coerce.number().int().min(1).max(60).optional(),
+}).strict();
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -27,44 +35,59 @@ Deno.serve(async (req) => {
         return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       const admin = createClient(supabaseUrl, serviceRoleKey);
-      const { data: ownerCheck } = await admin.from("user_roles").select("id").eq("user_id", user.id).eq("role", "owner").maybeSingle();
-      if (!ownerCheck) {
+      const { data: ownerCheck, error: ownerError } = await admin.rpc("has_role", { _user_id: user.id, _role: "owner" });
+      if (ownerError || ownerCheck !== true) {
         return new Response(JSON.stringify({ error: "Forbidden - owner only" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
     }
 
     const admin = createClient(supabaseUrl, serviceRoleKey);
-    const body = await req.json().catch(() => ({}));
-    const email = body.email || "teste-trial2min@teste.com";
-    const password = body.password || "Teste@123456";
-    const trialMinutes = body.trial_minutes || 2;
-
-    // Create or get user
-    let userId: string;
-    const { data: existingUsers } = await admin.auth.admin.listUsers({ page: 1, perPage: 50 });
-    const existing = existingUsers?.users?.find((u: any) => u.email === email);
-
-    if (existing) {
-      userId = existing.id;
-    } else {
-      const { data: newUser, error: createErr } = await admin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: { full_name: "Teste Trial 2min" }
+    const parsedBody = requestSchema.safeParse(await req.json().catch(() => ({})));
+    if (!parsedBody.success) {
+      return new Response(JSON.stringify({ error: "Invalid request body", details: parsedBody.error.flatten().fieldErrors }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
-      if (createErr || !newUser.user) {
-        return new Response(JSON.stringify({ error: "Failed to create user", details: createErr?.message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      userId = newUser.user.id;
     }
 
+    const now = Date.now();
+    const email = parsedBody.data.email ?? `teste-trial-${now}@teste.com`;
+    const password = parsedBody.data.password ?? `Teste@${now}Aa`;
+    const fullName = parsedBody.data.full_name ?? "Teste Trial 2min";
+    const trialMinutes = parsedBody.data.trial_minutes ?? 2;
+
+    const { data: newUser, error: createErr } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: fullName }
+    });
+
+    if (createErr || !newUser.user) {
+      const status = createErr?.message?.toLowerCase().includes("already") ? 409 : 500;
+      return new Response(JSON.stringify({ error: "Failed to create user", details: createErr?.message }), {
+        status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const userId = newUser.user.id;
+
     // Upsert profile
-    await admin.from("profiles").upsert({ user_id: userId, full_name: "Teste Trial 2min", status: "active" }, { onConflict: "user_id" });
+    const { error: profileError } = await admin
+      .from("profiles")
+      .upsert({ user_id: userId, full_name: fullName, status: "active" }, { onConflict: "user_id" });
+
+    if (profileError) {
+      return new Response(JSON.stringify({ error: "Failed to create profile", details: profileError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Create barbershop with short trial
     const trialEndsAt = new Date(Date.now() + trialMinutes * 60 * 1000).toISOString();
-    const slug = "teste-trial-" + Date.now();
+    const slug = `teste-trial-${now}`;
 
     const { data: bs, error: bsErr } = await admin.from("barbershops").insert({
       name: "Barbearia Teste Trial",
@@ -80,13 +103,31 @@ Deno.serve(async (req) => {
     }
 
     // Settings
-    await admin.from("barbershop_settings").insert({ barbershop_id: bs.id, name: "Barbearia Teste Trial" });
+    const { error: settingsError } = await admin.from("barbershop_settings").insert({ barbershop_id: bs.id, name: "Barbearia Teste Trial" });
+    if (settingsError) {
+      return new Response(JSON.stringify({ error: "Failed to create barbershop settings", details: settingsError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Link user
-    await admin.from("user_barbershops").upsert({ user_id: userId, barbershop_id: bs.id, role: "admin" }, { onConflict: "user_id,barbershop_id" });
+    const { error: linkError } = await admin.from("user_barbershops").insert({ user_id: userId, barbershop_id: bs.id, role: "admin" });
+    if (linkError) {
+      return new Response(JSON.stringify({ error: "Failed to link user to barbershop", details: linkError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Admin role
-    await admin.from("user_roles").upsert({ user_id: userId, role: "admin" }, { onConflict: "user_id,role" });
+    const { error: roleError } = await admin.from("user_roles").upsert({ user_id: userId, role: "admin" }, { onConflict: "user_id,role" });
+    if (roleError) {
+      return new Response(JSON.stringify({ error: "Failed to assign admin role", details: roleError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     return new Response(JSON.stringify({
       success: true,
@@ -94,10 +135,12 @@ Deno.serve(async (req) => {
       password,
       trial_ends_at: trialEndsAt,
       barbershop_id: bs.id,
+      barbershop_slug: slug,
       message: `Conta criada! Trial expira em ${trialMinutes} minutos.`
     }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const message = err instanceof Error ? err.message : "Unexpected error";
+    return new Response(JSON.stringify({ error: message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
