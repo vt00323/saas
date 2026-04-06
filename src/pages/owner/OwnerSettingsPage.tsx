@@ -158,6 +158,39 @@ const OwnerSettingsPage = () => {
     } catch { /* silent */ }
   };
 
+  const checkVapidStatus = async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke("push-notifications", {
+        body: { action: "vapid-status" },
+      });
+      if (!error && data) {
+        setVapidConfigured(data.configured);
+        setVapidSource(data.source || "");
+        setVapidPreview(data.public_key_preview || "");
+        setVapidSubCount(data.total_subscriptions || 0);
+      }
+    } catch { /* silent */ }
+  };
+
+  const generateVapidKeys = async () => {
+    setVapidLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("push-notifications", {
+        body: { action: "vapid-generate" },
+      });
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+      toast.success(data?.message || "Chaves VAPID geradas com sucesso!");
+      setVapidConfigured(true);
+      setVapidPreview(data?.public_key_preview || "");
+      setVapidSubCount(0);
+      setVapidSource("database");
+    } catch (err: any) {
+      toast.error(err.message || "Erro ao gerar chaves VAPID");
+    } finally {
+      setVapidLoading(false);
+    }
+
   const connectSaasMp = async () => {
     if (!saasMpToken.trim() || saasMpToken.trim().length < 10) {
       toast.error("Insira um Access Token válido do Mercado Pago");
