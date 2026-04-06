@@ -75,6 +75,8 @@ const CursorTrail = () => {
     return () => {
       cancelAnimationFrame(animRef.current);
       window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("resize", resize);
     };
   }, []);
