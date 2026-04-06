@@ -450,7 +450,7 @@ const OwnerTenantDetailPage = () => {
                             <DropdownMenuSeparator />
                           </>
                         )}
-                        <DropdownMenuItem onClick={() => handleUserAction(u.user_id, "reset-user-password")}>
+                        <DropdownMenuItem onClick={() => openPasswordDialog(u)}>
                           <KeyRound className="h-4 w-4 mr-2" /> Reset Senha
                         </DropdownMenuItem>
                         {u.role !== "admin" && (
