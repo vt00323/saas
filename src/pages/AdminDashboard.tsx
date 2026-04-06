@@ -91,12 +91,7 @@ const AdminDashboard = () => {
         <div className="lg:col-span-2 space-y-6">
           {/* Agenda */}
           <AgendaSection />
-
-          {/* Weekly Chart */}
-          <WeeklyAppointmentsChart />
-
-          {/* Top Services & Barbers */}
-          <TopServicesAndBarbers />
+        </div>
         </div>
         <div className="space-y-6">
           {/* Link de Agendamento */}
