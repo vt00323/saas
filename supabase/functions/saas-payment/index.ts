@@ -388,6 +388,177 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ACTION: generate_billing_pix - Generate PIX for a billing invoice (tenant-facing)
+    if (action === "generate_billing_pix") {
+      const { invoice_id, barbershop_id: bsId } = body;
+
+      if (!invoice_id || !bsId) {
+        return respond(400, { error: "invoice_id e barbershop_id obrigatórios" });
+      }
+
+      // Validate auth
+      const authHeader = req.headers.get("Authorization");
+      if (!authHeader?.startsWith("Bearer ")) return respond(401, { error: "Unauthorized" });
+
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+      if (!anonKey) return respond(500, { error: "Server configuration error" });
+
+      const supabaseAuth = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: { user }, error: authErr } = await supabaseAuth.auth.getUser();
+      if (authErr || !user) return respond(401, { error: "Unauthorized" });
+
+      // Verify user is admin of this barbershop
+      const { data: isAdmin } = await supabase.rpc("is_barbershop_admin", {
+        _user_id: user.id,
+        _barbershop_id: bsId,
+      });
+      if (!isAdmin) return respond(403, { error: "Sem permissão" });
+
+      // Get invoice
+      const { data: invoice } = await supabase
+        .from("billing_invoices")
+        .select("*")
+        .eq("id", invoice_id)
+        .eq("barbershop_id", bsId)
+        .in("status", ["pending", "awaiting_payment", "overdue"])
+        .maybeSingle();
+
+      if (!invoice) return respond(404, { error: "Fatura não encontrada ou já paga" });
+
+      // Check for existing active PIX on this invoice
+      if (invoice.pix_qr_code && invoice.pix_qr_code_text && invoice.payment_id) {
+        // Check if still valid with MP
+        const { data: tokenSetting } = await supabase
+          .from("owner_settings")
+          .select("value")
+          .eq("key", "saas_mp_access_token")
+          .maybeSingle();
+        const mpToken = tokenSetting?.value ? String(tokenSetting.value).replace(/"/g, "") : null;
+
+        if (mpToken && mpToken.length > 10) {
+          try {
+            const checkRes = await fetch(`https://api.mercadopago.com/v1/payments/${invoice.payment_id}`, {
+              headers: { Authorization: `Bearer ${mpToken}` },
+            });
+            if (checkRes.ok) {
+              const checkData = await checkRes.json();
+              if (checkData.status === "pending") {
+                return respond(200, {
+                  payment_id: invoice.payment_id,
+                  pix_qr_code: invoice.pix_qr_code,
+                  pix_qr_code_text: invoice.pix_qr_code_text,
+                  amount: invoice.amount,
+                  status: "pending",
+                  reused: true,
+                });
+              }
+              // If approved, confirm it
+              if (checkData.status === "approved") {
+                await supabase.rpc("confirm_billing_payment", {
+                  _barbershop_id: bsId,
+                  _invoice_id: invoice_id,
+                  _payment_id: invoice.payment_id,
+                });
+                return respond(200, { status: "paid", paid: true });
+              }
+            }
+          } catch { /* generate new */ }
+        }
+      }
+
+      // Get MP token
+      const { data: tokenSetting } = await supabase
+        .from("owner_settings")
+        .select("value")
+        .eq("key", "saas_mp_access_token")
+        .maybeSingle();
+
+      const mpToken = tokenSetting?.value ? String(tokenSetting.value).replace(/"/g, "") : null;
+      if (!mpToken || mpToken.length < 10) {
+        return respond(503, { error: "Pagamento online não disponível. Contate o suporte." });
+      }
+
+      // Rate limit
+      const rlKey = `billing_pix:${bsId}`;
+      const { data: rl } = await supabase.from("rate_limits").select("count, reset_at").eq("key", rlKey).maybeSingle();
+      const now = new Date();
+      if (rl && new Date(rl.reset_at) > now && rl.count >= 5) {
+        return respond(429, { error: "Muitas tentativas. Aguarde alguns minutos." });
+      }
+      const resetAt = new Date(now.getTime() + 10 * 60 * 1000);
+      await supabase.from("rate_limits").upsert(
+        { key: rlKey, count: (rl && new Date(rl.reset_at) > now ? rl.count + 1 : 1), reset_at: resetAt.toISOString() },
+        { onConflict: "key" }
+      );
+
+      const numAmount = Number(invoice.amount);
+      const expirationDate = new Date();
+      expirationDate.setMinutes(expirationDate.getMinutes() + 30);
+
+      // Get barbershop name for description
+      const { data: shop } = await supabase.from("barbershops").select("name").eq("id", bsId).maybeSingle();
+      const shopName = shop?.name || "Tenant";
+
+      const mpResponse = await fetch("https://api.mercadopago.com/v1/payments", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${mpToken}`,
+          "Content-Type": "application/json",
+          "X-Idempotency-Key": `billing_${invoice_id}_${Date.now()}`,
+        },
+        body: JSON.stringify({
+          transaction_amount: numAmount,
+          description: `Fatura SaaS - ${shopName}`,
+          payment_method_id: "pix",
+          payer: { first_name: shopName.slice(0, 100), email: `billing_${bsId.substring(0, 8)}@saas.local` },
+          date_of_expiration: expirationDate.toISOString(),
+          metadata: { invoice_id, barbershop_id: bsId, type: "billing_invoice" },
+        }),
+      });
+
+      const mpData = await mpResponse.json();
+      if (!mpResponse.ok) {
+        console.error("MP Billing PIX Error:", JSON.stringify(mpData));
+        return respond(500, { error: "Erro ao gerar PIX" });
+      }
+
+      const paymentId = String(mpData.id);
+      const pixQrCode = mpData.point_of_interaction?.transaction_data?.qr_code_base64 || null;
+      const pixQrCodeText = mpData.point_of_interaction?.transaction_data?.qr_code || null;
+
+      // Update invoice with PIX data
+      await supabase
+        .from("billing_invoices")
+        .update({
+          payment_id: paymentId,
+          pix_qr_code: pixQrCode,
+          pix_qr_code_text: pixQrCodeText,
+          payment_method: "pix",
+          status: "awaiting_payment",
+        })
+        .eq("id", invoice_id);
+
+      // Log
+      await supabase.from("billing_attempts").insert({
+        invoice_id,
+        barbershop_id: bsId,
+        attempt_number: invoice.attempt_number,
+        status: "pending",
+        origin: "pix",
+      });
+
+      return respond(200, {
+        payment_id: paymentId,
+        pix_qr_code: pixQrCode,
+        pix_qr_code_text: pixQrCodeText,
+        amount: numAmount,
+        expiration: expirationDate.toISOString(),
+        status: "pending",
+      });
+    }
+
     return respond(400, { error: "Ação inválida" });
   } catch (err) {
     console.error("Error:", err);

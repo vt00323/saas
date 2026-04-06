@@ -1,0 +1,446 @@
+import { useState, useEffect, useCallback } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/contexts/TenantContext";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
+import {
+  CheckCircle, Clock, AlertTriangle, QrCode, Copy, CreditCard,
+  Calendar, Shield, RefreshCw, XCircle,
+} from "lucide-react";
+import { format, formatDistanceToNow, differenceInDays } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+type Subscription = {
+  plan_name: string;
+  status: string;
+  amount: number;
+  next_billing_at: string | null;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  retry_count: number;
+  max_retries: number;
+};
+
+type Invoice = {
+  id: string;
+  amount: number;
+  status: string;
+  due_date: string | null;
+  paid_at: string | null;
+  created_at: string;
+  payment_id: string | null;
+  pix_qr_code: string | null;
+  pix_qr_code_text: string | null;
+  payment_method: string | null;
+};
+
+const AdminAssinaturaPage = () => {
+  const { barbershopId, tenantStatus } = useTenant();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [generatingPix, setGeneratingPix] = useState(false);
+  const [pixData, setPixData] = useState<{
+    payment_id: string;
+    pix_qr_code: string | null;
+    pix_qr_code_text: string | null;
+    amount: number;
+    expiration?: string;
+  } | null>(null);
+  const [countdown, setCountdown] = useState(0);
+  const [polling, setPolling] = useState(false);
+
+  const { data: subscription, isLoading: loadingSub } = useQuery({
+    queryKey: ["admin-subscription", barbershopId],
+    queryFn: async () => {
+      if (!barbershopId) return null;
+      const { data } = await supabase
+        .from("billing_subscriptions")
+        .select("plan_name, status, amount, next_billing_at, current_period_start, current_period_end, retry_count, max_retries")
+        .eq("barbershop_id", barbershopId)
+        .maybeSingle();
+      return data as Subscription | null;
+    },
+    enabled: !!barbershopId,
+  });
+
+  const { data: invoices, isLoading: loadingInv } = useQuery({
+    queryKey: ["admin-invoices", barbershopId],
+    queryFn: async () => {
+      if (!barbershopId) return [];
+      const { data } = await supabase
+        .from("billing_invoices")
+        .select("id, amount, status, due_date, paid_at, created_at, payment_id, pix_qr_code, pix_qr_code_text, payment_method")
+        .eq("barbershop_id", barbershopId)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      return (data || []) as Invoice[];
+    },
+    enabled: !!barbershopId,
+  });
+
+  const { data: barbershop } = useQuery({
+    queryKey: ["admin-barbershop-billing", barbershopId],
+    queryFn: async () => {
+      if (!barbershopId) return null;
+      const { data } = await supabase
+        .from("barbershops")
+        .select("name, status, billing_due_date, trial_ends_at, plan")
+        .eq("id", barbershopId)
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!barbershopId,
+  });
+
+  const pendingInvoice = invoices?.find(
+    (i) => i.status === "pending" || i.status === "awaiting_payment" || i.status === "overdue"
+  );
+
+  // Countdown timer for PIX
+  useEffect(() => {
+    if (!pixData?.expiration) return;
+    const expiry = new Date(pixData.expiration).getTime();
+    const interval = setInterval(() => {
+      const remaining = Math.max(0, Math.floor((expiry - Date.now()) / 1000));
+      setCountdown(remaining);
+      if (remaining <= 0) {
+        setPixData(null);
+        clearInterval(interval);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [pixData?.expiration]);
+
+  // Poll for payment status
+  const checkPaymentStatus = useCallback(async () => {
+    if (!pixData?.payment_id) return;
+    try {
+      const { data, error } = await supabase.functions.invoke("saas-payment", {
+        body: { action: "check_payment", payment_id: pixData.payment_id },
+      });
+      if (!error && data?.paid) {
+        setPixData(null);
+        setPolling(false);
+        toast({ title: "Pagamento confirmado!", description: "Sua assinatura foi ativada." });
+        queryClient.invalidateQueries({ queryKey: ["admin-subscription"] });
+        queryClient.invalidateQueries({ queryKey: ["admin-invoices"] });
+        queryClient.invalidateQueries({ queryKey: ["admin-barbershop-billing"] });
+      }
+    } catch { /* silent */ }
+  }, [pixData?.payment_id, queryClient, toast]);
+
+  useEffect(() => {
+    if (!polling || !pixData?.payment_id) return;
+    const interval = setInterval(checkPaymentStatus, 5000);
+    return () => clearInterval(interval);
+  }, [polling, pixData?.payment_id, checkPaymentStatus]);
+
+  const generatePix = async () => {
+    if (!pendingInvoice || !barbershopId) return;
+    setGeneratingPix(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("saas-payment", {
+        body: {
+          action: "generate_billing_pix",
+          invoice_id: pendingInvoice.id,
+          barbershop_id: barbershopId,
+        },
+      });
+      if (error) throw new Error(error.message);
+      if (data?.paid) {
+        toast({ title: "Pagamento já confirmado!" });
+        queryClient.invalidateQueries({ queryKey: ["admin-subscription"] });
+        queryClient.invalidateQueries({ queryKey: ["admin-invoices"] });
+        return;
+      }
+      setPixData({
+        payment_id: data.payment_id,
+        pix_qr_code: data.pix_qr_code,
+        pix_qr_code_text: data.pix_qr_code_text,
+        amount: data.amount,
+        expiration: data.expiration,
+      });
+      setPolling(true);
+    } catch (err: any) {
+      toast({ title: "Erro ao gerar PIX", description: err.message, variant: "destructive" });
+    } finally {
+      setGeneratingPix(false);
+    }
+  };
+
+  const copyPixCode = () => {
+    if (pixData?.pix_qr_code_text) {
+      navigator.clipboard.writeText(pixData.pix_qr_code_text);
+      toast({ title: "Código PIX copiado!" });
+    }
+  };
+
+  const isLoading = loadingSub || loadingInv;
+  const isTrial = barbershop?.status === "trial";
+  const isBlocked = tenantStatus === "blocked" || tenantStatus === "canceled";
+  const isActive = subscription?.status === "active" || barbershop?.status === "active";
+  const trialEndsAt = barbershop?.trial_ends_at ? new Date(barbershop.trial_ends_at) : null;
+  const trialDaysLeft = trialEndsAt ? differenceInDays(trialEndsAt, new Date()) : null;
+
+  const statusColor = isBlocked
+    ? "bg-destructive/10 text-destructive border-destructive/30"
+    : isTrial
+    ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+    : isActive
+    ? "bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30"
+    : "bg-muted text-muted-foreground border-border";
+
+  const statusLabel = isBlocked
+    ? "Bloqueado"
+    : isTrial
+    ? "Período de Teste"
+    : isActive
+    ? "Ativo"
+    : "Pendente";
+
+  const StatusIcon = isBlocked ? XCircle : isTrial ? Clock : isActive ? CheckCircle : AlertTriangle;
+
+  const minutes = Math.floor(countdown / 60);
+  const seconds = countdown % 60;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-40" />
+        <Skeleton className="h-64" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 max-w-3xl mx-auto">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <Shield size={24} className="text-primary" />
+        <h1 className="text-2xl font-bold">Minha Assinatura</h1>
+      </div>
+
+      {/* Status Card */}
+      <Card className={`border ${statusColor}`}>
+        <CardContent className="p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className={`p-3 rounded-xl ${statusColor}`}>
+                <StatusIcon size={28} />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold">{statusLabel}</h2>
+                <p className="text-sm text-muted-foreground">
+                  Plano {subscription?.plan_name || barbershop?.plan || "Básico"}
+                </p>
+                {subscription?.amount ? (
+                  <p className="text-lg font-semibold mt-1">
+                    R$ {Number(subscription.amount).toFixed(2)}/mês
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            <div className="text-right space-y-1">
+              {isTrial && trialDaysLeft !== null && (
+                <Badge variant="outline" className="text-amber-600 border-amber-500/50">
+                  {trialDaysLeft > 0 ? `${trialDaysLeft} dias restantes` : "Trial expirado"}
+                </Badge>
+              )}
+              {subscription?.next_billing_at && (
+                <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end">
+                  <Calendar size={12} />
+                  Próxima cobrança: {format(new Date(subscription.next_billing_at), "dd/MM/yyyy")}
+                </p>
+              )}
+              {barbershop?.billing_due_date && (
+                <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end">
+                  <Calendar size={12} />
+                  Vencimento: {format(new Date(barbershop.billing_due_date + "T12:00:00"), "dd/MM/yyyy")}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Retry progress */}
+          {subscription && subscription.retry_count > 0 && (
+            <div className="mt-4 space-y-2 bg-muted/50 rounded-lg p-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="flex items-center gap-1.5 text-muted-foreground">
+                  <RefreshCw size={12} />
+                  Tentativa {subscription.retry_count} de {subscription.max_retries}
+                </span>
+                {subscription.retry_count >= subscription.max_retries - 1 && (
+                  <Badge variant="destructive" className="text-[10px]">Última tentativa</Badge>
+                )}
+              </div>
+              <Progress
+                value={(subscription.retry_count / subscription.max_retries) * 100}
+                className="h-1.5"
+              />
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Blocked warning */}
+      {isBlocked && (
+        <Card className="border-destructive bg-destructive/5">
+          <CardContent className="p-5 flex items-start gap-3">
+            <AlertTriangle className="text-destructive shrink-0 mt-0.5" size={20} />
+            <div>
+              <h3 className="font-semibold text-destructive">Acesso Suspenso</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                Sua assinatura está bloqueada por falta de pagamento.
+                Regularize abaixo para restaurar o acesso.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Pay Now Section */}
+      {pendingInvoice && !pixData && (
+        <Card className="border-primary/30">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <QrCode size={20} className="text-primary" />
+              Fatura Pendente
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Valor</span>
+              <span className="text-2xl font-bold">R$ {Number(pendingInvoice.amount).toFixed(2)}</span>
+            </div>
+            {pendingInvoice.due_date && (
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Vencimento</span>
+                <span>{format(new Date(pendingInvoice.due_date + "T12:00:00"), "dd/MM/yyyy")}</span>
+              </div>
+            )}
+            <Button
+              className="w-full gap-2"
+              size="lg"
+              onClick={generatePix}
+              disabled={generatingPix}
+            >
+              {generatingPix ? (
+                <RefreshCw size={18} className="animate-spin" />
+              ) : (
+                <QrCode size={18} />
+              )}
+              {generatingPix ? "Gerando PIX..." : "Pagar com PIX"}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* PIX Payment Display */}
+      {pixData && (
+        <Card className="border-primary/30">
+          <CardContent className="p-6 space-y-5 text-center">
+            <div className="flex items-center justify-center gap-2 text-amber-600 dark:text-amber-400">
+              <Clock size={20} />
+              <span className="font-mono font-bold text-lg">
+                {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
+              </span>
+            </div>
+
+            <p className="text-2xl font-bold">R$ {Number(pixData.amount).toFixed(2)}</p>
+
+            {pixData.pix_qr_code && (
+              <div className="flex justify-center">
+                <img
+                  src={`data:image/png;base64,${pixData.pix_qr_code}`}
+                  alt="QR Code PIX"
+                  className="w-56 h-56 rounded-xl border border-border"
+                />
+              </div>
+            )}
+
+            {pixData.pix_qr_code_text && (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">Código PIX (Copia e Cola):</p>
+                <div className="flex items-center gap-2 bg-muted rounded-lg p-3">
+                  <code className="flex-1 text-xs break-all text-foreground">
+                    {pixData.pix_qr_code_text}
+                  </code>
+                  <Button variant="outline" size="sm" onClick={copyPixCode}>
+                    <Copy size={14} />
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <RefreshCw size={14} className="animate-spin" />
+              Aguardando confirmação do pagamento...
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Invoice History */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <CreditCard size={20} />
+            Histórico de Faturas
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {(!invoices || invoices.length === 0) ? (
+            <p className="text-center text-muted-foreground py-6">Nenhuma fatura encontrada.</p>
+          ) : (
+            <div className="space-y-3">
+              {invoices.map((inv) => {
+                const isPaid = inv.status === "paid";
+                const isOverdue = inv.status === "overdue" || inv.status === "failed";
+                return (
+                  <div
+                    key={inv.id}
+                    className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border border-border"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`p-1.5 rounded-lg ${isPaid ? "bg-green-500/10 text-green-600" : isOverdue ? "bg-destructive/10 text-destructive" : "bg-amber-500/10 text-amber-500"}`}>
+                        {isPaid ? <CheckCircle size={16} /> : isOverdue ? <XCircle size={16} /> : <Clock size={16} />}
+                      </div>
+                      <div>
+                        <span className="font-medium text-sm">R$ {Number(inv.amount).toFixed(2)}</span>
+                        <p className="text-xs text-muted-foreground">
+                          {inv.due_date
+                            ? format(new Date(inv.due_date + "T12:00:00"), "dd/MM/yyyy")
+                            : format(new Date(inv.created_at), "dd/MM/yyyy")}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge
+                      variant={isPaid ? "default" : isOverdue ? "destructive" : "secondary"}
+                      className="text-xs"
+                    >
+                      {isPaid
+                        ? "Pago"
+                        : isOverdue
+                        ? inv.status === "failed" ? "Falhou" : "Vencido"
+                        : inv.status === "awaiting_payment"
+                        ? "Aguardando"
+                        : "Pendente"}
+                    </Badge>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default AdminAssinaturaPage;
