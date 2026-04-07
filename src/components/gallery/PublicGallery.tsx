@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Camera, ChevronLeft, ChevronRight, X, Star } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -6,6 +6,40 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import BeforeAfterSlider from "./BeforeAfterSlider";
+
+// Lazy loading hook using Intersection Observer
+function useLazyLoad() {
+  const [visibleIds, setVisibleIds] = useState<Set<string>>(new Set());
+  const observerRef = useRef<IntersectionObserver | null>(null);
+
+  const observe = useCallback((el: HTMLElement | null, id: string) => {
+    if (!el) return;
+    if (!observerRef.current) {
+      observerRef.current = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const photoId = entry.target.getAttribute("data-photo-id");
+              if (photoId) {
+                setVisibleIds((prev) => new Set(prev).add(photoId));
+                observerRef.current?.unobserve(entry.target);
+              }
+            }
+          });
+        },
+        { rootMargin: "200px" }
+      );
+    }
+    el.setAttribute("data-photo-id", id);
+    observerRef.current.observe(el);
+  }, []);
+
+  useEffect(() => {
+    return () => observerRef.current?.disconnect();
+  }, []);
+
+  return { visibleIds, observe };
+}
 
 const CATEGORIES = ["Degradê", "Social", "Barba", "Freestyle", "Coloração", "Outro"];
 
