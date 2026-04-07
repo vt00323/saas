@@ -206,13 +206,16 @@ const PublicGallery = ({ barbershopId }: PublicGalleryProps) => {
 
       {/* Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        {filtered.map((photo, idx) => (
+        {filtered.map((photo, idx) => {
+          const isVisible = visibleIds.has(photo.id);
+          return (
           <motion.div
             key={photo.id}
+            ref={(el) => observe(el, photo.id)}
             initial={{ opacity: 0, y: 25 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: idx * 0.06, type: "spring", stiffness: 200, damping: 20 }}
+            transition={{ delay: Math.min(idx * 0.06, 0.5), type: "spring", stiffness: 200, damping: 20 }}
             whileHover={{
               y: -6,
               scale: 1.03,
@@ -224,13 +227,15 @@ const PublicGallery = ({ barbershopId }: PublicGalleryProps) => {
           >
             {photo.is_before_after && photo.before_image_url && photo.after_image_url ? (
               <BeforeAfterSlider beforeImage={photo.before_image_url} afterImage={photo.after_image_url} />
-            ) : (
+            ) : isVisible ? (
               <img
                 src={photo.photo_url}
                 alt={photo.caption || "Trabalho realizado"}
                 className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
                 loading="lazy"
               />
+            ) : (
+              <div className="w-full aspect-square bg-muted animate-pulse" />
             )}
             {photo.is_featured && (
               <span className="absolute top-1.5 left-1.5 bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 pointer-events-none">
@@ -244,7 +249,8 @@ const PublicGallery = ({ barbershopId }: PublicGalleryProps) => {
               </div>
             )}
           </motion.div>
-        ))}
+          );
+        })}
       </div>
 
       {filtered.length === 0 && (
