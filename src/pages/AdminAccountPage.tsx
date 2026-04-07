@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,13 +8,15 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { User, Phone, Calendar, Mail, Shield, Copy, LogOut, Loader2, AlertCircle } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { User, Phone, Calendar, Mail, Shield, Copy, LogOut, Loader2, AlertCircle, Sun, Moon, Bell, BellOff, Palette } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
 const AdminAccountPage = () => {
   const { user, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { toast } = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -26,6 +29,17 @@ const AdminAccountPage = () => {
   const [phone, setPhone] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [email, setEmail] = useState("");
+
+  // Notification preferences (stored in localStorage per user)
+  const [pushEnabled, setPushEnabled] = useState(() => {
+    return localStorage.getItem("oppsevo-push-enabled") !== "false";
+  });
+  const [emailNotifs, setEmailNotifs] = useState(() => {
+    return localStorage.getItem("oppsevo-email-notifs") !== "false";
+  });
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    return localStorage.getItem("oppsevo-sound-enabled") !== "false";
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -95,6 +109,27 @@ const AdminAccountPage = () => {
     if (!user) return;
     navigator.clipboard.writeText(user.id);
     toast({ title: "ID copiado!" });
+  };
+
+  const togglePush = (val: boolean) => {
+    setPushEnabled(val);
+    localStorage.setItem("oppsevo-push-enabled", String(val));
+    if (val && "Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+    toast({ title: val ? "Notificações push ativadas" : "Notificações push desativadas" });
+  };
+
+  const toggleEmailNotifs = (val: boolean) => {
+    setEmailNotifs(val);
+    localStorage.setItem("oppsevo-email-notifs", String(val));
+    toast({ title: val ? "Notificações por e-mail ativadas" : "Notificações por e-mail desativadas" });
+  };
+
+  const toggleSound = (val: boolean) => {
+    setSoundEnabled(val);
+    localStorage.setItem("oppsevo-sound-enabled", String(val));
+    toast({ title: val ? "Sons de notificação ativados" : "Sons de notificação desativados" });
   };
 
   if (loading) {
@@ -185,6 +220,65 @@ const AdminAccountPage = () => {
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Preferências */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Palette className="h-5 w-5" /> Preferências
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          {/* Theme */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              {theme === "dark" ? <Moon className="h-5 w-5 text-muted-foreground" /> : <Sun className="h-5 w-5 text-amber-500" />}
+              <div>
+                <p className="text-sm font-medium">Tema</p>
+                <p className="text-xs text-muted-foreground">{theme === "dark" ? "Modo escuro ativo" : "Modo claro ativo"}</p>
+              </div>
+            </div>
+            <Switch
+              checked={theme === "light"}
+              onCheckedChange={toggleTheme}
+            />
+          </div>
+          <Separator />
+          {/* Push Notifications */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              {pushEnabled ? <Bell className="h-5 w-5 text-primary" /> : <BellOff className="h-5 w-5 text-muted-foreground" />}
+              <div>
+                <p className="text-sm font-medium">Notificações Push</p>
+                <p className="text-xs text-muted-foreground">Receba alertas em tempo real no navegador</p>
+              </div>
+            </div>
+            <Switch checked={pushEnabled} onCheckedChange={togglePush} />
+          </div>
+          {/* Email Notifications */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Mail className="h-5 w-5 text-muted-foreground" />
+              <div>
+                <p className="text-sm font-medium">Notificações por E-mail</p>
+                <p className="text-xs text-muted-foreground">Resumos e alertas importantes por e-mail</p>
+              </div>
+            </div>
+            <Switch checked={emailNotifs} onCheckedChange={toggleEmailNotifs} />
+          </div>
+          {/* Sound */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Bell className="h-5 w-5 text-muted-foreground" />
+              <div>
+                <p className="text-sm font-medium">Sons</p>
+                <p className="text-xs text-muted-foreground">Som ao receber notificação</p>
+              </div>
+            </div>
+            <Switch checked={soundEnabled} onCheckedChange={toggleSound} />
           </div>
         </CardContent>
       </Card>
