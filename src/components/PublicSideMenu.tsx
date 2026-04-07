@@ -4,7 +4,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { X, CalendarDays, ShoppingBag, User, LogOut, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { getBarbershopUrl } from "@/lib/barbershopUrls";
 
 export interface MenuItem {
@@ -29,6 +29,26 @@ const PublicSideMenu = ({ open, onClose, shopName, logoUrl, menuItems, slug }: P
   const { theme, toggleTheme } = useTheme();
 
   const resolvedSlug = slug || localStorage.getItem("tenant_slug") || "";
+
+  // Prevent body scroll when menu is open
+  useEffect(() => {
+    if (open) {
+      const scrollY = window.scrollY;
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        document.body.style.overflow = "";
+        window.scrollTo(0, scrollY);
+      };
+    }
+  }, [open]);
   const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const hasActiveUser = !!user && isApproved && !loading;
 
