@@ -105,6 +105,8 @@ const PublicGallery = ({ barbershopId }: PublicGalleryProps) => {
   }, [barbershopId]);
 
   // Build filter options
+  const { visibleIds, observe } = useLazyLoad();
+
   const barberFilters = useMemo(() => {
     const unique = new Map<string, string>();
     photos.forEach(p => { if (p.barber_id && p.barber_name) unique.set(p.barber_id, p.barber_name); });
