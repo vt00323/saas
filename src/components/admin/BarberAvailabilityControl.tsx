@@ -80,7 +80,7 @@ const BarberAvailabilityControl = ({
       payload.unavailable_message = message.trim() || null;
     }
 
-    const { error } = await supabase.from("barbers").update(payload).eq("id", barberId);
+    const { error } = await supabase.from("barbers").update(payload as any).eq("id", barberId);
     setSaving(false);
 
     if (error) {
@@ -100,8 +100,8 @@ const BarberAvailabilityControl = ({
 
   const handleSaveClosedSettings = async () => {
     setSaving(true);
-    const payload: Record<string, any> = {
-      is_available: false,
+    const payload = {
+      is_available: false as const,
       unavailable_message: message.trim() || null,
       unavailable_until: returnDate && returnTime
         ? new Date(`${returnDate}T${returnTime}:00`).toISOString()
