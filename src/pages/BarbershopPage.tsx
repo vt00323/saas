@@ -260,19 +260,26 @@ const BarbershopPage = () => {
                   transition: { type: "spring", stiffness: 400, damping: 15 },
                 }}
                 whileTap={{ scale: 0.98 }}
-                className="flex items-center justify-between p-4 rounded-xl bg-secondary/30 border border-border/50 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300 cursor-pointer group/item"
+                className={`rounded-xl bg-secondary/30 border border-border/50 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300 cursor-pointer group/item overflow-hidden ${s.photo_url ? 'flex flex-row items-stretch' : 'flex items-center justify-between p-4'}`}
                 onClick={handleSchedule}
               >
-                <div>
-                  <p className="font-semibold text-sm group-hover/item:text-primary transition-colors duration-300">{s.name}</p>
-                  {s.description && <p className="text-xs text-muted-foreground mt-0.5">{s.description}</p>}
-                  <p className="text-xs text-muted-foreground mt-1">
-                    <Clock size={12} className="inline mr-1" />{s.duration_minutes} min
-                  </p>
-                </div>
-                <div className="text-right flex flex-col items-end gap-1">
-                  <p className="font-bold text-primary">R$ {s.price.toFixed(2)}</p>
-                  <ChevronRight size={14} className="text-muted-foreground group-hover/item:text-primary group-hover/item:translate-x-1 transition-all duration-300" />
+                {s.photo_url && (
+                  <div className="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0">
+                    <img src={s.photo_url} alt={s.name} className="w-full h-full object-cover" />
+                  </div>
+                )}
+                <div className={`flex-1 flex items-center justify-between ${s.photo_url ? 'p-3' : ''}`}>
+                  <div>
+                    <p className="font-semibold text-sm group-hover/item:text-primary transition-colors duration-300">{s.name}</p>
+                    {s.description && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{s.description}</p>}
+                    <p className="text-xs text-muted-foreground mt-1">
+                      <Clock size={12} className="inline mr-1" />{s.duration_minutes} min
+                    </p>
+                  </div>
+                  <div className="text-right flex flex-col items-end gap-1">
+                    <p className="font-bold text-primary">R$ {s.price.toFixed(2)}</p>
+                    <ChevronRight size={14} className="text-muted-foreground group-hover/item:text-primary group-hover/item:translate-x-1 transition-all duration-300" />
+                  </div>
                 </div>
               </motion.div>
             ))}
