@@ -82,18 +82,26 @@ const BarbershopPage = () => {
       const [barbersResult, s, st, p] = await Promise.all([
         supabase.rpc("get_public_barbers" as any, { _barbershop_id: shop.id }),
         supabase.from("services").select("id, name, description, price, duration_minutes, photo_url").eq("is_active", true).eq("barbershop_id", shop.id),
-        supabase.from("barbershop_settings").select("*").eq("barbershop_id", shop.id).maybeSingle(),
+        supabase
+          .from("barbershop_settings")
+          .select("*")
+          .eq("barbershop_id", shop.id)
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
         supabase.from("products").select("id, name, description, price, is_active").eq("is_active", true).eq("barbershop_id", shop.id).order("name"),
       ]);
 
       if (barbersResult.data) setBarbers(barbersResult.data as any);
       if (s.data) setServices(s.data);
       if (p.data) setProducts(p.data);
+      const resolvedShopName = st.data?.name?.trim() || shop.name?.trim() || "Barbearia";
+      localStorage.setItem("tenant_name", resolvedShopName);
       if (st.data) {
         setSettings({
-          name: st.data.name || shop.name || "Barbearia",
-          description: st.data.description || "",
-          about: st.data.about || "",
+          name: resolvedShopName,
+          description: st.data.description?.trim() || st.data.about?.trim() || "",
+          about: st.data.about?.trim() || "",
           address: st.data.address || "",
           phone: st.data.phone || "",
           whatsapp: st.data.whatsapp || "",
@@ -103,7 +111,7 @@ const BarbershopPage = () => {
         });
       } else {
         setSettings({
-          name: shop.name || "Barbearia",
+          name: resolvedShopName,
           description: "",
           about: "",
           address: "",
@@ -144,6 +152,7 @@ const BarbershopPage = () => {
   const handleSchedule = () => navigate(getSchedulingUrl(slug!));
 
   const shopName = settings?.name || "Barbearia";
+  const shopDescription = settings?.description?.trim() || settings?.about?.trim() || "";
   const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
 
   const sideMenuItems: MenuItem[] = [
@@ -198,7 +207,9 @@ const BarbershopPage = () => {
                     <Star size={14} className="fill-amber-400 text-amber-400" />
                   </motion.div>
                 ))}
-                <span className="text-xs text-muted-foreground ml-1">· {settings?.description || "Barbearia"}</span>
+                {shopDescription && (
+                  <span className="text-xs text-muted-foreground ml-1">· {shopDescription}</span>
+                )}
               </div>
             </div>
           </div>

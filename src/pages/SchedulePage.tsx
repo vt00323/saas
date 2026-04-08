@@ -212,7 +212,13 @@ const SchedulePage = () => {
       const [{ data: barbersData }, { data: s }, { data: settings }, { data: intResult }] = await Promise.all([
         supabase.rpc("get_public_barbers" as any, { _barbershop_id: shop.id }),
         supabase.from("services").select("*").eq("is_active", true).eq("barbershop_id", shop.id),
-        supabase.from("barbershop_settings").select("name").eq("barbershop_id", shop.id).maybeSingle(),
+        supabase
+          .from("barbershop_settings")
+          .select("name")
+          .eq("barbershop_id", shop.id)
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
         supabase.rpc("get_public_integration_config" as any, { _barbershop_id: shop.id, _type: "mercado_pago" }),
       ]);
 
@@ -229,7 +235,9 @@ const SchedulePage = () => {
         setAskBirthDate(b.some((barber: any) => barber.ask_birth_date));
       }
       if (s) setServices(s);
-      setShopName(settings?.name || shop.name || "Barbearia");
+      const resolvedShopName = settings?.name?.trim() || shop.name?.trim() || "Barbearia";
+      setShopName(resolvedShopName);
+      localStorage.setItem("tenant_name", resolvedShopName);
       if (shop.logo_url) setShopLogoUrl(shop.logo_url);
     };
     fetchData();
