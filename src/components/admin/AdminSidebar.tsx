@@ -192,7 +192,7 @@ const AdminSidebar = () => {
         </button>
       </div>
 
-      <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+      <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent hover:scrollbar-thumb-muted-foreground/30">
         {menuItems
           .filter((item) => !isStaff || !STAFF_BLOCKED_LABELS.includes(item.label))
           .map(renderMenuItem)}
