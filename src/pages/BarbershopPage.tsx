@@ -16,7 +16,7 @@ import { getBarbershopUrl, getSchedulingUrl, getProductsUrl, isReservedSlug } fr
 import NotFound from "@/pages/NotFound";
 
 type Barber = { id: string; name: string; bio: string | null; photo_url: string | null };
-type Service = { id: string; name: string; description: string | null; price: number; duration_minutes: number };
+type Service = { id: string; name: string; description: string | null; price: number; duration_minutes: number; photo_url: string | null };
 type Product = { id: string; name: string; description: string | null; price: number; is_active: boolean };
 type GalleryPhoto = { id: string; photo_url: string; caption: string | null; barber_id: string | null; barber_name?: string };
 type BusinessHour = { day: string; hours: string[] };
