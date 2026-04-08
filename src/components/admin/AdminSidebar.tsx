@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -19,6 +19,8 @@ type MenuItem = {
   path?: string;
   children?: { label: string; path: string }[];
 };
+
+const MENU_SCROLL_STORAGE_KEY = "admin_sidebar_scroll";
 
 const menuItems: MenuItem[] = [
   { icon: Home, label: "Dashboard", path: "/admin" },
@@ -74,9 +76,42 @@ const AdminSidebar = () => {
   const actionIconSize = mobileOpen ? 22 : 20;
   const indicatorIconSize = mobileOpen ? 16 : 14;
 
+  const readStoredMenuScroll = () => {
+    if (typeof window === "undefined") return 0;
+
+    try {
+      const rawValue = window.sessionStorage.getItem(MENU_SCROLL_STORAGE_KEY) ?? "0";
+      const parsedValue = Number.parseInt(rawValue, 10);
+      return Number.isFinite(parsedValue) ? parsedValue : 0;
+    } catch {
+      return menuScrollRef.current;
+    }
+  };
+
+  const writeStoredMenuScroll = (value: number) => {
+    menuScrollRef.current = value;
+
+    if (typeof window === "undefined") return;
+
+    try {
+      window.sessionStorage.setItem(MENU_SCROLL_STORAGE_KEY, String(value));
+    } catch {
+      // Ignore storage write issues for UI-only preference state.
+    }
+  };
+
   const storeMenuScroll = () => {
     if (navRef.current) {
-      menuScrollRef.current = navRef.current.scrollTop;
+      writeStoredMenuScroll(navRef.current.scrollTop);
+    }
+  };
+
+  const restoreMenuScroll = () => {
+    const storedScroll = readStoredMenuScroll();
+    menuScrollRef.current = storedScroll;
+
+    if (navRef.current) {
+      navRef.current.scrollTop = storedScroll;
     }
   };
 
@@ -110,15 +145,15 @@ const AdminSidebar = () => {
     };
   }, [mobileOpen]);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
+  useLayoutEffect(() => {
+    restoreMenuScroll();
 
     const frame = window.requestAnimationFrame(() => {
-      navRef.current?.scrollTo({ top: menuScrollRef.current });
+      restoreMenuScroll();
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [mobileOpen, location.pathname]);
+  }, [location.pathname, mobileOpen, openMenus]);
 
   useEffect(() => {
     if (!barbershopId) return;
@@ -253,7 +288,7 @@ const AdminSidebar = () => {
         </button>
       </div>
 
-      <nav ref={navRef} onScroll={storeMenuScroll} className="flex-1 p-3 space-y-0.5 overflow-y-auto sidebar-scroll">
+      <nav ref={navRef} onScroll={storeMenuScroll} className="flex-1 p-3 pr-2 space-y-0.5 overflow-y-auto sidebar-scroll">
         {menuItems
           .filter((item) => !isStaff || !STAFF_BLOCKED_LABELS.includes(item.label))
           .map(renderMenuItem)}
