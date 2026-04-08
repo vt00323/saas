@@ -198,9 +198,7 @@ const BarbershopPage = () => {
                     <Star size={14} className="fill-amber-400 text-amber-400" />
                   </motion.div>
                 ))}
-                {settings?.description ? (
-                  <span className="text-xs text-muted-foreground ml-1">· {settings.description}</span>
-                ) : null}
+                <span className="text-xs text-muted-foreground ml-1">· {settings?.description || shopName}</span>
               </div>
             </div>
           </div>
