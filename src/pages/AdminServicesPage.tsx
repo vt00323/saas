@@ -9,8 +9,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Plus, Edit2, Trash2, Save, X, Scissors, ChevronDown, ImageIcon, Upload } from "lucide-react";
+import { Search, Plus, Edit2, Trash2, Save, X, Scissors, ChevronDown } from "lucide-react";
 import { useTenantPlan } from "@/hooks/useTenantPlan";
+import ServicePhotoUpload from "@/components/admin/ServicePhotoUpload";
 
 type Service = {
   id: string;
@@ -46,6 +47,7 @@ const AdminServicesPage = () => {
   const [availableForAll, setAvailableForAll] = useState(true);
   const [weeklyPricesOpen, setWeeklyPricesOpen] = useState(false);
   const [weeklyPrices, setWeeklyPrices] = useState<Record<string, string>>({});
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
 
   useEffect(() => { fetchServices(); }, []);
 
@@ -83,6 +85,7 @@ const AdminServicesPage = () => {
     setAvailableForAll(true);
     setWeeklyPrices({});
     setWeeklyPricesOpen(false);
+    setPhotoUrl(null);
     setMode("form");
   };
 
@@ -94,6 +97,7 @@ const AdminServicesPage = () => {
     setDisplayOrder(s.display_order ? String(s.display_order) : "");
     setIsActive(s.is_active);
     setAvailableForAll(s.available_for_all);
+    setPhotoUrl(s.photo_url);
     const wp: Record<string, string> = {};
     if (s.weekly_prices) {
       Object.entries(s.weekly_prices).forEach(([k, v]) => { wp[k] = String(v); });
@@ -123,6 +127,7 @@ const AdminServicesPage = () => {
       is_active: isActive,
       available_for_all: availableForAll,
       weekly_prices: Object.keys(wpClean).length > 0 ? wpClean : null,
+      photo_url: photoUrl,
       barbershop_id: barbershopId!,
     };
 
@@ -164,18 +169,11 @@ const AdminServicesPage = () => {
                 <Input value={name} onChange={(e) => setName(e.target.value)} className="mt-1" />
               </div>
 
-              <div>
-                <Label className="italic text-muted-foreground">Foto do Serviço:</Label>
-                <div className="flex items-center gap-4 mt-1">
-                  <div className="w-24 h-24 rounded-lg bg-muted flex items-center justify-center border border-border">
-                    <ImageIcon size={32} className="text-muted-foreground" />
-                  </div>
-                  <Button variant="outline" className="gap-2" disabled>
-                    <Upload size={16} /> Enviar foto
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">A foto será exibida na página de agendamento</p>
-              </div>
+              <ServicePhotoUpload
+                photoUrl={photoUrl}
+                onPhotoChange={setPhotoUrl}
+                barbershopId={barbershopId!}
+              />
 
               <div>
                 <Label className="italic text-muted-foreground font-semibold">Preço Base:</Label>
@@ -298,9 +296,13 @@ const AdminServicesPage = () => {
                     <TableRow key={s.id} className="border-border">
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                            <Scissors size={14} className="text-primary" />
-                          </div>
+                          {s.photo_url ? (
+                            <img src={s.photo_url} alt={s.name} className="w-8 h-8 rounded-full object-cover" />
+                          ) : (
+                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                              <Scissors size={14} className="text-primary" />
+                            </div>
+                          )}
                           <span className="font-medium">{s.name}</span>
                         </div>
                       </TableCell>
