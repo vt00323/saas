@@ -196,7 +196,10 @@ const BarbershopPage = () => {
             </motion.div>
             <div>
               <h1 className="text-2xl font-bold">{shopName}</h1>
-              <div className="flex items-center gap-1.5 mt-1">
+              {shopDescription && (
+                <p className="text-sm text-muted-foreground mt-0.5">{shopDescription}</p>
+              )}
+              <div className="flex items-center gap-1.5 mt-1.5">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <motion.div
                     key={i}
@@ -207,9 +210,6 @@ const BarbershopPage = () => {
                     <Star size={14} className="fill-amber-400 text-amber-400" />
                   </motion.div>
                 ))}
-                {shopDescription && (
-                  <span className="text-xs text-muted-foreground ml-1">· {shopDescription}</span>
-                )}
               </div>
             </div>
           </div>
