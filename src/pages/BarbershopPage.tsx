@@ -89,17 +89,31 @@ const BarbershopPage = () => {
       if (barbersResult.data) setBarbers(barbersResult.data as any);
       if (s.data) setServices(s.data);
       if (p.data) setProducts(p.data);
-      if (st.data) setSettings({
-        name: st.data.name || shop.name || "Barbearia",
-        description: st.data.description || "Barbearia",
-        about: st.data.about || "",
-        address: st.data.address || "",
-        phone: st.data.phone || "",
-        whatsapp: st.data.whatsapp || "",
-        instagram: st.data.instagram || "",
-        business_hours: (st.data.business_hours as BusinessHour[]) || [],
-        payment_methods: (st.data.payment_methods as string[]) || [],
-      });
+      if (st.data) {
+        setSettings({
+          name: st.data.name || shop.name || "Barbearia",
+          description: st.data.description || "",
+          about: st.data.about || "",
+          address: st.data.address || "",
+          phone: st.data.phone || "",
+          whatsapp: st.data.whatsapp || "",
+          instagram: st.data.instagram || "",
+          business_hours: (st.data.business_hours as BusinessHour[]) || [],
+          payment_methods: (st.data.payment_methods as string[]) || [],
+        });
+      } else {
+        setSettings({
+          name: shop.name || "Barbearia",
+          description: "",
+          about: "",
+          address: "",
+          phone: "",
+          whatsapp: "",
+          instagram: "",
+          business_hours: [],
+          payment_methods: [],
+        });
+      }
     };
     fetchData();
   }, [slug]);
