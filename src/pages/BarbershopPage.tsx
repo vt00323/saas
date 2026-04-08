@@ -81,7 +81,7 @@ const BarbershopPage = () => {
       // Use RPC for barbers (hides phone)
       const [barbersResult, s, st, p] = await Promise.all([
         supabase.rpc("get_public_barbers" as any, { _barbershop_id: shop.id }),
-        supabase.from("services").select("id, name, description, price, duration_minutes").eq("is_active", true).eq("barbershop_id", shop.id),
+        supabase.from("services").select("id, name, description, price, duration_minutes, photo_url").eq("is_active", true).eq("barbershop_id", shop.id),
         supabase.from("barbershop_settings").select("*").eq("barbershop_id", shop.id).maybeSingle(),
         supabase.from("products").select("id, name, description, price, is_active").eq("is_active", true).eq("barbershop_id", shop.id).order("name"),
       ]);
