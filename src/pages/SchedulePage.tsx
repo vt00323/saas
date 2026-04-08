@@ -776,22 +776,36 @@ const SchedulePage = () => {
               <Scissors size={20} className="text-primary" /> Escolha o Serviço
             </h2>
             <div className="grid gap-3">
-              {services.map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => setSelectedService(s.id)}
-                  className={`flex items-center justify-between p-4 rounded-xl border transition-colors text-left ${
-                    selectedService === s.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/30"
-                  }`}
-                >
-                  <div>
-                    <p className="font-semibold">{s.name}</p>
-                    {s.description && <p className="text-sm text-muted-foreground">{s.description}</p>}
-                    <p className="text-xs text-muted-foreground mt-1">{s.duration_minutes} min</p>
-                  </div>
-                  <span className="font-bold text-primary">R$ {Number(s.price).toFixed(2)}</span>
-                </button>
-              ))}
+              {services.map((s) => {
+                const hasPhoto = !!s.photo_url;
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => setSelectedService(s.id)}
+                    className={`rounded-xl border transition-colors text-left overflow-hidden ${
+                      selectedService === s.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/30"
+                    }`}
+                  >
+                    {hasPhoto && (
+                      <div className="w-full aspect-[16/9] overflow-hidden">
+                        <img
+                          src={s.photo_url!}
+                          alt={s.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className={`flex items-center justify-between ${hasPhoto ? "p-3" : "p-4"}`}>
+                      <div>
+                        <p className="font-semibold">{s.name}</p>
+                        {s.description && <p className="text-sm text-muted-foreground">{s.description}</p>}
+                        <p className="text-xs text-muted-foreground mt-1">{s.duration_minutes} min</p>
+                      </div>
+                      <span className="font-bold text-primary whitespace-nowrap ml-3">R$ {Number(s.price).toFixed(2)}</span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
             <div className="flex gap-3 mt-4">
               <Button variant="outline" onClick={() => setStep(2)} className="flex-1 border-border text-foreground hover:bg-muted">Voltar</Button>
