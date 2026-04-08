@@ -41,7 +41,7 @@ const CheckoutPage = () => {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState(1); // 1: resumo + dados, 2: pagamento, 3: sucesso
-  const [shopName, setShopName] = useState("OppsEvo SaaS");
+  const [shopName, setShopName] = useState("Barbearia");
 
   // Client data
   const [clientName, setClientName] = useState("");
@@ -79,7 +79,31 @@ const CheckoutPage = () => {
   // Fetch product
   useEffect(() => {
     const fetchData = async () => {
-      // Settings will be loaded after product is fetched to use barbershop_id
+      const loadShopContext = async (barbershopId?: string | null) => {
+        if (!barbershopId) return;
+
+        const [{ data: settings }, { data: shop }, { data: intResult }] = await Promise.all([
+          supabase
+            .from("barbershop_settings")
+            .select("name")
+            .eq("barbershop_id", barbershopId)
+            .order("updated_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+          supabase.from("barbershops").select("name").eq("id", barbershopId).maybeSingle(),
+          supabase.rpc("get_public_integration_config" as any, { _barbershop_id: barbershopId, _type: "mercado_pago" }),
+        ]);
+
+        const resolvedShopName = settings?.name?.trim() || shop?.name?.trim() || "Barbearia";
+        setShopName(resolvedShopName);
+        localStorage.setItem("tenant_name", resolvedShopName);
+
+        if (intResult && (intResult as any)?.configured) {
+          setHasIntegration(true);
+          const pk = (intResult as any)?.public_key;
+          if (pk) setMpPublicKey(pk);
+        }
+      };
 
       if (pedidoRetryId) {
         // Retry: load pedido data
@@ -96,6 +120,7 @@ const CheckoutPage = () => {
           setClientName(pedido.client_name);
           setClientPhone(pedido.client_phone ? formatPhone(pedido.client_phone) : "");
           setClientEmail((pedido as any).client_email || "");
+          await loadShopContext(pedido.barbershop_id);
           setStep(2); // go straight to payment
         }
         setLoading(false);
@@ -106,19 +131,7 @@ const CheckoutPage = () => {
         const { data: prod } = await supabase.from("products").select("id, name, description, price, photo_url, barbershop_id").eq("id", productId).single();
         if (prod) {
           setProduct(prod);
-          // Fetch shop name using the product's barbershop_id
-          if (prod.barbershop_id) {
-            const [{ data: settings }, { data: intResult }] = await Promise.all([
-              supabase.from("barbershop_settings").select("name").eq("barbershop_id", prod.barbershop_id).maybeSingle(),
-              supabase.rpc("get_public_integration_config" as any, { _barbershop_id: prod.barbershop_id, _type: "mercado_pago" }),
-            ]);
-            if (settings?.name) setShopName(settings.name);
-            if (intResult && (intResult as any)?.configured) {
-              setHasIntegration(true);
-              const pk = (intResult as any)?.public_key;
-              if (pk) setMpPublicKey(pk);
-            }
-          }
+          await loadShopContext(prod.barbershop_id);
         }
       }
       setLoading(false);

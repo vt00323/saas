@@ -26,7 +26,7 @@ const ProductsPage = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [shopName, setShopName] = useState("OppsEvo SaaS");
+  const [shopName, setShopName] = useState("Barbearia");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
 
@@ -51,10 +51,18 @@ const ProductsPage = () => {
 
       const [{ data: prods }, { data: settings }] = await Promise.all([
         supabase.from("products").select("id, name, description, price, photo_url, stock, is_active").eq("is_active", true).eq("barbershop_id", shop.id).order("name"),
-        supabase.from("barbershop_settings").select("name").eq("barbershop_id", shop.id).maybeSingle(),
+        supabase
+          .from("barbershop_settings")
+          .select("name")
+          .eq("barbershop_id", shop.id)
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ]);
       if (prods) setProducts(prods);
-      if (settings?.name) setShopName(settings.name);
+      const resolvedShopName = settings?.name?.trim() || shop.name?.trim() || "Barbearia";
+      setShopName(resolvedShopName);
+      localStorage.setItem("tenant_name", resolvedShopName);
       setLoading(false);
     };
     fetchData();
