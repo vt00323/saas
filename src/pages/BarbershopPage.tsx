@@ -90,7 +90,7 @@ const BarbershopPage = () => {
       if (s.data) setServices(s.data);
       if (p.data) setProducts(p.data);
       if (st.data) setSettings({
-        name: st.data.name || "OppsEvo SaaS",
+        name: st.data.name || shop.name || "Barbearia",
         description: st.data.description || "Barbearia",
         about: st.data.about || "",
         address: st.data.address || "",
@@ -129,7 +129,7 @@ const BarbershopPage = () => {
 
   const handleSchedule = () => navigate(getSchedulingUrl(slug!));
 
-  const shopName = settings?.name || "OppsEvo SaaS";
+  const shopName = settings?.name || "Barbearia";
   const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
 
   const sideMenuItems: MenuItem[] = [
@@ -260,15 +260,15 @@ const BarbershopPage = () => {
                   transition: { type: "spring", stiffness: 400, damping: 15 },
                 }}
                 whileTap={{ scale: 0.98 }}
-                className={`rounded-xl bg-secondary/30 border border-border/50 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300 cursor-pointer group/item overflow-hidden ${s.photo_url ? 'flex flex-row items-stretch' : 'flex items-center justify-between p-4'}`}
+                className="rounded-xl bg-secondary/30 border border-border/50 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300 cursor-pointer group/item overflow-hidden flex items-center justify-between p-4"
                 onClick={handleSchedule}
               >
                 {s.photo_url && (
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg flex-shrink-0 overflow-hidden mr-3">
                     <img src={s.photo_url} alt={s.name} className="w-full h-full object-cover" />
                   </div>
                 )}
-                <div className={`flex-1 flex items-center justify-between ${s.photo_url ? 'p-3' : ''}`}>
+                <div className="flex-1 flex items-center justify-between min-w-0">
                   <div>
                     <p className="font-semibold text-sm group-hover/item:text-primary transition-colors duration-300">{s.name}</p>
                     {s.description && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{s.description}</p>}
