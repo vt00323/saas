@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -66,26 +66,59 @@ const AdminSidebar = () => {
   const { theme, toggleTheme } = useTheme();
   const { barbershopId } = useTenant();
   const { isRouteAllowed } = useTenantPlan();
+  const navRef = useRef<HTMLElement | null>(null);
+  const windowScrollRef = useRef(0);
+  const menuScrollRef = useRef(0);
 
-  // Lock body scroll when mobile sidebar is open
-  useEffect(() => {
-    if (mobileOpen) {
-      const scrollY = window.scrollY;
-      document.body.style.position = "fixed";
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.left = "0";
-      document.body.style.right = "0";
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.position = "";
-        document.body.style.top = "";
-        document.body.style.left = "";
-        document.body.style.right = "";
-        document.body.style.overflow = "";
-        window.scrollTo(0, scrollY);
-      };
+  const menuIconSize = mobileOpen ? 22 : 20;
+  const actionIconSize = mobileOpen ? 22 : 20;
+  const indicatorIconSize = mobileOpen ? 16 : 14;
+
+  const storeMenuScroll = () => {
+    if (navRef.current) {
+      menuScrollRef.current = navRef.current.scrollTop;
     }
+  };
+
+  const closeMobileMenu = () => {
+    storeMenuScroll();
+
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+
+    setMobileOpen(false);
+  };
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    windowScrollRef.current = window.scrollY;
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${windowScrollRef.current}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.left = "";
+      document.body.style.right = "";
+      document.body.style.overflow = "";
+      window.scrollTo(0, windowScrollRef.current);
+    };
   }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      navRef.current?.scrollTo({ top: menuScrollRef.current });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [mobileOpen, location.pathname]);
 
   useEffect(() => {
     if (!barbershopId) return;
@@ -104,47 +137,56 @@ const AdminSidebar = () => {
 
   const isActive = (path: string) => location.pathname === path;
   const toggleSubmenu = (label: string) => {
-    setOpenMenus(prev => prev.includes(label) ? prev.filter(l => l !== label) : [...prev, label]);
+    storeMenuScroll();
+    setOpenMenus((prev) => prev.includes(label) ? prev.filter((itemLabel) => itemLabel !== label) : [...prev, label]);
   };
 
   const isBlocked = (path: string) => !!ROUTE_FEATURE_MAP[path] && !isRouteAllowed(path);
 
   const handleNavClick = (path: string, e: React.MouseEvent) => {
+    storeMenuScroll();
+
     if (isBlocked(path)) {
       e.preventDefault();
+      closeMobileMenu();
       navigate("/admin/plano-bloqueado");
-      setMobileOpen(false);
-    } else {
-      setMobileOpen(false);
+      return;
     }
+
+    closeMobileMenu();
   };
 
   const renderMenuItem = (item: MenuItem) => {
     if (item.children) {
       const isOpen = openMenus.includes(item.label);
-      const hasActiveChild = item.children.some(c => isActive(c.path));
-      const allChildrenBlocked = item.children.every(c => isBlocked(c.path));
+      const hasActiveChild = item.children.some((child) => isActive(child.path));
+      const allChildrenBlocked = item.children.every((child) => isBlocked(child.path));
+
       return (
         <div key={item.label}>
           <button
             onClick={() => allChildrenBlocked ? navigate("/admin/plano-bloqueado") : toggleSubmenu(item.label)}
             className={cn(
-              "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+              "w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-[15px] md:text-sm font-medium transition-colors",
               allChildrenBlocked ? "text-muted-foreground/50 cursor-not-allowed" :
               hasActiveChild ? "text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
             )}
           >
-            <item.icon size={20} />
+            <item.icon size={menuIconSize} className="shrink-0" />
             {!collapsed && (
               <>
                 <span className="flex-1 text-left">{item.label}</span>
-                {allChildrenBlocked ? <Lock size={14} className="text-muted-foreground/40" /> : <ChevronDown size={14} className={cn("transition-transform", isOpen && "rotate-180")} />}
+                {allChildrenBlocked ? (
+                  <Lock size={indicatorIconSize} className="text-muted-foreground/40 shrink-0" />
+                ) : (
+                  <ChevronDown size={indicatorIconSize} className={cn("transition-transform shrink-0", isOpen && "rotate-180")} />
+                )}
               </>
             )}
           </button>
           {!collapsed && isOpen && !allChildrenBlocked && (
             <div className="ml-8 space-y-0.5 mt-0.5">
-              {item.children.map(child => {
+              {item.children.map((child) => {
                 const blocked = isBlocked(child.path);
                 return (
                   <Link
@@ -152,13 +194,13 @@ const AdminSidebar = () => {
                     to={blocked ? "#" : child.path}
                     onClick={(e) => handleNavClick(child.path, e)}
                     className={cn(
-                      "flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors",
+                      "flex items-center justify-between px-3 py-2.5 md:py-2 rounded-lg text-[15px] md:text-sm transition-colors",
                       blocked ? "text-muted-foreground/50 cursor-not-allowed" :
                       isActive(child.path) ? "text-primary bg-primary/10" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                     )}
                   >
                     <span>{child.label}</span>
-                    {blocked && <Lock size={12} className="text-muted-foreground/40" />}
+                    {blocked && <Lock size={indicatorIconSize - 2} className="text-muted-foreground/40 shrink-0" />}
                   </Link>
                 );
               })}
@@ -176,12 +218,12 @@ const AdminSidebar = () => {
         to={blocked ? "#" : item.path!}
         onClick={(e) => item.path && handleNavClick(item.path, e)}
         className={cn(
-          "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+          "flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-[15px] md:text-sm font-medium transition-colors",
           blocked ? "text-muted-foreground/50 cursor-not-allowed" :
           isActive(item.path!) ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
         )}
       >
-        <item.icon size={20} />
+        <item.icon size={menuIconSize} className="shrink-0" />
         {!collapsed && (
           <>
             <span className="flex-1">{item.label}</span>
@@ -190,7 +232,7 @@ const AdminSidebar = () => {
                 {pendingCount}
               </span>
             )}
-            {blocked && <Lock size={14} className="text-muted-foreground/40" />}
+            {blocked && <Lock size={indicatorIconSize} className="text-muted-foreground/40 shrink-0" />}
           </>
         )}
       </Link>
@@ -206,12 +248,12 @@ const AdminSidebar = () => {
         <button onClick={() => setCollapsed(!collapsed)} className="hidden md:flex p-1.5 rounded-lg hover:bg-secondary text-muted-foreground">
           {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
         </button>
-        <button onClick={() => setMobileOpen(false)} className="md:hidden p-1.5 rounded-lg hover:bg-secondary text-muted-foreground">
-          <X size={18} />
+        <button onClick={closeMobileMenu} className="md:hidden p-2 rounded-lg hover:bg-secondary text-muted-foreground">
+          <X size={20} />
         </button>
       </div>
 
-      <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto sidebar-scroll">
+      <nav ref={navRef} onScroll={storeMenuScroll} className="flex-1 p-3 space-y-0.5 overflow-y-auto sidebar-scroll">
         {menuItems
           .filter((item) => !isStaff || !STAFF_BLOCKED_LABELS.includes(item.label))
           .map(renderMenuItem)}
@@ -224,16 +266,16 @@ const AdminSidebar = () => {
             className="w-full flex items-center justify-between px-6 py-2.5 text-xs font-semibold text-muted-foreground/70 hover:text-muted-foreground transition-colors uppercase tracking-wider"
           >
             <span>Mais opções</span>
-            <ChevronDown size={14} className={cn("transition-transform", bottomCollapsed && "-rotate-180")} />
+            <ChevronDown size={indicatorIconSize} className={cn("transition-transform shrink-0", bottomCollapsed && "-rotate-180")} />
           </button>
         )}
         {(!bottomCollapsed || collapsed) && (
           <div className="p-3 pt-0 space-y-0.5">
             <button
               onClick={toggleTheme}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-[15px] md:text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
             >
-              {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+              {theme === "dark" ? <Sun size={actionIconSize} className="shrink-0" /> : <Moon size={actionIconSize} className="shrink-0" />}
               {!collapsed && <span>{theme === "dark" ? "Modo Claro" : "Modo Escuro"}</span>}
             </button>
             {bottomItems.map(renderMenuItem)}
@@ -241,24 +283,27 @@ const AdminSidebar = () => {
               href="https://wa.me/5500000000000"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-green-400 bg-green-500/10 hover:bg-green-500/20 transition-colors"
+              className="flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-[15px] md:text-sm font-medium text-primary bg-primary/10 hover:bg-primary/15 transition-colors"
             >
-              <MessageCircle size={20} />
+              <MessageCircle size={actionIconSize} className="shrink-0" />
               {!collapsed && <span>Fale Conosco</span>}
             </a>
             <Link
               to="/"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-              onClick={() => setMobileOpen(false)}
+              className="flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-[15px] md:text-sm text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+              onClick={closeMobileMenu}
             >
-              <Home size={20} />
+              <Home size={actionIconSize} className="shrink-0" />
               {!collapsed && <span>Voltar ao site</span>}
             </Link>
             <button
-              onClick={signOut}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+              onClick={() => {
+                closeMobileMenu();
+                signOut();
+              }}
+              className="w-full flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-[15px] md:text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
             >
-              <LogOut size={20} />
+              <LogOut size={actionIconSize} className="shrink-0" />
               {!collapsed && <span>Sair</span>}
             </button>
           </div>
@@ -269,10 +314,10 @@ const AdminSidebar = () => {
 
   return (
     <>
-      <button onClick={() => setMobileOpen(true)} className="md:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-card border border-border">
-        <Menu size={20} />
+      <button onClick={() => setMobileOpen(true)} className="md:hidden fixed top-4 left-4 z-50 p-2.5 rounded-lg bg-card border border-border shadow-sm">
+        <Menu size={22} />
       </button>
-      {mobileOpen && <div className="md:hidden fixed inset-0 z-40 bg-black/50" onClick={() => setMobileOpen(false)} />}
+      {mobileOpen && <div className="md:hidden fixed inset-0 z-40 bg-black/50" onClick={closeMobileMenu} />}
       <aside className={cn(
         "fixed top-0 left-0 h-full bg-card border-r border-border z-50 transition-all duration-300",
         collapsed ? "w-[68px]" : "w-64",
