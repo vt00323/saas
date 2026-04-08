@@ -99,7 +99,7 @@ const SchedulePage = () => {
   const [createdAppointmentId, setCreatedAppointmentId] = useState<string | null>(null);
   const [shopId, setShopId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao" | "debito" | "dinheiro" | null>(null);
-  const [shopName, setShopName] = useState("OppsEvo SaaS");
+  const [shopName, setShopName] = useState("Barbearia");
   const [shopLogoUrl, setShopLogoUrl] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [dynamicTimeSlots, setDynamicTimeSlots] = useState<string[]>(fallbackTimeSlots);
@@ -229,7 +229,7 @@ const SchedulePage = () => {
         setAskBirthDate(b.some((barber: any) => barber.ask_birth_date));
       }
       if (s) setServices(s);
-      if (settings?.name) setShopName(settings.name);
+      setShopName(settings?.name || shop.name || "Barbearia");
       if (shop.logo_url) setShopLogoUrl(shop.logo_url);
     };
     fetchData();
@@ -786,22 +786,22 @@ const SchedulePage = () => {
                       selectedService === s.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/30"
                     }`}
                   >
-                    {hasPhoto && (
-                      <div className="w-full aspect-[16/9] overflow-hidden">
-                        <img
-                          src={s.photo_url!}
-                          alt={s.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    )}
-                    <div className={`flex items-center justify-between ${hasPhoto ? "p-3" : "p-4"}`}>
-                      <div>
-                        <p className="font-semibold">{s.name}</p>
-                        {s.description && <p className="text-sm text-muted-foreground">{s.description}</p>}
+                    <div className="flex items-center p-4 gap-3">
+                      {hasPhoto && (
+                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg flex-shrink-0 overflow-hidden">
+                          <img
+                            src={s.photo_url!}
+                            alt={s.name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold truncate">{s.name}</p>
+                        {s.description && <p className="text-sm text-muted-foreground truncate">{s.description}</p>}
                         <p className="text-xs text-muted-foreground mt-1">{s.duration_minutes} min</p>
                       </div>
-                      <span className="font-bold text-primary whitespace-nowrap ml-3">R$ {Number(s.price).toFixed(2)}</span>
+                      <span className="font-bold text-primary whitespace-nowrap ml-2">R$ {Number(s.price).toFixed(2)}</span>
                     </div>
                   </button>
                 );
