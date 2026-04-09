@@ -21,8 +21,12 @@ const PublicHeader = ({ shopName, logoUrl, onMenuOpen, slug }: PublicHeaderProps
 
   const resolvedSlug = slug || localStorage.getItem("tenant_slug") || "";
   const hasActiveUser = !!user && isApproved && !loading;
+  const storedShopName = localStorage.getItem("tenant_name")?.trim() || "";
+  const resolvedShopName = shopName?.trim() && shopName.trim() !== "Barbearia"
+    ? shopName.trim()
+    : storedShopName || shopName || "Barbearia";
 
-  const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  const initials = resolvedShopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const userInitials = profileData?.full_name
     ? profileData.full_name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()
     : user?.email?.[0]?.toUpperCase() || "?";
@@ -73,11 +77,13 @@ const PublicHeader = ({ shopName, logoUrl, onMenuOpen, slug }: PublicHeaderProps
         </button>
 
         {/* Center: Logo + Name (absolutely centered) */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary overflow-hidden">
+        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 min-w-0 max-w-[calc(100vw-140px)] sm:max-w-[420px] md:max-w-[520px]">
+          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary overflow-hidden shrink-0">
             {logoUrl ? <img src={logoUrl} alt="Logo" className="w-full h-full object-cover" /> : initials}
           </div>
-          <span className="text-lg font-bold truncate max-w-[140px] sm:max-w-[200px]">{shopName}</span>
+          <span title={resolvedShopName} className="text-base sm:text-lg font-bold truncate text-center min-w-0">
+            {resolvedShopName}
+          </span>
         </div>
 
         {/* Right: Profile */}

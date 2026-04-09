@@ -99,7 +99,7 @@ const SchedulePage = () => {
   const [createdAppointmentId, setCreatedAppointmentId] = useState<string | null>(null);
   const [shopId, setShopId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao" | "debito" | "dinheiro" | null>(null);
-  const [shopName, setShopName] = useState("Barbearia");
+  const [shopName, setShopName] = useState(() => localStorage.getItem("tenant_name")?.trim() || "Barbearia");
   const [shopLogoUrl, setShopLogoUrl] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [dynamicTimeSlots, setDynamicTimeSlots] = useState<string[]>(fallbackTimeSlots);
