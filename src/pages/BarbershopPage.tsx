@@ -87,47 +87,43 @@ const BarbershopPage = () => {
           .select("*")
           .eq("barbershop_id", shop.id)
           .order("updated_at", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
+          .limit(10),
         supabase.from("products").select("id, name, description, price, is_active").eq("is_active", true).eq("barbershop_id", shop.id).order("name"),
       ]);
 
       if (barbersResult.data) setBarbers(barbersResult.data as any);
       if (s.data) setServices(s.data);
       if (p.data) setProducts(p.data);
-      const resolvedShopName = st.data?.name?.trim() || shop.name?.trim() || "Barbearia";
-      const resolvedShopDescription = st.data?.description?.trim()
+      const settingsRows = (st.data as any[] | null) ?? [];
+      const pickLatestText = (field: string) =>
+        settingsRows
+          .map((row) => row?.[field])
+          .find((value) => typeof value === "string" && value.trim().length > 0)
+          ?.trim() || "";
+      const pickLatestValue = (field: string) =>
+        settingsRows
+          .map((row) => row?.[field])
+          .find((value) => value !== null && value !== undefined);
+
+      const resolvedShopName = pickLatestText("name") || shop.name?.trim() || "Barbearia";
+      const resolvedShopDescription = pickLatestText("description")
         || shop.description?.trim()
-        || st.data?.about?.trim()
+        || pickLatestText("about")
         || shop.about?.trim()
         || "";
-      const resolvedShopAbout = st.data?.about?.trim() || shop.about?.trim() || "";
+      const resolvedShopAbout = pickLatestText("about") || shop.about?.trim() || resolvedShopDescription;
       localStorage.setItem("tenant_name", resolvedShopName);
-      if (st.data) {
-        setSettings({
-          name: resolvedShopName,
-          description: resolvedShopDescription,
-          about: resolvedShopAbout,
-          address: st.data.address || "",
-          phone: st.data.phone || "",
-          whatsapp: st.data.whatsapp || "",
-          instagram: st.data.instagram || "",
-          business_hours: (st.data.business_hours as BusinessHour[]) || [],
-          payment_methods: (st.data.payment_methods as string[]) || [],
-        });
-      } else {
-        setSettings({
-          name: resolvedShopName,
-          description: resolvedShopDescription,
-          about: resolvedShopAbout,
-          address: "",
-          phone: "",
-          whatsapp: "",
-          instagram: "",
-          business_hours: [],
-          payment_methods: [],
-        });
-      }
+      setSettings({
+        name: resolvedShopName,
+        description: resolvedShopDescription,
+        about: resolvedShopAbout,
+        address: pickLatestText("address"),
+        phone: pickLatestText("phone"),
+        whatsapp: pickLatestText("whatsapp"),
+        instagram: pickLatestText("instagram"),
+        business_hours: (pickLatestValue("business_hours") as BusinessHour[]) || [],
+        payment_methods: (pickLatestValue("payment_methods") as string[]) || [],
+      });
     };
     fetchData();
   }, [slug]);
