@@ -26,7 +26,7 @@ const ProductsPage = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [shopName, setShopName] = useState("Barbearia");
+  const [shopName, setShopName] = useState(() => localStorage.getItem("tenant_name")?.trim() || "Barbearia");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
 

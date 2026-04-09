@@ -151,7 +151,8 @@ const BarbershopPage = () => {
 
   const handleSchedule = () => navigate(getSchedulingUrl(slug!));
 
-  const shopName = settings?.name || "Barbearia";
+  const storedShopName = localStorage.getItem("tenant_name")?.trim() || "";
+  const shopName = settings?.name?.trim() || storedShopName || "Barbearia";
   const shopDescription = settings?.description?.trim() || settings?.about?.trim() || "";
   const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
 
@@ -186,20 +187,20 @@ const BarbershopPage = () => {
           {/* Decorative gradient accent */}
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-gold rounded-t-2xl" />
 
-          <div className="flex items-center gap-4 mb-6">
+          <div className="flex items-start gap-4 mb-6">
             <motion.div
               whileHover={{ scale: 1.08, rotate: 2 }}
               transition={{ type: "spring", stiffness: 400, damping: 15 }}
-              className="w-16 h-16 rounded-xl bg-primary/20 flex items-center justify-center text-2xl font-bold text-primary overflow-hidden ring-2 ring-primary/20"
+              className="w-16 h-16 rounded-xl bg-primary/20 flex items-center justify-center text-2xl font-bold text-primary overflow-hidden ring-2 ring-primary/20 shrink-0"
             >
               {logoUrl ? <img src={logoUrl} alt="Logo" className="w-full h-full object-cover" /> : initials}
             </motion.div>
-            <div>
-              <h1 className="text-2xl font-bold">{shopName}</h1>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl font-bold break-words leading-tight">{shopName}</h1>
               {shopDescription && (
-                <p className="text-sm text-muted-foreground mt-0.5">{shopDescription}</p>
+                <p className="text-sm md:text-base text-muted-foreground mt-1 break-words">{shopDescription}</p>
               )}
-              <div className="flex items-center gap-1.5 mt-1.5">
+              <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <motion.div
                     key={i}

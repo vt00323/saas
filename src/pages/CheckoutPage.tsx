@@ -41,7 +41,7 @@ const CheckoutPage = () => {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState(1); // 1: resumo + dados, 2: pagamento, 3: sucesso
-  const [shopName, setShopName] = useState("Barbearia");
+  const [shopName, setShopName] = useState(() => localStorage.getItem("tenant_name")?.trim() || "Barbearia");
 
   // Client data
   const [clientName, setClientName] = useState("");
