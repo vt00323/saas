@@ -96,12 +96,18 @@ const BarbershopPage = () => {
       if (s.data) setServices(s.data);
       if (p.data) setProducts(p.data);
       const resolvedShopName = st.data?.name?.trim() || shop.name?.trim() || "Barbearia";
+      const resolvedShopDescription = st.data?.description?.trim()
+        || shop.description?.trim()
+        || st.data?.about?.trim()
+        || shop.about?.trim()
+        || "";
+      const resolvedShopAbout = st.data?.about?.trim() || shop.about?.trim() || "";
       localStorage.setItem("tenant_name", resolvedShopName);
       if (st.data) {
         setSettings({
           name: resolvedShopName,
-          description: st.data.description?.trim() || st.data.about?.trim() || "",
-          about: st.data.about?.trim() || "",
+          description: resolvedShopDescription,
+          about: resolvedShopAbout,
           address: st.data.address || "",
           phone: st.data.phone || "",
           whatsapp: st.data.whatsapp || "",
@@ -112,8 +118,8 @@ const BarbershopPage = () => {
       } else {
         setSettings({
           name: resolvedShopName,
-          description: "",
-          about: "",
+          description: resolvedShopDescription,
+          about: resolvedShopAbout,
           address: "",
           phone: "",
           whatsapp: "",
