@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,24 +13,13 @@ import PublicSideMenu from "@/components/PublicSideMenu";
 import PublicGallery from "@/components/gallery/PublicGallery";
 import type { MenuItem } from "@/components/PublicSideMenu";
 import { getBarbershopUrl, getSchedulingUrl, getProductsUrl, isReservedSlug } from "@/lib/barbershopUrls";
+import { useTenantBranding } from "@/hooks/useTenantBranding";
 import NotFound from "@/pages/NotFound";
 
 type Barber = { id: string; name: string; bio: string | null; photo_url: string | null };
 type Service = { id: string; name: string; description: string | null; price: number; duration_minutes: number; photo_url: string | null };
 type Product = { id: string; name: string; description: string | null; price: number; is_active: boolean };
-type GalleryPhoto = { id: string; photo_url: string; caption: string | null; barber_id: string | null; barber_name?: string };
 type BusinessHour = { day: string; hours: string[] };
-type Settings = {
-  name: string;
-  description: string;
-  about: string;
-  address: string;
-  phone: string;
-  whatsapp: string;
-  instagram: string;
-  business_hours: BusinessHour[];
-  payment_methods: string[];
-};
 
 const paymentIcons: Record<string, { icon: React.ElementType; color: string }> = {
   "Crédito": { icon: CreditCard, color: "text-blue-600 dark:text-blue-400" },
@@ -43,16 +32,18 @@ const paymentIcons: Record<string, { icon: React.ElementType; color: string }> =
 const BarbershopPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [barbers, setBarbers] = useState<Barber[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [settings, setSettings] = useState<Settings | null>(null);
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [barbershopId, setBarbershopId] = useState<string | null>(null);
   const [tenantBlocked, setTenantBlocked] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [businessHours, setBusinessHours] = useState<BusinessHour[]>([]);
+  const [paymentMethods, setPaymentMethods] = useState<string[]>([]);
+
+  const branding = useTenantBranding(slug);
 
   useEffect(() => {
     if (!slug) return;
@@ -60,8 +51,8 @@ const BarbershopPage = () => {
       setNotFound(true);
       return;
     }
+
     const fetchData = async () => {
-      // Find barbershop by slug (uses RPC to hide billing/plan fields)
       const { data: shopRaw } = await supabase.rpc("get_public_barbershop" as any, { _slug: slug });
       const shop = shopRaw as any;
 
@@ -70,61 +61,28 @@ const BarbershopPage = () => {
         return;
       }
 
-      // Save slug to localStorage for pages without useParams
-      localStorage.setItem("tenant_slug", slug);
       setBarbershopId(shop.id);
-      if (shop.logo_url) setLogoUrl(shop.logo_url);
       if (shop.status === "blocked" || shop.status === "canceled") {
         setTenantBlocked(true);
       }
 
-      // Use RPC for barbers (hides phone)
       const [barbersResult, s, st, p] = await Promise.all([
         supabase.rpc("get_public_barbers" as any, { _barbershop_id: shop.id }),
         supabase.from("services").select("id, name, description, price, duration_minutes, photo_url").eq("is_active", true).eq("barbershop_id", shop.id),
-        supabase
-          .from("barbershop_settings")
-          .select("*")
-          .eq("barbershop_id", shop.id)
-          .order("updated_at", { ascending: false })
-          .limit(10),
+        supabase.from("barbershop_settings").select("business_hours, payment_methods").eq("barbershop_id", shop.id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
         supabase.from("products").select("id, name, description, price, is_active").eq("is_active", true).eq("barbershop_id", shop.id).order("name"),
       ]);
 
       if (barbersResult.data) setBarbers(barbersResult.data as any);
       if (s.data) setServices(s.data);
       if (p.data) setProducts(p.data);
-      const settingsRows = (st.data as any[] | null) ?? [];
-      const pickLatestText = (field: string) =>
-        settingsRows
-          .map((row) => row?.[field])
-          .find((value) => typeof value === "string" && value.trim().length > 0)
-          ?.trim() || "";
-      const pickLatestValue = (field: string) =>
-        settingsRows
-          .map((row) => row?.[field])
-          .find((value) => value !== null && value !== undefined);
-
-      const resolvedShopName = pickLatestText("name") || shop.name?.trim() || "Barbearia";
-      const resolvedShopDescription = pickLatestText("description")
-        || shop.description?.trim()
-        || pickLatestText("about")
-        || shop.about?.trim()
-        || "";
-      const resolvedShopAbout = pickLatestText("about") || shop.about?.trim() || resolvedShopDescription;
-      localStorage.setItem("tenant_name", resolvedShopName);
-      setSettings({
-        name: resolvedShopName,
-        description: resolvedShopDescription,
-        about: resolvedShopAbout,
-        address: pickLatestText("address"),
-        phone: pickLatestText("phone"),
-        whatsapp: pickLatestText("whatsapp"),
-        instagram: pickLatestText("instagram"),
-        business_hours: (pickLatestValue("business_hours") as BusinessHour[]) || [],
-        payment_methods: (pickLatestValue("payment_methods") as string[]) || [],
-      });
+      
+      if (st.data) {
+        setBusinessHours((st.data.business_hours as BusinessHour[]) || []);
+        setPaymentMethods(st.data.payment_methods || []);
+      }
     };
+
     fetchData();
   }, [slug]);
 
@@ -153,10 +111,11 @@ const BarbershopPage = () => {
 
   const handleSchedule = () => navigate(getSchedulingUrl(slug!));
 
-  const storedShopName = localStorage.getItem("tenant_name")?.trim() || "";
-  const shopName = settings?.name?.trim() || storedShopName || "Barbearia";
-  const shopDescription = settings?.description?.trim() || settings?.about?.trim() || "";
+  const shopName = branding.name;
+  const shopDescription = branding.description;
+  const logoUrl = branding.logoUrl;
   const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+
 
   const sideMenuItems: MenuItem[] = [
     { label: "Agendar Horário", icon: <CalendarDays size={18} className="text-primary" />, onClick: handleSchedule },
