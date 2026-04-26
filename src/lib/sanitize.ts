@@ -5,15 +5,19 @@ import DOMPurify from "dompurify";
  */
 export const stripHtml = (text: string | null | undefined): string => {
   if (typeof text !== "string") return "";
-  const sanitized = DOMPurify.sanitize(text, {
+  
+  // Use a manual regex for stripping tags as a second layer/alternative 
+  // because branding fields should NEVER have HTML.
+  const regexCleaned = text.replace(/<[^>]*>/g, "");
+  
+  const sanitized = DOMPurify.sanitize(regexCleaned, {
     ALLOWED_TAGS: [],
     ALLOWED_ATTR: [],
-    USE_PROFILES: { html: true },
   });
-  // DOMPurify doesn't automatically strip 'javascript:' if no tags are present
-  // unless we're in a specific context. For branding text, we just want raw text.
+
   return sanitized.replace(/javascript:/gi, "").trim();
 };
+
 
 
 /**
