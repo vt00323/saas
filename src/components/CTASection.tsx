@@ -1,8 +1,14 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, Gift, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Shield, Zap, HeartHandshake, Gift } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+
+const benefits = [
+  { icon: Zap, text: "Ativação imediata" },
+  { icon: Shield, text: "Sem fidelidade" },
+  { icon: HeartHandshake, text: "Suporte humanizado" },
+];
 
 const CTASection = () => {
   const registerUrl = "/registro?mode=barber";
@@ -25,45 +31,90 @@ const CTASection = () => {
   }, []);
 
   return (
-    <section className="py-24 px-6">
-      <div className="max-w-5xl mx-auto rounded-[2rem] bg-foreground text-background p-8 md:p-16 overflow-hidden relative">
-        <div className="relative z-10 text-center">
-          <h2 className="text-4xl md:text-6xl font-black tracking-tight mb-8 leading-[1.1]">
-            Pronto para sair do papel <br />
-            <span className="opacity-40 italic">e começar a evoluir?</span>
-          </h2>
-          
-          <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-12">
-            <Link
-              to={registerUrl}
-              className="px-10 py-5 bg-background text-foreground font-bold rounded-full hover:scale-105 transition-all text-xl flex items-center gap-2"
-            >
-              Criar minha conta <ArrowRight size={22} />
-            </Link>
+    <section className="py-16 sm:py-20 px-4 sm:px-6">
+      <motion.div
+        initial={{ opacity: 0, y: 30, scale: 0.95 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true }}
+        transition={{ type: "spring", stiffness: 100, damping: 20 }}
+        whileHover={{ scale: 1.01, transition: { type: "spring", stiffness: 200 } }}
+        className="max-w-4xl mx-auto relative rounded-3xl overflow-hidden group"
+      >
+        <div className="absolute inset-0 bg-gradient-gold opacity-10 group-hover:opacity-15 transition-opacity duration-500" />
+        <div className="absolute inset-0 bg-card" />
+        <div className="relative border border-primary/20 group-hover:border-primary/40 rounded-3xl p-8 sm:p-12 md:p-16 text-center transition-colors duration-300">
+          <motion.h2
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1, type: "spring", stiffness: 120 }}
+            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-4"
+          >
+            Profissionalize sua barbearia{" "}
+            <span className="text-gradient-gold">agora mesmo</span>
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+            className="text-sm sm:text-base text-muted-foreground mb-8 max-w-lg mx-auto"
+          >
+            Junte-se às barbearias que já estão usando o OppsEvo para organizar agendamentos, finanças e equipe em um só lugar.
+          </motion.p>
 
-            {trialEnabled && (
-              <Link
-                to="/registro?mode=barber&trial=true"
-                className="text-background/70 font-bold hover:text-background transition-colors flex items-center gap-2 text-lg"
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mb-8">
+            {benefits.map((b, i) => (
+              <motion.span
+                key={i}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 + i * 0.1, type: "spring", stiffness: 200 }}
+                whileHover={{ scale: 1.1, transition: { type: "spring", stiffness: 400 } }}
+                className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground cursor-default"
               >
-                <Gift size={20} /> Começar teste grátis
-              </Link>
-            )}
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-8 opacity-60">
-            {["Sem fidelidade", "Suporte humano", "Cancelamento fácil"].map((text) => (
-              <div key={text} className="flex items-center gap-2 text-sm font-medium">
-                <CheckCircle2 size={16} />
-                <span>{text}</span>
-              </div>
+                <b.icon size={14} className="text-primary" /> {b.text}
+              </motion.span>
             ))}
           </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.5, type: "spring", stiffness: 150 }}
+            className="flex flex-col sm:flex-row gap-3 justify-center items-center"
+          >
+            <motion.div whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.96 }}>
+              <Link
+                to={registerUrl}
+                className="inline-flex items-center gap-2 px-10 py-4 font-bold rounded-xl bg-gradient-gold text-primary-foreground hover:shadow-[0_12px_40px_-8px_hsl(var(--primary)/0.5)] transition-all duration-300 shadow-gold text-base sm:text-lg cursor-pointer"
+              >
+                Começar Agora <ArrowRight size={18} />
+              </Link>
+            </motion.div>
+
+            {trialEnabled && (
+              <motion.div
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.96 }}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.6, type: "spring", stiffness: 200 }}
+              >
+                <Link
+                  to="/registro?mode=barber&trial=true"
+                  className="inline-flex items-center gap-2 px-8 py-4 font-bold rounded-xl border border-green-500/40 text-green-600 dark:text-green-400 bg-green-500/5 hover:bg-green-500/10 hover:border-green-500/60 transition-all duration-300 text-base sm:text-lg cursor-pointer"
+                >
+                  <Gift size={18} /> Testar Grátis
+                </Link>
+              </motion.div>
+            )}
+          </motion.div>
         </div>
-        
-        {/* Subtle background element */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-background/5 rounded-full -mr-32 -mt-32 blur-3xl"></div>
-      </div>
+      </motion.div>
     </section>
   );
 };
