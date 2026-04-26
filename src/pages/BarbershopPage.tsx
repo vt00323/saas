@@ -200,34 +200,37 @@ const BarbershopPage = () => {
             </div>
           </div>
 
-          <div className="space-y-3">
-            <h2 className="text-xl md:text-2xl font-bold">
-              Agende Seu <span className="text-gradient-gold">Horário</span>
+          <div className="space-y-3 relative z-10">
+            <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight-titles text-balance">
+              Seu estilo elevado ao <span className="text-primary italic">próximo nível</span>.
             </h2>
-            <p className="text-muted-foreground text-sm">
-              Escolha serviço, profissional e horário disponível.
+            <p className="text-muted-foreground text-base max-w-[90%]">
+              Agende sua experiência em segundos com os melhores profissionais da região.
             </p>
           </div>
 
-          {tenantBlocked ? (
-            <div className="w-full mt-6 text-center space-y-2">
-              <Button disabled className="w-full gap-2 font-semibold py-6 text-base opacity-50">
-                <CalendarDays size={20} />
-                Agendar Horário
+          <div className="mt-8 flex flex-col sm:flex-row gap-3">
+            {tenantBlocked ? (
+              <Button disabled className="w-full sm:flex-1 h-14 text-base opacity-50">
+                Agendamentos Indisponíveis
               </Button>
-              <p className="text-sm text-muted-foreground">Agendamentos temporariamente indisponíveis</p>
-            </div>
-          ) : (
-            <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }} className="mt-6">
+            ) : (
               <Button
                 onClick={handleSchedule}
-                className="w-full bg-gradient-gold text-primary-foreground hover:opacity-90 gap-2 font-semibold py-6 text-base glow-gold"
+                className="w-full sm:flex-1 bg-primary text-primary-foreground hover:brightness-110 h-14 text-lg font-bold shadow-xl shadow-primary/20 transition-all hover:-translate-y-1 active:scale-95"
               >
-                <CalendarDays size={20} />
-                Agendar Horário
+                AGENDAR AGORA
               </Button>
-            </motion.div>
-          )}
+            )}
+            
+            <Button
+              variant="outline"
+              onClick={() => document.getElementById("servicos")?.scrollIntoView({ behavior: "smooth" })}
+              className="w-full sm:w-auto h-14 px-8 border-white/10 bg-white/5 hover:bg-white/10 text-base font-medium"
+            >
+              Ver Serviços
+            </Button>
+          </div>
 
           {!user && (
             <p className="text-center text-xs text-muted-foreground mt-3">
@@ -248,14 +251,16 @@ const BarbershopPage = () => {
           transition={{ type: "spring", stiffness: 200, damping: 20 }}
           className="bg-card rounded-2xl border border-border p-6 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300 group"
         >
-          <div className="flex items-center gap-2 mb-5">
-            <motion.div
-              className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors duration-300"
-              whileHover={{ rotate: [0, -10, 10, 0], transition: { duration: 0.5 } }}
-            >
-              <Scissors size={20} className="text-primary group-hover:scale-110 transition-transform duration-300" />
-            </motion.div>
-            <h2 className="text-lg font-bold group-hover:text-primary transition-colors duration-300">Serviços</h2>
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+                <Scissors size={24} className="text-primary" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold tracking-tight">Serviços</h2>
+                <p className="text-xs text-muted-foreground uppercase tracking-widest font-semibold">Tabela de Preços</p>
+              </div>
+            </div>
           </div>
           <div className="space-y-3">
             {services.map((s, idx) => (
