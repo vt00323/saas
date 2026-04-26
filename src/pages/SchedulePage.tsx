@@ -12,6 +12,8 @@ import { ptBR } from "date-fns/locale";
 import PublicHeader from "@/components/PublicHeader";
 import PublicSideMenu from "@/components/PublicSideMenu";
 import type { MenuItem } from "@/components/PublicSideMenu";
+import { useTenantBranding } from "@/hooks/useTenantBranding";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -81,6 +83,8 @@ const SchedulePage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState(1);
 
+  const branding = useTenantBranding(slug);
+
   // Guest info
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
@@ -99,8 +103,6 @@ const SchedulePage = () => {
   const [createdAppointmentId, setCreatedAppointmentId] = useState<string | null>(null);
   const [shopId, setShopId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao" | "debito" | "dinheiro" | null>(null);
-  const [shopName, setShopName] = useState(() => localStorage.getItem("tenant_name")?.trim() || "Barbearia");
-  const [shopLogoUrl, setShopLogoUrl] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [dynamicTimeSlots, setDynamicTimeSlots] = useState<string[]>(fallbackTimeSlots);
   const [blockedSlots, setBlockedSlots] = useState<string[]>([]);
@@ -115,6 +117,7 @@ const SchedulePage = () => {
   const [advancePaymentValue, setAdvancePaymentValue] = useState<number | null>(null);
   const [mpPublicKey, setMpPublicKey] = useState<string | undefined>(undefined);
   const [hasIntegration, setHasIntegration] = useState(false);
+
 
   // Pre-fill guest info from user profile if logged in
   useEffect(() => {
@@ -209,16 +212,9 @@ const SchedulePage = () => {
       setAdvancePaymentValue(shop.advance_payment_value ?? null);
 
       // Use RPC for barbers (hides phone)
-      const [{ data: barbersData }, { data: s }, { data: settings }, { data: intResult }] = await Promise.all([
+      const [{ data: barbersData }, { data: s }, { data: intResult }] = await Promise.all([
         supabase.rpc("get_public_barbers" as any, { _barbershop_id: shop.id }),
         supabase.from("services").select("*").eq("is_active", true).eq("barbershop_id", shop.id),
-        supabase
-          .from("barbershop_settings")
-          .select("name")
-          .eq("barbershop_id", shop.id)
-          .order("updated_at", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
         supabase.rpc("get_public_integration_config" as any, { _barbershop_id: shop.id, _type: "mercado_pago" }),
       ]);
 
@@ -235,13 +231,10 @@ const SchedulePage = () => {
         setAskBirthDate(b.some((barber: any) => barber.ask_birth_date));
       }
       if (s) setServices(s);
-      const resolvedShopName = settings?.name?.trim() || shop.name?.trim() || "Barbearia";
-      setShopName(resolvedShopName);
-      localStorage.setItem("tenant_name", resolvedShopName);
-      if (shop.logo_url) setShopLogoUrl(shop.logo_url);
     };
     fetchData();
   }, [slug]);
+
 
   // Fetch work schedules and booked slots when barber + date change
   useEffect(() => {
