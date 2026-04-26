@@ -8,7 +8,7 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-20">
           <div className="md:col-span-5">
-            <Link to="/" className="text-3xl font-black text-gradient-gold mb-6 inline-block">
+            <Link to="/" className="text-3xl font-black text-gradient-primary mb-6 inline-block">
               OppsEvo
             </Link>
             <p className="text-lg text-muted-foreground font-medium leading-relaxed max-w-sm mb-8">
