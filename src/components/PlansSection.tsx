@@ -69,7 +69,8 @@ const PlansSection = () => {
   if (plans.length === 0) return null;
 
   return (
-    <section id="planos" className="py-12 sm:py-16 md:py-20 px-4 sm:px-6">
+    <section id="planos" className="py-24 sm:py-32 px-4 sm:px-6 relative overflow-hidden">
+      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-10 sm:mb-12 md:mb-16">
           <motion.span
@@ -129,19 +130,22 @@ const PlansSection = () => {
                   transition: { type: "spring", stiffness: 400, damping: 15 }
                 }}
                 whileTap={{ scale: 0.98 }}
-                className={`relative bg-card border rounded-2xl p-5 sm:p-6 md:p-8 flex flex-col cursor-pointer group transition-shadow duration-300 ${
+                className={`relative bg-card border rounded-2xl p-6 sm:p-8 md:p-10 flex flex-col cursor-pointer transition-all duration-300 group ${
                   plan.recommended 
-                    ? "border-primary shadow-gold hover:shadow-[0_20px_60px_-12px_hsl(var(--primary)/0.4)]" 
-                    : "border-border hover:border-primary/40 hover:shadow-[0_20px_50px_-12px_hsl(var(--primary)/0.15)]"
+                    ? "border-primary/50 shadow-gold scale-105 z-10 bg-gradient-to-b from-card to-primary/[0.02]" 
+                    : "border-border/50 hover:border-primary/30 hover:-translate-y-1"
                 }`}
               >
+                {plan.recommended && (
+                  <div className="absolute inset-x-0 -top-px h-1 bg-gradient-to-r from-transparent via-primary to-transparent" />
+                )}
                 {plan.recommended && (
                   <motion.span 
                     initial={{ scale: 0, opacity: 0 }}
                     whileInView={{ scale: 1, opacity: 1 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.12 + 0.3, type: "spring", stiffness: 500 }}
-                    className="absolute -top-3 inset-x-0 mx-auto w-fit px-3 sm:px-4 py-1 text-[10px] sm:text-xs font-bold rounded-full bg-gradient-gold text-primary-foreground uppercase tracking-wider whitespace-nowrap z-10"
+                    className="absolute -top-4 inset-x-0 mx-auto w-fit px-4 py-1 text-[10px] sm:text-xs font-black rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 uppercase tracking-widest z-10"
                   >
                     Recomendado
                   </motion.span>
