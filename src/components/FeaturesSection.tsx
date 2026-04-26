@@ -83,7 +83,7 @@ const FeaturesSection = () => {
               transition={{ delay: 0.1 }}
               className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 tracking-tight"
             >
-              Engenharia de elite para sua <span className="text-gradient-gold">operação</span>
+              Engenharia de elite para sua <span className="text-gradient-primary">operação</span>
             </motion.h2>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
