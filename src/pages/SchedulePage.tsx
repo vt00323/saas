@@ -476,12 +476,13 @@ const SchedulePage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <PublicHeader shopName={shopName} logoUrl={shopLogoUrl} onMenuOpen={() => setMenuOpen(true)} slug={slug} />
+      <PublicHeader shopName={branding.name} logoUrl={branding.logoUrl} onMenuOpen={() => setMenuOpen(true)} slug={slug} />
       <PublicSideMenu
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
-        shopName={shopName}
-        logoUrl={shopLogoUrl}
+        shopName={branding.name}
+        logoUrl={branding.logoUrl}
+
         menuItems={[
           { label: "Voltar à Barbearia", icon: <ChevronLeft size={18} className="text-muted-foreground" />, onClick: () => navigate(getBarbershopUrl(slug!)) },
           { label: "Agendar", icon: <CalendarDays size={18} className="text-primary" />, onClick: () => {} },
@@ -1074,8 +1075,9 @@ const SchedulePage = () => {
           if (bookingBlocked) navigate(getBarbershopUrl(slug!));
         }}
         message={blockingMessage}
-        shopName={shopName}
-        logoUrl={shopLogoUrl}
+        shopName={branding.name}
+        logoUrl={branding.logoUrl}
+
       />
     </div>
   );

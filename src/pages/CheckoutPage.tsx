@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
 import PaymentStep from "@/components/payment/PaymentStep";
+import { useTenantBranding } from "@/hooks/useTenantBranding";
+
 
 type Product = {
   id: string;
@@ -41,7 +43,9 @@ const CheckoutPage = () => {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState(1); // 1: resumo + dados, 2: pagamento, 3: sucesso
-  const [shopName, setShopName] = useState(() => localStorage.getItem("tenant_name")?.trim() || "Barbearia");
+  const [tenantSlug, setTenantSlug] = useState(() => localStorage.getItem("tenant_slug") || "");
+  const branding = useTenantBranding(tenantSlug);
+
 
   // Client data
   const [clientName, setClientName] = useState("");
@@ -82,21 +86,14 @@ const CheckoutPage = () => {
       const loadShopContext = async (barbershopId?: string | null) => {
         if (!barbershopId) return;
 
-        const [{ data: settings }, { data: shop }, { data: intResult }] = await Promise.all([
-          supabase
-            .from("barbershop_settings")
-            .select("name")
-            .eq("barbershop_id", barbershopId)
-            .order("updated_at", { ascending: false })
-            .limit(1)
-            .maybeSingle(),
-          supabase.from("barbershops").select("name").eq("id", barbershopId).maybeSingle(),
+        const [{ data: shop }, { data: intResult }] = await Promise.all([
+          supabase.from("barbershops").select("slug").eq("id", barbershopId).maybeSingle(),
           supabase.rpc("get_public_integration_config" as any, { _barbershop_id: barbershopId, _type: "mercado_pago" }),
         ]);
 
-        const resolvedShopName = settings?.name?.trim() || shop?.name?.trim() || "Barbearia";
-        setShopName(resolvedShopName);
-        localStorage.setItem("tenant_name", resolvedShopName);
+        if (shop?.slug) {
+          setTenantSlug(shop.slug);
+        }
 
         if (intResult && (intResult as any)?.configured) {
           setHasIntegration(true);
@@ -104,6 +101,7 @@ const CheckoutPage = () => {
           if (pk) setMpPublicKey(pk);
         }
       };
+
 
       if (pedidoRetryId) {
         // Retry: load pedido data
@@ -177,7 +175,9 @@ const CheckoutPage = () => {
     setStep(3);
   };
 
+  const shopName = branding.name;
   const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+
 
   if (loading) {
     return (
