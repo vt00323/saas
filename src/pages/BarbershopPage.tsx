@@ -515,7 +515,7 @@ const BarbershopPage = () => {
               )}
               {branding.instagram && (
                 <a href={`https://instagram.com/${sanitizeInstagram(branding.instagram)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-pink-600 dark:text-pink-400 hover:underline">
-                  <Instagram size={16} />
+                  <Camera size={16} />
                   <span>{branding.instagram}</span>
                 </a>
               )}
