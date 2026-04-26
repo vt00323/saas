@@ -1,14 +1,33 @@
 import DOMPurify from "dompurify";
 
 /**
- * Sanitizes strings to prevent XSS attacks.
+ * Strips all HTML tags from a string.
+ */
+export const stripHtml = (text: string | null | undefined): string => {
+  if (typeof text !== "string") return "";
+  return DOMPurify.sanitize(text, {
+    ALLOWED_TAGS: [],
+    ALLOWED_ATTR: [],
+  }).trim();
+};
+
+/**
+ * Sanitizes a string, trimming it and stripping HTML.
+ */
+export const sanitizeString = (
+  text: any,
+  maxLength: number = 500
+): string => {
+  if (typeof text !== "string") return "";
+  const cleaned = stripHtml(text);
+  return cleaned.length > maxLength ? cleaned.substring(0, maxLength) : cleaned;
+};
+
+/**
+ * Sanitizes a text specifically for branding fields.
  */
 export const sanitizeText = (text: string | null | undefined): string => {
-  if (!text) return "";
-  return DOMPurify.sanitize(text.trim(), {
-    ALLOWED_TAGS: [], // No HTML allowed for branding fields
-    ALLOWED_ATTR: [],
-  });
+  return sanitizeString(text);
 };
 
 /**
@@ -33,8 +52,65 @@ export const sanitizeUrl = (url: string | null | undefined): string | null => {
  */
 export const sanitizeInstagram = (handle: string | null | undefined): string => {
   if (!handle) return "";
-  // Remove @ if present and any invalid characters
   return handle.trim().replace(/^@/, "").replace(/[^a-zA-Z0-9._]/g, "");
+};
+
+/**
+ * Basic email validator/sanitizer.
+ */
+export const sanitizeEmail = (email: any): string => {
+  if (typeof email !== "string") return "";
+  const cleaned = email.trim().toLowerCase();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(cleaned) ? cleaned : "";
+};
+
+/**
+ * Basic phone sanitizer (keeps only digits).
+ */
+export const sanitizePhone = (phone: any): string => {
+  if (typeof phone !== "string") return "";
+  const digits = phone.replace(/\D/g, "");
+  return digits.length >= 8 && digits.length <= 15 ? digits : "";
+};
+
+/**
+ * UUID validator.
+ */
+export const isValidUUID = (uuid: any): boolean => {
+  if (typeof uuid !== "string") return false;
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(uuid);
+};
+
+/**
+ * Whitelist specific fields in an object.
+ */
+export const whitelistFields = <T extends object>(obj: T, allowed: (keyof T)[]): Partial<T> => {
+  const result: Partial<T> = {};
+  allowed.forEach((key) => {
+    if (key in obj) result[key] = obj[key];
+  });
+  return result;
+};
+
+/**
+ * Deep sanitizes an object's string properties.
+ */
+export const sanitizeObject = (obj: any): any => {
+  if (!obj || typeof obj !== "object") return obj;
+  const result: any = Array.isArray(obj) ? [] : {};
+  for (const key in obj) {
+    const value = obj[key];
+    if (typeof value === "string") {
+      result[key] = stripHtml(value);
+    } else if (typeof value === "object") {
+      result[key] = sanitizeObject(value);
+    } else {
+      result[key] = value;
+    }
+  }
+  return result;
 };
 
 /**
@@ -57,3 +133,4 @@ export const safeStorage = {
     }
   },
 };
+
