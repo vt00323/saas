@@ -34,8 +34,7 @@ const HeroSection = () => {
 
   return (
     <section className="relative pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 px-4 sm:px-6 overflow-hidden">
-      <div className="absolute inset-0 hero-grid text-primary/[0.03] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] sm:w-[800px] h-[400px] sm:h-[600px] rounded-full bg-primary/10 blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] sm:w-[800px] h-[400px] sm:h-[600px] rounded-full bg-primary/5 blur-[120px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
         <motion.div
@@ -48,7 +47,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, type: "spring", stiffness: 300 }}
-            className="inline-block px-4 py-1.5 text-[10px] sm:text-xs font-bold rounded-full bg-gradient-to-r from-primary/10 to-primary/5 text-primary border border-primary/10 mb-6 tracking-wider uppercase"
+            className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20 mb-4 sm:mb-5 tracking-wide"
           >
             Sistema Completo Para Barbearias • 100% Online
           </motion.span>
@@ -56,7 +55,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, type: "spring", stiffness: 120 }}
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-[0.9] mb-4"
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-2"
           >
             <span className="text-gradient-gold">OppsEvo</span>
           </motion.h1>
@@ -64,7 +63,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, type: "spring", stiffness: 120 }}
-            className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold leading-tight mb-6 text-foreground/90"
+            className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold leading-snug mb-4 sm:mb-5 text-foreground"
           >
             Gestão Profissional Para Sua Barbearia Crescer
           </motion.h2>

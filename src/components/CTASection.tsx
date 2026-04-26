@@ -31,19 +31,18 @@ const CTASection = () => {
   }, []);
 
   return (
-    <section className="py-24 sm:py-32 px-4 sm:px-6 relative">
-      <div className="absolute inset-0 bg-primary/[0.02] -skew-y-3 pointer-events-none" />
+    <section className="py-16 sm:py-20 px-4 sm:px-6">
       <motion.div
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true }}
         transition={{ type: "spring", stiffness: 100, damping: 20 }}
         whileHover={{ scale: 1.01, transition: { type: "spring", stiffness: 200 } }}
-        className="max-w-5xl mx-auto relative rounded-[2.5rem] overflow-hidden group shadow-2xl shadow-primary/10"
+        className="max-w-4xl mx-auto relative rounded-3xl overflow-hidden group"
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-primary/5 group-hover:opacity-100 transition-opacity duration-500 opacity-0" />
+        <div className="absolute inset-0 bg-gradient-gold opacity-10 group-hover:opacity-15 transition-opacity duration-500" />
         <div className="absolute inset-0 bg-card" />
-        <div className="relative border border-primary/20 group-hover:border-primary/40 rounded-[2.5rem] p-10 sm:p-16 md:p-20 text-center transition-colors duration-300">
+        <div className="relative border border-primary/20 group-hover:border-primary/40 rounded-3xl p-8 sm:p-12 md:p-16 text-center transition-colors duration-300">
           <motion.h2
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}

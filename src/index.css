@@ -1,68 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card: 240 10% 6%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11.2%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222 47% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221 83% 53%;
-
-    --radius: 0.75rem;
-  }
-
-  .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
-
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222 47% 6%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11.2%;
-
-    --secondary: 217 33% 15%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217 33% 15%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217 33% 15%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
 
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 224.3 76.3% 48%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+
+    --radius: 0.75rem;
+
+    --gold-glow: 217 91% 60%;
+    --gold-muted: 217 50% 20%;
+
+    --sidebar-background: 240 10% 4%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .light {
+    --background: 0 0% 97%;
+    --foreground: 0 0% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+
+    --primary: 217 91% 55%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 217 20% 94%;
+    --secondary-foreground: 217 20% 30%;
+
+    --muted: 220 14% 92%;
+    --muted-foreground: 220 8% 46%;
+
+    --accent: 217 91% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 220 13% 87%;
+    --input: 220 13% 87%;
+    --ring: 217 91% 55%;
+
+    --gold-glow: 217 91% 50%;
+    --gold-muted: 217 40% 70%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 10%;
+    --sidebar-primary: 217 91% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217 20% 94%;
+    --sidebar-accent-foreground: 217 20% 30%;
+    --sidebar-border: 220 13% 87%;
+    --sidebar-ring: 217 91% 55%;
   }
 }
 
@@ -72,57 +98,63 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', sans-serif;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Syne', sans-serif;
-    @apply font-bold tracking-tight;
-    letter-spacing: -0.03em;
+    @apply bg-background text-foreground font-sans;
+    font-family: 'Plus Jakarta Sans', sans-serif;
   }
 }
 
 @layer utilities {
   .text-gradient-gold {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-blue-400 to-blue-600 dark:from-blue-400 dark:via-blue-300 dark:to-blue-400;
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(217, 91%, 60%), hsl(210, 100%, 70%), hsl(217, 91%, 60%));
   }
 
   .bg-gradient-gold {
-    @apply bg-gradient-to-br from-blue-600 to-blue-700 dark:from-blue-500 dark:to-blue-600;
+    background-image: linear-gradient(135deg, hsl(217, 91%, 60%), hsl(217, 91%, 45%));
+  }
+
+  .bg-gradient-dark {
+    background-image: linear-gradient(180deg, hsl(240, 10%, 6%), hsl(240, 10%, 4%));
+  }
+
+  .light .bg-gradient-dark {
+    background-image: linear-gradient(180deg, hsl(0, 0%, 98%), hsl(0, 0%, 96%));
+  }
+
+  .border-gold {
+    border-color: hsla(217, 91%, 60%, 0.2);
   }
 
   .shadow-gold {
-    @apply shadow-lg shadow-blue-500/20 dark:shadow-blue-500/10;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
   }
 
-  .glass-navbar {
-    @apply bg-background/70 backdrop-blur-md border-b border-border/50;
+  .glow-gold {
+    box-shadow: 0 0 20px -5px hsla(217, 91%, 60%, 0.4);
   }
 
-  .premium-card {
-    @apply relative bg-card border border-border/50 rounded-2xl transition-all duration-300;
-    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  /* Glassmorphism Classes */
+  .glass-card {
+    @apply bg-card/60 backdrop-blur-xl border border-white/5;
+  }
+  
+  .text-balance {
+    text-wrap: balance;
   }
 
-  .premium-card:hover {
-    @apply -translate-y-1 border-primary/30;
-    box-shadow: 0 20px 40px -12px rgba(59, 130, 246, 0.12);
+  .tracking-tight-titles {
+    letter-spacing: -0.02em;
   }
+}
 
-  .hero-grid {
-    background-image: radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0);
-    background-size: 32px 32px;
-  }
+/* Sidebar scrollbar */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.28) transparent;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
 
-  .reveal-on-scroll {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .reveal-on-scroll.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
 }
