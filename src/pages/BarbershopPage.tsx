@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -14,9 +14,11 @@ import PublicGallery from "@/components/gallery/PublicGallery";
 import type { MenuItem } from "@/components/PublicSideMenu";
 import { getBarbershopUrl, getSchedulingUrl, getProductsUrl, isReservedSlug } from "@/lib/barbershopUrls";
 import { useTenantBranding } from "@/hooks/useTenantBranding";
+import { useTenantSlug } from "@/hooks/useTenantSlug";
 import { sanitizeInstagram } from "@/lib/sanitize";
+import { LogoImage } from "@/components/LogoImage";
 import NotFound from "@/pages/NotFound";
-
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Barber = { id: string; name: string; bio: string | null; photo_url: string | null };
 type Service = { id: string; name: string; description: string | null; price: number; duration_minutes: number; photo_url: string | null };
@@ -32,7 +34,7 @@ const paymentIcons: Record<string, { icon: React.ElementType; color: string }> =
 };
 
 const BarbershopPage = () => {
-  const { slug } = useParams<{ slug: string }>();
+  const slug = useTenantSlug();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -55,33 +57,37 @@ const BarbershopPage = () => {
     }
 
     const fetchData = async () => {
-      const { data: shopRaw } = await supabase.rpc("get_public_barbershop" as any, { _slug: slug });
-      const shop = shopRaw as any;
+      try {
+        const { data: shopRaw } = await supabase.rpc("get_public_barbershop" as any, { _slug: slug });
+        const shop = shopRaw as any;
 
-      if (!shop) {
-        setNotFound(true);
-        return;
-      }
+        if (!shop) {
+          setNotFound(true);
+          return;
+        }
 
-      setBarbershopId(shop.id);
-      if (shop.status === "blocked" || shop.status === "canceled") {
-        setTenantBlocked(true);
-      }
+        setBarbershopId(shop.id);
+        if (shop.status === "blocked" || shop.status === "canceled") {
+          setTenantBlocked(true);
+        }
 
-      const [barbersResult, s, st, p] = await Promise.all([
-        supabase.rpc("get_public_barbers" as any, { _barbershop_id: shop.id }),
-        supabase.from("services").select("id, name, description, price, duration_minutes, photo_url").eq("is_active", true).eq("barbershop_id", shop.id),
-        supabase.from("barbershop_settings").select("business_hours, payment_methods").eq("barbershop_id", shop.id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
-        supabase.from("products").select("id, name, description, price, is_active").eq("is_active", true).eq("barbershop_id", shop.id).order("name"),
-      ]);
+        const [barbersResult, s, st, p] = await Promise.all([
+          supabase.rpc("get_public_barbers" as any, { _barbershop_id: shop.id }),
+          supabase.from("services").select("id, name, description, price, duration_minutes, photo_url").eq("is_active", true).eq("barbershop_id", shop.id),
+          supabase.from("barbershop_settings").select("business_hours, payment_methods").eq("barbershop_id", shop.id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+          supabase.from("products").select("id, name, description, price, is_active").eq("is_active", true).eq("barbershop_id", shop.id).order("name"),
+        ]);
 
-      if (barbersResult.data) setBarbers(barbersResult.data as any);
-      if (s.data) setServices(s.data);
-      if (p.data) setProducts(p.data);
-      
-      if (st.data) {
-        setBusinessHours((st.data.business_hours as BusinessHour[]) || []);
-        setPaymentMethods(st.data.payment_methods || []);
+        if (barbersResult.data) setBarbers(barbersResult.data as any);
+        if (s.data) setServices(s.data);
+        if (p.data) setProducts(p.data);
+        
+        if (st.data) {
+          setBusinessHours((st.data.business_hours as BusinessHour[]) || []);
+          setPaymentMethods(st.data.payment_methods || []);
+        }
+      } catch (error) {
+        console.error("Error fetching page data:", error);
       }
     };
 
@@ -116,8 +122,6 @@ const BarbershopPage = () => {
   const shopName = branding.name;
   const shopDescription = branding.description;
   const logoUrl = branding.logoUrl;
-  const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
-
 
   const sideMenuItems: MenuItem[] = [
     { label: "Agendar Horário", icon: <CalendarDays size={18} className="text-primary" />, onClick: handleSchedule },
@@ -130,6 +134,7 @@ const BarbershopPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <PublicHeader shopName={shopName} logoUrl={logoUrl} onMenuOpen={() => setMenuOpen(true)} slug={slug} />
+
       <PublicSideMenu
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
@@ -154,15 +159,28 @@ const BarbershopPage = () => {
             <motion.div
               whileHover={{ scale: 1.08, rotate: 2 }}
               transition={{ type: "spring", stiffness: 400, damping: 15 }}
-              className="w-16 h-16 rounded-xl bg-primary/20 flex items-center justify-center text-2xl font-bold text-primary overflow-hidden ring-2 ring-primary/20 shrink-0"
+              className="w-16 h-16 shrink-0"
             >
-              {logoUrl ? <img src={logoUrl} alt="Logo" className="w-full h-full object-cover" /> : initials}
+              <LogoImage 
+                src={logoUrl || undefined} 
+                alt={shopName} 
+                className="rounded-xl ring-2 ring-primary/20"
+                containerClassName="w-16 h-16"
+                fallbackText={shopName}
+              />
             </motion.div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-bold break-words leading-tight">{shopName}</h1>
-              {shopDescription && (
+              {branding.loading && !branding.name ? (
+                <Skeleton className="h-8 w-3/4 mb-2" />
+              ) : (
+                <h1 className="text-2xl font-bold break-words leading-tight">{shopName}</h1>
+              )}
+              {branding.loading && !branding.description ? (
+                <Skeleton className="h-4 w-full" />
+              ) : shopDescription && (
                 <p className="text-sm md:text-base text-muted-foreground mt-1 break-words">{shopDescription}</p>
               )}
+
               <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <motion.div
