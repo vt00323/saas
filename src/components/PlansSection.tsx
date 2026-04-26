@@ -69,41 +69,34 @@ const PlansSection = () => {
   if (plans.length === 0) return null;
 
   return (
-    <section id="planos" className="py-24 md:py-40 px-6 relative overflow-hidden bg-background">
-      {/* Dynamic Background Elements */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute top-1/4 left-0 w-96 h-96 bg-primary/5 blur-[120px]" />
-        <div className="absolute bottom-1/4 right-0 w-[500px] h-[500px] bg-primary/10 blur-[150px]" />
-      </div>
-
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-24">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+    <section id="planos" className="py-12 sm:py-16 md:py-20 px-4 sm:px-6">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-10 sm:mb-12 md:mb-16">
+          <motion.span
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-primary mb-10 border border-primary/20"
+            className="inline-block px-4 py-1.5 text-[10px] sm:text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20 mb-4 tracking-wide"
           >
-            <span className="text-[10px] font-bold tracking-[0.2em] uppercase">Scale with Confidence</span>
-          </motion.div>
+            Planos Acessíveis
+          </motion.span>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-5xl md:text-6xl lg:text-7xl font-black mb-8 tracking-tighter"
+            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-3"
           >
-            Pricing built for <span className="text-gradient-primary">elite growth</span>
+            Escolha o Plano <span className="text-gradient-gold">Ideal</span>
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-xl md:text-2xl text-muted-foreground leading-relaxed font-medium tracking-tight"
+            className="text-sm text-muted-foreground max-w-lg mx-auto"
           >
-            Transparent plans. No hidden fees. {freeTrialEnabled 
-              ? "Start your free trial and experience the next level of management." 
-              : "Subscribe now and take absolute control of your operations."}
+            {freeTrialEnabled
+              ? "Teste grátis por tempo limitado. Cancele quando quiser, sem multas."
+              : "Comece hoje mesmo. Cancele quando quiser, sem multas."}
           </motion.p>
         </div>
 
@@ -111,97 +104,102 @@ const PlansSection = () => {
           const visiblePlans = plans.filter((plan) => freeTrialEnabled || Number(plan.price) > 0);
           const count = visiblePlans.length;
           const gridClass = count === 1
-            ? "max-w-md mx-auto"
+            ? "sm:grid-cols-1 max-w-md"
             : count === 2
-              ? "max-w-4xl mx-auto md:grid-cols-2"
-              : "md:grid-cols-2 lg:grid-cols-3";
+              ? "sm:grid-cols-2 max-w-3xl"
+              : count === 3
+                ? "sm:grid-cols-3"
+                : "sm:grid-cols-2 lg:grid-cols-4";
 
           return (
-            <div className={`grid gap-10 ${gridClass}`}>
+            <div className={`grid grid-cols-1 gap-5 sm:gap-6 md:gap-8 max-w-5xl mx-auto ${gridClass}`}>
               {visiblePlans.map((plan, i) => {
-                const features = buildFeatures(plan.limits || {});
-                const isRecommended = plan.recommended;
+            const features = buildFeatures(plan.limits || {});
 
-                return (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+            return (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.12, type: "spring", stiffness: 260, damping: 20 }}
+                whileHover={{ 
+                  y: -8, 
+                  scale: 1.03,
+                  transition: { type: "spring", stiffness: 400, damping: 15 }
+                }}
+                whileTap={{ scale: 0.98 }}
+                className={`relative bg-card border rounded-2xl p-5 sm:p-6 md:p-8 flex flex-col cursor-pointer group transition-shadow duration-300 ${
+                  plan.recommended 
+                    ? "border-primary shadow-gold hover:shadow-[0_20px_60px_-12px_hsl(var(--primary)/0.4)]" 
+                    : "border-border hover:border-primary/40 hover:shadow-[0_20px_50px_-12px_hsl(var(--primary)/0.15)]"
+                }`}
+              >
+                {plan.recommended && (
+                  <motion.span 
+                    initial={{ scale: 0, opacity: 0 }}
+                    whileInView={{ scale: 1, opacity: 1 }}
                     viewport={{ once: true }}
-                    transition={{ delay: i * 0.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={{ y: -16, transition: { duration: 0.4 } }}
-                    className={`relative flex flex-col p-12 rounded-[3.5rem] transition-all duration-500 overflow-hidden ${
-                      isRecommended 
-                        ? "bg-primary text-primary-foreground shadow-[0_40px_100px_-25px_hsl(var(--primary)/0.4)] z-20 scale-105" 
-                        : "glass-card border-white/10 hover:border-primary/40 z-10"
-                    }`}
+                    transition={{ delay: i * 0.12 + 0.3, type: "spring", stiffness: 500 }}
+                    className="absolute -top-3 inset-x-0 mx-auto w-fit px-3 sm:px-4 py-1 text-[10px] sm:text-xs font-bold rounded-full bg-gradient-gold text-primary-foreground uppercase tracking-wider whitespace-nowrap z-10"
                   >
-                    {isRecommended && (
-                      <div className="absolute top-0 left-0 right-0 p-8 opacity-20 bg-gradient-to-b from-white to-transparent pointer-events-none" />
-                    )}
+                    Recomendado
+                  </motion.span>
+                )}
 
-                    {isRecommended && (
-                      <div className="absolute top-0 right-0 p-8">
-                        <div className="px-5 py-2 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-black uppercase tracking-[0.2em]">
-                          Highly Recommended
-                        </div>
-                      </div>
-                    )}
+                <h3 className="text-base sm:text-lg md:text-xl font-extrabold mb-1 group-hover:text-primary transition-colors duration-300">{plan.name}</h3>
 
-                    <div className="mb-12">
-                      <h3 className={`text-3xl font-black mb-6 uppercase tracking-tight ${isRecommended ? "text-white" : "text-foreground"}`}>{plan.name}</h3>
-                      <div className="flex items-baseline gap-1">
-                        <span className={`text-6xl font-black tracking-tighter ${isRecommended ? "text-white" : "text-foreground"}`}>
-                          {Number(plan.price) === 0 ? "Free" : `$${Math.floor(Number(plan.price))}`}
-                        </span>
-                        {Number(plan.price) > 0 && (
-                          <span className={`text-2xl font-bold opacity-60 ${isRecommended ? "text-white" : "text-muted-foreground"}`}>,{(Number(plan.price) % 1).toFixed(2).split('.')[1]}</span>
-                        )}
-                        {Number(plan.price) > 0 && (
-                          <span className={`text-lg opacity-60 ml-2 font-bold ${isRecommended ? "text-white" : "text-muted-foreground"}`}>/mo</span>
-                        )}
-                      </div>
-                    </div>
+                <div className="mb-4">
+                  <span className="text-2xl sm:text-3xl font-extrabold text-foreground group-hover:text-primary transition-colors duration-300">
+                    {Number(plan.price) === 0 ? "Grátis" : `R$ ${Number(plan.price).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                  </span>
+                  {Number(plan.price) > 0 && <span className="text-xs text-muted-foreground">/mês</span>}
+                </div>
 
-                    <div className="space-y-5 mb-14 flex-1">
-                      {features.map((f, j) => (
-                        <div key={j} className="flex items-center gap-5">
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                            isRecommended 
-                              ? "bg-white/20 text-white" 
-                              : f.included ? "bg-primary/10 text-primary" : "bg-white/5 text-white/20"
-                          }`}>
-                            {f.included ? <Check size={18} strokeWidth={3} /> : <X size={18} strokeWidth={3} />}
-                          </div>
-                          <span className={`text-lg font-bold tracking-tight ${
-                            isRecommended ? "text-white" : f.included ? "text-foreground" : "text-muted-foreground/40"
-                          }`}>
-                            {f.text}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                {freeTrialEnabled && plan.has_trial && (
+                  <span className="inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20 mb-4 w-fit">
+                    Teste grátis disponível
+                  </span>
+                )}
 
-                    <Link
-                      to={Number(plan.price) === 0
-                        ? "/login"
-                        : `/registro?mode=barber&plan=${encodeURIComponent(plan.name)}&price=${plan.price}`
-                      }
-                      className={`w-full py-6 rounded-3xl font-black text-xl text-center transition-all duration-300 shadow-2xl ${
-                        isRecommended
-                          ? "bg-white text-primary hover:bg-white/90"
-                          : "bg-primary text-white hover:glow-primary"
-                      }`}
+                <ul className="space-y-2 sm:space-y-2.5 mb-6 sm:mb-8 flex-1">
+                  {features.map((f, j) => (
+                    <motion.li 
+                      key={j} 
+                      className="flex items-start gap-2 text-xs sm:text-sm"
+                      initial={{ opacity: 0, x: -10 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: i * 0.1 + j * 0.04 }}
                     >
-                      {Number(plan.price) === 0 ? "Start Free" : (freeTrialEnabled && plan.has_trial) ? "Try for Free" : ctaText}
-                    </Link>
+                      {f.included ? (
+                        <Check size={14} className="text-primary flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-200" />
+                      ) : (
+                        <X size={14} className="text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                      )}
+                      <span className={f.included ? "text-foreground" : "text-muted-foreground/50"}>
+                        {f.text}
+                      </span>
+                    </motion.li>
+                  ))}
+                </ul>
 
-                    <p className={`mt-8 text-center text-[10px] font-black uppercase tracking-[0.25em] opacity-40 ${isRecommended ? "text-white" : "text-muted-foreground"}`}>
-                      Cancel anytime • No commitment
-                    </p>
-                  </motion.div>
-                );
-              })}
+                <Link
+                  to={Number(plan.price) === 0
+                    ? "/login"
+                    : `/registro?mode=barber&plan=${encodeURIComponent(plan.name)}&price=${plan.price}`
+                  }
+                  className={`relative block text-center px-5 sm:px-6 py-2.5 sm:py-3 font-semibold rounded-xl transition-all duration-300 text-sm sm:text-base overflow-hidden ${
+                    plan.recommended
+                      ? "bg-gradient-gold text-primary-foreground shadow-gold hover:shadow-[0_8px_30px_-4px_hsl(var(--primary)/0.5)] hover:scale-[1.02] active:scale-[0.98]"
+                      : "border border-border text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary hover:scale-[1.02] active:scale-[0.98]"
+                  }`}
+                >
+                  {Number(plan.price) === 0 ? "Começar Grátis" : (freeTrialEnabled && plan.has_trial) ? "Testar Grátis" : ctaText}
+                </Link>
+              </motion.div>
+            );
+          })}
             </div>
           );
         })()}

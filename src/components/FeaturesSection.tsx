@@ -61,82 +61,62 @@ const features = [
 
 const FeaturesSection = () => {
   return (
-    <section id="recursos" className="py-24 md:py-32 px-6 bg-secondary/30 relative overflow-hidden">
-      {/* Subtle Background Detail */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 blur-[100px] -z-10" />
-      
+    <section id="recursos" className="py-16 sm:py-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-20">
-          <div className="max-w-2xl">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 mb-6"
-            >
-              <span className="text-[10px] font-black uppercase tracking-widest">Funcionalidades Premium</span>
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 tracking-tight"
-            >
-              Engenharia de elite para sua <span className="text-gradient-primary">operação</span>
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="text-lg md:text-xl text-muted-foreground leading-relaxed"
-            >
-              Não é apenas um sistema de agendamento. É a central de inteligência que escala o seu negócio enquanto você foca no que importa: a arte da barbearia.
-            </motion.p>
-          </div>
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
+        <div className="text-center mb-12 sm:mb-16">
+          <motion.span
+            initial={{ opacity: 0, scale: 0.8 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="hidden lg:block pb-2"
+            transition={{ type: "spring", stiffness: 300 }}
+            className="inline-block px-4 py-1.5 text-[10px] sm:text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20 mb-4 tracking-wide"
           >
-            <div className="bg-background border border-border p-6 rounded-3xl shadow-xl">
-              <div className="flex items-center gap-4 mb-2">
-                <div className="w-12 h-2 bg-primary rounded-full" />
-                <div className="w-8 h-2 bg-muted rounded-full" />
-              </div>
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">Otimização de Fluxo</p>
-            </div>
-          </motion.div>
+            +9 Funcionalidades Integradas
+          </motion.span>
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 120 }}
+            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-4"
+          >
+            Tudo Que Sua Barbearia Precisa{" "}
+            <span className="text-gradient-gold">Em Um Só Lugar</span>
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto"
+          >
+            Do agendamento ao financeiro, do WhatsApp à galeria de cortes — controle total sem complicação.
+          </motion.p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {features.map((f, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 25 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.05 }}
-              whileHover={{ y: -10 }}
-              className="group relative bg-background border border-border/50 rounded-[2.5rem] p-10 hover:border-primary/30 hover:shadow-[0_30px_60px_-15px_hsl(var(--primary)/0.1)] transition-all duration-500 overflow-hidden"
+              transition={{ delay: i * 0.06, type: "spring", stiffness: 200, damping: 20 }}
+              whileHover={{
+                y: -6,
+                scale: 1.02,
+                transition: { type: "spring", stiffness: 400, damping: 15 },
+              }}
+              whileTap={{ scale: 0.98 }}
+              className="bg-card border border-border rounded-2xl p-5 sm:p-6 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300 group cursor-pointer"
             >
-              <div className="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="w-24 h-24 bg-primary/5 rounded-full blur-2xl" />
-              </div>
-
-              <div className="relative z-10">
-                <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center mb-8 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-500 group-hover:rotate-6 group-hover:scale-110">
-                  <f.icon size={32} strokeWidth={1.5} />
-                </div>
-                <h3 className="text-2xl font-black mb-4 group-hover:text-primary transition-colors">{f.title}</h3>
-                <p className="text-muted-foreground leading-relaxed font-medium">
-                  {f.description}
-                </p>
-              </div>
-              
-              <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/20 to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-700" />
+              <motion.div
+                className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3 group-hover:bg-primary/20 transition-colors duration-300"
+                whileHover={{ rotate: [0, -10, 10, 0], transition: { duration: 0.5 } }}
+              >
+                <f.icon className="text-primary group-hover:scale-110 transition-transform duration-300" size={20} />
+              </motion.div>
+              <h3 className="text-sm sm:text-base font-bold mb-1.5 group-hover:text-primary transition-colors duration-300">{f.title}</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{f.description}</p>
             </motion.div>
           ))}
         </div>

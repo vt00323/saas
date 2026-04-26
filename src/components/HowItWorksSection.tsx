@@ -99,91 +99,73 @@ const ScreenMockupAgenda = () => (
 
 const HowItWorksSection = () => {
   return (
-    <section id="como-funciona" className="py-24 md:py-40 px-6 bg-background relative overflow-hidden">
-      {/* Background Subtle Gradient */}
-      <div className="absolute inset-0 z-0 opacity-[0.05] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 50% 50%, hsl(var(--primary)), transparent 70%)' }} />
-
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-32">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+    <section id="como-funciona" className="py-12 sm:py-16 md:py-20 px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-10 sm:mb-12 md:mb-16">
+          <motion.span
+            initial={{ opacity: 0, scale: 0.8 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-primary mb-10 border border-primary/20"
+            transition={{ type: "spring", stiffness: 300 }}
+            className="inline-block px-4 py-1.5 text-[10px] sm:text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20 mb-4 tracking-wide"
           >
-            <span className="text-[10px] font-bold tracking-[0.2em] uppercase">The Architecture of Growth</span>
-          </motion.div>
+            Simples e Rápido
+          </motion.span>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-5xl md:text-6xl lg:text-7xl font-black mb-8 tracking-tighter"
+            transition={{ type: "spring", stiffness: 120 }}
+            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-4"
           >
-            Your operation on <span className="text-gradient-primary">autopilot</span>
+            Como o <span className="text-gradient-gold">OppsEvo</span> Funciona
           </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-xl md:text-2xl text-muted-foreground leading-relaxed font-medium tracking-tight"
-          >
-            We've engineered a seamless transition from traditional chaos to absolute digital control. Follow the elite blueprint.
-          </motion.p>
         </div>
 
-        <div className="relative mb-32">
-          {/* Connecting Line (Desktop) */}
-          <div className="absolute top-1/2 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-primary/20 to-transparent -translate-y-1/2 hidden lg:block" />
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 lg:gap-10">
-            {steps.map((s, i) => (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8 mb-10 sm:mb-12 md:mb-16">
+          {steps.map((s, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.12, type: "spring", stiffness: 200, damping: 20 }}
+              whileHover={{
+                y: -8,
+                scale: 1.04,
+                transition: { type: "spring", stiffness: 400, damping: 15 },
+              }}
+              whileTap={{ scale: 0.97 }}
+              className="relative text-center bg-card border border-border/50 rounded-2xl p-4 sm:p-6 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.15)] transition-all duration-300 cursor-pointer group"
+            >
+              <div className="flex items-center justify-center mb-3 sm:mb-4">
+                <motion.span
+                  className="text-xs sm:text-sm font-bold text-primary bg-primary/10 w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300"
+                  whileHover={{ rotate: 360, transition: { duration: 0.6 } }}
+                >
+                  {s.number}
+                </motion.span>
+              </div>
               <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="relative flex flex-col items-center text-center group"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-2 sm:mb-3 group-hover:bg-primary/20 transition-colors duration-300"
+                whileHover={{ scale: 1.15, transition: { type: "spring", stiffness: 400 } }}
               >
-                <div className="relative mb-12">
-                  <motion.div
-                    whileHover={{ scale: 1.15, rotate: 12, y: -10 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                    className="w-28 h-28 rounded-[3rem] bg-secondary/50 backdrop-blur-md flex items-center justify-center text-primary relative z-10 border border-white/10 group-hover:border-primary/40 group-hover:bg-primary/5 transition-all duration-500 shadow-2xl"
-                  >
-                    <s.icon size={48} strokeWidth={1.5} />
-                  </motion.div>
-                  <div className="absolute -top-5 -right-5 w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-2xl font-black shadow-2xl z-20 group-hover:scale-110 transition-transform duration-500 border-[4px] border-background">
-                    {s.number}
-                  </div>
-                  {/* Glowing background on hover */}
-                  <div className="absolute inset-0 bg-primary/30 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
-                </div>
-                
-                <h3 className="text-3xl font-black mb-5 group-hover:text-primary transition-colors tracking-tight">{s.title}</h3>
-                <p className="text-lg text-muted-foreground leading-relaxed font-medium px-6 tracking-tight opacity-80">
-                  {s.description}
-                </p>
+                <s.icon className="text-primary" size={18} />
               </motion.div>
-            ))}
-          </div>
+              <h3 className="text-xs sm:text-sm md:text-base font-bold mb-1 sm:mb-1.5 group-hover:text-primary transition-colors duration-300">{s.title}</h3>
+              <p className="text-[10px] sm:text-xs md:text-sm text-muted-foreground leading-relaxed">{s.description}</p>
+            </motion.div>
+          ))}
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 80, scale: 0.95 }}
+          initial={{ opacity: 0, y: 30, scale: 0.95 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-          className="relative max-w-6xl mx-auto"
+          transition={{ type: "spring", stiffness: 100, damping: 20 }}
+          whileHover={{ scale: 1.01, transition: { type: "spring", stiffness: 300 } }}
         >
-          {/* Visual Polish Elements */}
-          <div className="absolute -top-20 -left-20 w-64 h-64 bg-primary/10 rounded-full blur-[100px] animate-pulse" />
-          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-primary/10 rounded-full blur-[120px]" />
-          
-          <div className="relative z-10 rounded-[3rem] border border-white/10 shadow-[0_80px_160px_-40px_rgba(0,0,0,0.6)] overflow-hidden bg-card/40 backdrop-blur-xl scale-[1.02]">
-            <ScreenMockupAgenda />
-          </div>
+          <ScreenMockupAgenda />
         </motion.div>
       </div>
     </section>

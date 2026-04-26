@@ -33,127 +33,126 @@ const HeroSection = () => {
   }, []);
 
   return (
-    <section className="relative min-h-screen flex items-center pt-32 pb-20 px-6 overflow-hidden bg-background">
-      {/* Premium Background Mesh */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] rounded-full bg-primary/20 blur-[150px] animate-pulse" />
-        <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/10 blur-[130px]" />
-        <div className="absolute top-[20%] right-[10%] w-[30%] h-[30%] rounded-full bg-purple-600/10 blur-[100px]" />
-        
-        {/* Subtle Grid Pattern */}
-        <div className="absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] mix-blend-overlay" />
-      </div>
+    <section className="relative pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 px-4 sm:px-6 overflow-hidden">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] sm:w-[800px] h-[400px] sm:h-[600px] rounded-full bg-primary/5 blur-[120px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-16 lg:gap-24 items-center relative z-10">
+      <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-7 text-center lg:text-left"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, type: "spring", stiffness: 100 }}
+          className="text-center lg:text-left"
         >
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-card text-primary mb-10 border border-primary/20"
+          <motion.span
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 300 }}
+            className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20 mb-4 sm:mb-5 tracking-wide"
           >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-            </span>
-            <span className="text-[10px] font-bold tracking-[0.2em] uppercase">The Next Gen SaaS Architecture</span>
-          </motion.div>
-
+            Sistema Completo Para Barbearias • 100% Online
+          </motion.span>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
-            className="text-6xl md:text-7xl lg:text-8xl font-black leading-[0.95] mb-8 tracking-tighter text-foreground"
+            transition={{ delay: 0.3, type: "spring", stiffness: 120 }}
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-2"
           >
-            Scale your vision <br />
-            <span className="text-gradient-primary">automatically</span>
+            <span className="text-gradient-gold">OppsEvo</span>
           </motion.h1>
-
-          <motion.p
+          <motion.h2
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-            className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-medium tracking-tight"
+            transition={{ delay: 0.4, type: "spring", stiffness: 120 }}
+            className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold leading-snug mb-4 sm:mb-5 text-foreground"
           >
-            The definitive platform for elite growth. Built for founders who demand excellence, speed, and absolute reliability.
+            Gestão Profissional Para Sua Barbearia Crescer
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="text-sm sm:text-base text-muted-foreground mb-6 sm:mb-7 max-w-lg mx-auto lg:mx-0 leading-relaxed"
+          >
+            Agendamento online, controle financeiro, comandas, notificações por WhatsApp, galeria de cortes e muito mais — tudo em uma plataforma feita para barbearias brasileiras.
           </motion.p>
 
+          <div className="grid grid-cols-2 gap-2 mb-6 sm:mb-7 max-w-md mx-auto lg:mx-0">
+            {highlights.map((h, i) => (
+              <motion.span
+                key={h}
+                initial={{ opacity: 0, x: -15 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5 + i * 0.08, type: "spring", stiffness: 200 }}
+                className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground"
+              >
+                <Check size={14} className="text-primary flex-shrink-0" /> {h}
+              </motion.span>
+            ))}
+          </div>
+
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.6 }}
-            className="flex flex-col sm:flex-row gap-6 justify-center lg:justify-start items-center mb-16"
+            transition={{ delay: 0.7, type: "spring", stiffness: 150 }}
+            className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4 sm:mb-5 justify-center lg:justify-start"
           >
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
               <Link
                 to={registerUrl}
-                className="group relative flex items-center justify-center gap-3 px-12 py-6 bg-primary text-primary-foreground font-black text-xl rounded-2xl glow-primary hover:shadow-[0_20px_60px_-15px_hsl(var(--primary)/0.6)] transition-all duration-500 overflow-hidden w-full sm:w-auto"
+                className="px-6 sm:px-8 py-3 sm:py-3.5 font-semibold rounded-xl bg-gradient-gold text-primary-foreground hover:shadow-[0_8px_30px_-4px_hsl(var(--primary)/0.5)] transition-all duration-300 shadow-gold text-center flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
               >
-                <span className="relative z-10">Get Started</span>
-                <ArrowRight size={22} className="relative z-10 group-hover:translate-x-1 transition-transform" />
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+                Começar Agora <ArrowRight size={16} />
               </Link>
             </motion.div>
 
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
+            {trialEnabled && (
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.97 }}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.8, type: "spring", stiffness: 200 }}
+              >
+                <Link
+                  to="/registro?mode=barber&trial=true"
+                  className="px-6 sm:px-8 py-3 sm:py-3.5 font-semibold rounded-xl border border-green-500/40 text-green-600 dark:text-green-400 bg-green-500/5 hover:bg-green-500/10 hover:border-green-500/60 transition-all duration-300 text-center flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
+                >
+                  <Gift size={16} /> Testar Grátis
+                </Link>
+              </motion.div>
+            )}
+
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
               <a
                 href="#como-funciona"
                 onClick={(e) => {
                   e.preventDefault();
                   document.getElementById("como-funciona")?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="flex items-center justify-center gap-2 px-12 py-6 glass-card hover:bg-white/10 text-foreground font-bold text-xl rounded-2xl transition-all duration-300 w-full sm:w-auto"
+                className="px-6 sm:px-8 py-3 sm:py-3.5 font-semibold rounded-xl border border-border text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-300 text-center text-sm sm:text-base block"
               >
-                Explore Demo
+                Ver Como Funciona
               </a>
             </motion.div>
           </motion.div>
 
-          <motion.div
+          <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.7, duration: 0.8 }}
-            className="flex flex-col sm:flex-row items-center gap-8 justify-center lg:justify-start"
+            transition={{ delay: 0.9 }}
+            className="text-xs text-muted-foreground/70"
           >
-            <div className="flex -space-x-4">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="w-12 h-12 rounded-full border-[3px] border-background bg-secondary flex items-center justify-center text-[10px] font-bold overflow-hidden shadow-xl">
-                  <img src={`https://i.pravatar.cc/150?u=${i + 100}`} alt="User" />
-                </div>
-              ))}
-              <div className="w-12 h-12 rounded-full border-[3px] border-background bg-primary flex items-center justify-center text-xs font-black text-primary-foreground shadow-xl">
-                +2k
-              </div>
-            </div>
-            <div className="text-left">
-              <div className="flex text-primary mb-1">
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <svg key={s} className="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                ))}
-              </div>
-              <p className="font-extrabold text-foreground text-sm tracking-tight">Trusted by 2,000+ industry leaders</p>
-            </div>
-          </motion.div>
+            ✦ Sem instalação • Funciona no celular e computador
+          </motion.p>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, x: 50 }}
-          animate={{ opacity: 1, scale: 1, x: 0 }}
-          transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-5 relative hidden lg:block"
+          initial={{ opacity: 0, scale: 0.9, rotateY: 10 }}
+          animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+          transition={{ duration: 1, delay: 0.3, type: "spring", stiffness: 80 }}
+          className="relative mt-4 lg:mt-0"
         >
-          <div className="relative z-10 scale-[1.25] translate-x-20">
-            <HeroMockups />
-          </div>
-          {/* Visual depth elements */}
-          <div className="absolute -inset-20 bg-primary/20 rounded-[4rem] blur-[120px] -z-10 animate-pulse" />
-          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 blur-[80px] -z-10" />
+          <HeroMockups />
         </motion.div>
       </div>
     </section>
