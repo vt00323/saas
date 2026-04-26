@@ -21,69 +21,57 @@ const testimonials = [
 
 const TestimonialsSection = () => {
   return (
-    <section id="depoimentos" className="py-16 sm:py-20 px-4 sm:px-6">
+    <section id="depoimentos" className="py-24 px-4 bg-[#050505]">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-10 sm:mb-12">
+        <div className="text-center mb-16">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-[0.2em] mb-4"
+          >
+            Elite Barbershop
+          </motion.div>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 120 }}
-            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-3"
+            className="text-4xl sm:text-5xl font-[900] text-white tracking-tighter uppercase italic"
           >
-            Quem Usa, <span className="text-gradient-gold">Recomenda</span>
+            Quem manda no mercado <br />
+            <span className="text-gradient-gold">usa OppsEvo</span>
           </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-sm text-muted-foreground"
-          >
-            Veja o que nossos clientes dizem sobre o OppsEvo
-          </motion.p>
         </div>
 
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-8">
           {testimonials.map((t, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 25 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.15, type: "spring", stiffness: 200, damping: 20 }}
-              whileHover={{
-                y: -6,
-                scale: 1.03,
-                transition: { type: "spring", stiffness: 400, damping: 15 },
-              }}
-              whileTap={{ scale: 0.98 }}
-              className="bg-card border border-border rounded-2xl p-5 sm:p-6 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300 relative cursor-pointer group"
+              transition={{ delay: i * 0.1 }}
+              className="bg-zinc-900 border border-white/5 rounded-[32px] p-8 relative overflow-hidden group hover:border-primary/20 transition-all duration-500"
             >
-              <Quote size={20} className="text-primary/20 absolute top-4 right-4 group-hover:text-primary/40 transition-colors duration-300" />
-              <div className="flex gap-1 mb-4">
+              <div className="absolute -top-4 -right-4 w-24 h-24 bg-primary/5 rounded-full blur-2xl group-hover:bg-primary/10 transition-colors"></div>
+              
+              <div className="flex gap-1 mb-6">
                 {[...Array(5)].map((_, j) => (
-                  <motion.div
-                    key={j}
-                    initial={{ opacity: 0, scale: 0 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.15 + j * 0.05, type: "spring", stiffness: 500 }}
-                  >
-                    <Star size={14} className="fill-amber-400 text-amber-400" />
-                  </motion.div>
+                  <Star key={j} size={14} className="fill-primary text-primary" />
                 ))}
               </div>
-              <p className="text-foreground mb-5 leading-relaxed text-sm">"{t.quote}"</p>
-              <div className="flex items-center gap-3">
-                <motion.div
-                  className="w-10 h-10 rounded-full bg-gradient-gold flex items-center justify-center text-primary-foreground font-bold text-sm"
-                  whileHover={{ scale: 1.15, rotate: 5, transition: { type: "spring", stiffness: 400 } }}
-                >
+
+              <p className="text-zinc-300 text-lg font-medium leading-relaxed mb-8 italic">
+                "{t.quote}"
+              </p>
+
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-zinc-800 flex items-center justify-center font-black text-primary text-xl border border-white/5">
                   {t.name[0]}
-                </motion.div>
+                </div>
                 <div>
-                  <p className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors duration-300">{t.name}</p>
-                  <p className="text-xs text-muted-foreground">{t.role}</p>
+                  <p className="font-black text-white uppercase tracking-wider text-sm">{t.name}</p>
+                  <p className="text-zinc-500 text-xs font-bold uppercase tracking-widest">{t.role}</p>
                 </div>
               </div>
             </motion.div>
