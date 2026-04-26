@@ -14,7 +14,9 @@ import PublicGallery from "@/components/gallery/PublicGallery";
 import type { MenuItem } from "@/components/PublicSideMenu";
 import { getBarbershopUrl, getSchedulingUrl, getProductsUrl, isReservedSlug } from "@/lib/barbershopUrls";
 import { useTenantBranding } from "@/hooks/useTenantBranding";
+import { sanitizeInstagram } from "@/lib/sanitize";
 import NotFound from "@/pages/NotFound";
+
 
 type Barber = { id: string; name: string; bio: string | null; photo_url: string | null };
 type Service = { id: string; name: string; description: string | null; price: number; duration_minutes: number; photo_url: string | null };
@@ -494,11 +496,12 @@ const BarbershopPage = () => {
                 </a>
               )}
               {branding.instagram && (
-                <a href={`https://instagram.com/${branding.instagram.replace("@", "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-pink-600 dark:text-pink-400 hover:underline">
+                <a href={`https://instagram.com/${sanitizeInstagram(branding.instagram)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-pink-600 dark:text-pink-400 hover:underline">
                   <Instagram size={16} />
                   <span>{branding.instagram}</span>
                 </a>
               )}
+
               {!branding.phone && !branding.whatsapp && !branding.instagram && (
                 <p>Não informado</p>
               )}

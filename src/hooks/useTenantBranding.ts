@@ -53,11 +53,13 @@ export const useTenantBranding = (slug: string | undefined) => {
 
       const rows = (settingsRows as any[] | null) ?? [];
       
-      const pickLatestText = (field: string) =>
-        rows
+      const pickLatestText = (field: string) => {
+        const val = rows
           .map((row) => row?.[field])
-          .find((value) => typeof value === "string" && value.trim().length > 0)
-          ?.trim() || "";
+          .find((value) => typeof value === "string" && value.trim().length > 0);
+        return val ? val.trim() : "";
+      };
+
 
       const resolvedName = pickLatestText("name") || shop.name?.trim() || "Barbearia";
       const resolvedDescription = pickLatestText("description") 

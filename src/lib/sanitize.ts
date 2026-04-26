@@ -31,6 +31,13 @@ export function sanitizeEmail(input: unknown): string {
   return cleaned;
 }
 
+/** Sanitize an Instagram handle or link */
+export function sanitizeInstagram(input: string): string {
+  if (!input) return "";
+  return input.replace(/@/g, "").replace(/https?:\/\/(www\.)?instagram\.com\//i, "").split("/")[0].trim();
+}
+
+
 /** Sanitize a phone number (only digits, 10-15 chars) */
 export function sanitizePhone(input: unknown): string {
   if (typeof input !== "string") return "";
