@@ -9,6 +9,7 @@ import {
   Image,
   BarChart3,
   CreditCard,
+  ArrowUpRight,
 } from "lucide-react";
 
 const features = [
@@ -16,109 +17,163 @@ const features = [
     icon: CalendarDays,
     title: "Agendamento Online 24h",
     description: "Seus clientes agendam pelo celular ou computador, escolhendo serviço, profissional, data e horário — sem ligações.",
-  },
-  {
-    icon: DollarSign,
-    title: "Controle Financeiro Completo",
-    description: "Faturamento, contas a pagar e receber, fluxo de caixa e relatórios detalhados para você tomar decisões com dados.",
-  },
-  {
-    icon: Users,
-    title: "Gestão de Profissionais",
-    description: "Cadastre barbeiros, defina horários, bloqueie folgas e acompanhe o desempenho individual de cada um.",
-  },
-  {
-    icon: ClipboardList,
-    title: "Comandas Inteligentes",
-    description: "Abra comandas por cliente, adicione serviços e produtos, e feche com o método de pagamento escolhido.",
-  },
-  {
-    icon: ShoppingBag,
-    title: "Catálogo de Produtos",
-    description: "Cadastre produtos com foto, preço e estoque. Venda direto pelo sistema integrado às comandas.",
+    size: "large",
+    image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&q=80&w=800",
   },
   {
     icon: Bell,
-    title: "Notificações via WhatsApp",
-    description: "Lembretes automáticos de agendamento enviados por WhatsApp, reduzindo faltas e no-shows.",
+    title: "WhatsApp Automático",
+    description: "Lembretes que reduzem 80% das faltas.",
+    size: "small",
   },
   {
-    icon: Image,
-    title: "Galeria de Cortes",
-    description: "Mostre seu trabalho com fotos antes e depois. Destaque os melhores cortes para atrair novos clientes.",
+    icon: DollarSign,
+    title: "Financeiro Blindado",
+    description: "Controle total de entradas e saídas.",
+    size: "small",
+  },
+  {
+    icon: Users,
+    title: "Equipe sob controle",
+    description: "Gestão de comissões e horários.",
+    size: "medium",
   },
   {
     icon: CreditCard,
-    title: "Pagamento Antecipado",
-    description: "Exija sinal ou pagamento completo no momento do agendamento via PIX ou cartão pelo Mercado Pago.",
-  },
-  {
-    icon: BarChart3,
-    title: "Relatórios e Métricas",
-    description: "Relatórios de faturamento, ticket médio, serviços mais vendidos e performance por profissional.",
+    title: "Pagamentos via PIX",
+    description: "Receba antecipado e garanta o corte.",
+    size: "medium",
   },
 ];
 
 const FeaturesSection = () => {
   return (
-    <section id="recursos" className="py-16 sm:py-20 px-4 sm:px-6">
+    <section id="recursos" className="py-24 px-4 bg-[#0a0a0a] overflow-hidden">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12 sm:mb-16">
-          <motion.span
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 300 }}
-            className="inline-block px-4 py-1.5 text-[10px] sm:text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20 mb-4 tracking-wide"
-          >
-            +9 Funcionalidades Integradas
-          </motion.span>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 120 }}
-            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-4"
-          >
-            Tudo Que Sua Barbearia Precisa{" "}
-            <span className="text-gradient-gold">Em Um Só Lugar</span>
-          </motion.h2>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-16 gap-8">
+          <div className="max-w-2xl">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="flex items-center gap-2 mb-4"
+            >
+              <div className="h-[1px] w-8 bg-primary"></div>
+              <span className="text-primary font-bold uppercase tracking-widest text-xs">
+                O Arsenal do Barbeiro Moderno
+              </span>
+            </motion.div>
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-4xl sm:text-5xl md:text-6xl font-[900] text-white tracking-tighter leading-[0.95]"
+            >
+              Tudo que você precisa para <br />
+              <span className="text-gradient-gold">dominar o mercado</span>
+            </motion.h2>
+          </div>
           <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto"
+            className="text-zinc-500 max-w-sm text-lg"
           >
-            Do agendamento ao financeiro, do WhatsApp à galeria de cortes — controle total sem complicação.
+            Esqueça sistemas genéricos. Criamos ferramentas específicas para o workflow de uma barbearia de alto padrão.
           </motion.p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {features.map((f, i) => (
+        {/* Irregular Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          {/* Main Large Feature */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="md:col-span-8 group relative overflow-hidden rounded-3xl bg-zinc-900 border border-white/5"
+          >
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent z-10"></div>
+            <img 
+              src={features[0].image} 
+              alt="Feature" 
+              className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-110 transition-transform duration-700"
+            />
+            <div className="relative z-20 p-8 h-full flex flex-col justify-end min-h-[400px]">
+              <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(212,175,55,0.3)]">
+                <features[0].icon className="text-black" size={28} />
+              </div>
+              <h3 className="text-3xl font-black text-white mb-4 uppercase italic tracking-tighter">{features[0].title}</h3>
+              <p className="text-zinc-300 text-lg max-w-md">{features[0].description}</p>
+              <div className="mt-8 flex items-center gap-2 text-primary font-bold uppercase text-sm tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                Ver detalhes <ArrowUpRight size={16} />
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Secondary Features */}
+          <div className="md:col-span-4 flex flex-col gap-6">
             <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.06, type: "spring", stiffness: 200, damping: 20 }}
-              whileHover={{
-                y: -6,
-                scale: 1.02,
-                transition: { type: "spring", stiffness: 400, damping: 15 },
-              }}
-              whileTap={{ scale: 0.98 }}
-              className="bg-card border border-border rounded-2xl p-5 sm:p-6 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300 group cursor-pointer"
+              className="flex-1 bg-zinc-900 rounded-3xl border border-white/5 p-8 hover:border-primary/30 transition-colors"
             >
-              <motion.div
-                className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3 group-hover:bg-primary/20 transition-colors duration-300"
-                whileHover={{ rotate: [0, -10, 10, 0], transition: { duration: 0.5 } }}
-              >
-                <f.icon className="text-primary group-hover:scale-110 transition-transform duration-300" size={20} />
-              </motion.div>
-              <h3 className="text-sm sm:text-base font-bold mb-1.5 group-hover:text-primary transition-colors duration-300">{f.title}</h3>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{f.description}</p>
+              <div className="w-12 h-12 rounded-xl bg-zinc-800 flex items-center justify-center mb-6">
+                <features[1].icon className="text-primary" size={24} />
+              </div>
+              <h3 className="text-xl font-bold text-white mb-3 uppercase tracking-tighter">{features[1].title}</h3>
+              <p className="text-zinc-400 text-sm">{features[1].description}</p>
             </motion.div>
-          ))}
+
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="flex-1 bg-primary rounded-3xl p-8 hover:bg-amber-600 transition-colors cursor-pointer group"
+            >
+              <div className="w-12 h-12 rounded-xl bg-black/10 flex items-center justify-center mb-6">
+                <features[2].icon className="text-black" size={24} />
+              </div>
+              <h3 className="text-xl font-black text-black mb-3 uppercase tracking-tighter">{features[2].title}</h3>
+              <p className="text-black/70 text-sm font-medium">{features[2].description}</p>
+              <div className="mt-6 flex justify-end">
+                <ArrowUpRight className="text-black group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Bottom Row */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="md:col-span-6 bg-zinc-900 rounded-3xl border border-white/5 p-8 flex items-start gap-6 hover:border-primary/30 transition-colors"
+          >
+            <div className="w-16 h-16 shrink-0 rounded-2xl bg-zinc-800 flex items-center justify-center">
+              <features[3].icon className="text-primary" size={32} />
+            </div>
+            <div>
+              <h3 className="text-2xl font-black text-white mb-3 uppercase italic tracking-tighter">{features[3].title}</h3>
+              <p className="text-zinc-400">{features[3].description}</p>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            className="md:col-span-6 bg-zinc-900 rounded-3xl border border-white/5 p-8 flex items-start gap-6 hover:border-primary/30 transition-colors"
+          >
+            <div className="w-16 h-16 shrink-0 rounded-2xl bg-zinc-800 flex items-center justify-center">
+              <features[4].icon className="text-primary" size={32} />
+            </div>
+            <div>
+              <h3 className="text-2xl font-black text-white mb-3 uppercase italic tracking-tighter">{features[4].title}</h3>
+              <p className="text-zinc-400">{features[4].description}</p>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>
