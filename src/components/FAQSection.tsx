@@ -43,49 +43,53 @@ const faqs = [
 
 const FAQSection = () => {
   return (
-    <section id="faq" className="py-16 sm:py-20 px-4 sm:px-6">
-      <div className="max-w-3xl mx-auto">
-        <div className="text-center mb-10 sm:mb-12">
+    <section id="faq" className="py-24 md:py-32 px-6 bg-background relative overflow-hidden">
+      <div className="max-w-4xl mx-auto relative z-10">
+        <div className="text-center max-w-3xl mx-auto mb-20">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 mb-6"
+          >
+            <span className="text-[10px] font-black uppercase tracking-widest">Suporte e Dúvidas</span>
+          </motion.div>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 120 }}
-            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-3"
+            className="text-4xl md:text-5xl lg:text-6xl font-black mb-8 tracking-tight"
           >
-            Perguntas <span className="text-gradient-gold">Frequentes</span>
+            Tudo o que você <span className="text-gradient-gold">precisa saber</span>
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-sm text-muted-foreground"
+            transition={{ delay: 0.1 }}
+            className="text-lg md:text-xl text-muted-foreground leading-relaxed"
           >
-            Tire suas dúvidas sobre o OppsEvo
+            Transparência total. Se ainda tiver dúvidas, nosso suporte está pronto para ajudar.
           </motion.p>
         </div>
 
-        <Accordion type="single" collapsible className="space-y-3">
+        <Accordion type="single" collapsible className="space-y-6">
           {faqs.map((faq, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.06, type: "spring", stiffness: 200, damping: 20 }}
-              whileHover={{
-                x: 4,
-                transition: { type: "spring", stiffness: 400, damping: 15 },
-              }}
+              transition={{ delay: i * 0.05 }}
             >
               <AccordionItem
                 value={`faq-${i}`}
-                className="bg-card border border-border rounded-xl px-6 data-[state=open]:border-primary/30 hover:border-primary/20 transition-colors duration-300 data-[state=open]:shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.1)]"
+                className="bg-secondary/50 border border-border/50 rounded-[2rem] px-8 py-2 transition-all duration-300 data-[state=open]:bg-background data-[state=open]:border-primary/30 data-[state=open]:shadow-2xl overflow-hidden group"
               >
-                <AccordionTrigger className="text-left text-sm font-semibold hover:no-underline py-4 hover:text-primary transition-colors duration-300">
+                <AccordionTrigger className="text-left text-lg md:text-xl font-black hover:no-underline py-6 hover:text-primary transition-colors duration-300">
                   {faq.q}
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-sm pb-4">
+                <AccordionContent className="text-muted-foreground text-base md:text-lg leading-relaxed pb-8 font-medium">
                   {faq.a}
                 </AccordionContent>
               </AccordionItem>
