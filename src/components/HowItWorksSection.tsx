@@ -99,69 +99,70 @@ const ScreenMockupAgenda = () => (
 
 const HowItWorksSection = () => {
   return (
-    <section id="como-funciona" className="py-24 md:py-32 px-6 bg-background relative overflow-hidden">
-      {/* Dynamic Background Pattern */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)', backgroundSize: '40px 40px' }} />
+    <section id="como-funciona" className="py-24 md:py-40 px-6 bg-background relative overflow-hidden">
+      {/* Background Subtle Gradient */}
+      <div className="absolute inset-0 z-0 opacity-[0.05] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 50% 50%, hsl(var(--primary)), transparent 70%)' }} />
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-24">
+        <div className="text-center max-w-3xl mx-auto mb-32">
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 mb-6"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-primary mb-10 border border-primary/20"
           >
-            <span className="text-[10px] font-black uppercase tracking-widest">Fluxo Inteligente</span>
+            <span className="text-[10px] font-bold tracking-[0.2em] uppercase">The Architecture of Growth</span>
           </motion.div>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-5xl lg:text-6xl font-black mb-8 tracking-tight"
+            className="text-5xl md:text-6xl lg:text-7xl font-black mb-8 tracking-tighter"
           >
-            Sua barbearia no <span className="text-gradient-gold">próximo nível</span> em 4 passos
+            Your operation on <span className="text-gradient-primary">autopilot</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-lg md:text-xl text-muted-foreground leading-relaxed"
+            className="text-xl md:text-2xl text-muted-foreground leading-relaxed font-medium tracking-tight"
           >
-            Simplificamos a complexidade técnica para que você foque na experiência do cliente. Veja como é fácil começar.
+            We've engineered a seamless transition from traditional chaos to absolute digital control. Follow the elite blueprint.
           </motion.p>
         </div>
 
-        <div className="relative mb-24">
+        <div className="relative mb-32">
           {/* Connecting Line (Desktop) */}
-          <div className="absolute top-1/2 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-border to-transparent -translate-y-1/2 hidden lg:block" />
+          <div className="absolute top-1/2 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-primary/20 to-transparent -translate-y-1/2 hidden lg:block" />
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 lg:gap-10">
             {steps.map((s, i) => (
               <motion.div
                 key={i}
                 initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.15, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ delay: i * 0.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 className="relative flex flex-col items-center text-center group"
               >
-                <div className="relative mb-10">
+                <div className="relative mb-12">
                   <motion.div
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    className="w-24 h-24 rounded-[2rem] bg-secondary flex items-center justify-center text-primary relative z-10 border border-border/50 group-hover:border-primary/50 group-hover:bg-primary/5 transition-all duration-500 shadow-xl"
+                    whileHover={{ scale: 1.15, rotate: 12, y: -10 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                    className="w-28 h-28 rounded-[3rem] bg-secondary/50 backdrop-blur-md flex items-center justify-center text-primary relative z-10 border border-white/10 group-hover:border-primary/40 group-hover:bg-primary/5 transition-all duration-500 shadow-2xl"
                   >
-                    <s.icon size={40} strokeWidth={1.5} />
+                    <s.icon size={48} strokeWidth={1.5} />
                   </motion.div>
-                  <div className="absolute -top-4 -right-4 w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xl font-black shadow-lg z-20 group-hover:scale-110 transition-transform duration-500">
+                  <div className="absolute -top-5 -right-5 w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-2xl font-black shadow-2xl z-20 group-hover:scale-110 transition-transform duration-500 border-[4px] border-background">
                     {s.number}
                   </div>
                   {/* Glowing background on hover */}
-                  <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+                  <div className="absolute inset-0 bg-primary/30 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
                 </div>
                 
-                <h3 className="text-2xl font-black mb-4 group-hover:text-primary transition-colors">{s.title}</h3>
-                <p className="text-muted-foreground leading-relaxed font-medium px-4">
+                <h3 className="text-3xl font-black mb-5 group-hover:text-primary transition-colors tracking-tight">{s.title}</h3>
+                <p className="text-lg text-muted-foreground leading-relaxed font-medium px-6 tracking-tight opacity-80">
                   {s.description}
                 </p>
               </motion.div>
@@ -170,17 +171,17 @@ const HowItWorksSection = () => {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 80, scale: 0.95 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          className="relative max-w-5xl mx-auto"
+          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+          className="relative max-w-6xl mx-auto"
         >
-          {/* Floating UI Elements Decor */}
-          <div className="absolute -top-12 -left-12 w-32 h-32 bg-primary/10 rounded-full blur-3xl animate-bounce" style={{ animationDuration: '4s' }} />
-          <div className="absolute -bottom-12 -right-12 w-48 h-48 bg-primary/5 rounded-full blur-3xl animate-pulse" />
+          {/* Visual Polish Elements */}
+          <div className="absolute -top-20 -left-20 w-64 h-64 bg-primary/10 rounded-full blur-[100px] animate-pulse" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-primary/10 rounded-full blur-[120px]" />
           
-          <div className="relative z-10 rounded-[2.5rem] border border-border shadow-[0_40px_100px_-20px_rgba(0,0,0,0.4)] overflow-hidden bg-card/50 backdrop-blur-sm">
+          <div className="relative z-10 rounded-[3rem] border border-white/10 shadow-[0_80px_160px_-40px_rgba(0,0,0,0.6)] overflow-hidden bg-card/40 backdrop-blur-xl scale-[1.02]">
             <ScreenMockupAgenda />
           </div>
         </motion.div>
