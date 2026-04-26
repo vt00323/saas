@@ -6,17 +6,25 @@ import DOMPurify from "dompurify";
 export const stripHtml = (text: string | null | undefined): string => {
   if (typeof text !== "string") return "";
   
-  // Use a manual regex for stripping tags as a second layer/alternative 
-  // because branding fields should NEVER have HTML.
-  const regexCleaned = text.replace(/<[^>]*>/g, "");
+  // Use a temporary DOM element to extract text content, which handles tags with content like <script>
+  // This is a common and effective way to strip HTML in a browser-like environment.
+  // DOMPurify is still used for the heavy lifting.
+  const doc = new DOMParser().parseFromString(text, "text/html");
   
-  const sanitized = DOMPurify.sanitize(regexCleaned, {
+  // Remove script and style elements entirely before extracting text
+  const scripts = doc.querySelectorAll("script, style");
+  scripts.forEach(s => s.remove());
+  
+  const content = doc.body.textContent || "";
+  
+  const sanitized = DOMPurify.sanitize(content, {
     ALLOWED_TAGS: [],
     ALLOWED_ATTR: [],
   });
 
   return sanitized.replace(/javascript:/gi, "").trim();
 };
+
 
 
 
