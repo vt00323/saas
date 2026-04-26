@@ -220,7 +220,7 @@ const CheckoutPage = () => {
             className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft size={18} />
-            <span className="font-bold text-foreground">{step < 3 ? "Voltar" : shopName}</span>
+            <span className="font-bold text-foreground">{step < 3 ? "Voltar" : branding.name}</span>
           </button>
           <button
             onClick={toggleTheme}
