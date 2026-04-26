@@ -70,32 +70,33 @@ const PublicHeader = ({ shopName, logoUrl, onMenuOpen, slug }: PublicHeaderProps
 
   return (
     <header className="sticky top-0 z-50 bg-card/90 backdrop-blur-xl border-b border-border">
-      <div className="max-w-5xl mx-auto px-4 py-3 relative flex items-center justify-between">
+      <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-4">
         {/* Left: Hamburger */}
         <button
           onClick={onMenuOpen}
-          className="p-2 rounded-lg border border-border hover:bg-secondary/50 transition-colors"
+          className="p-2 rounded-lg border border-border hover:bg-secondary/50 transition-colors shrink-0"
         >
           <Menu size={20} />
         </button>
 
-        {/* Center: Logo + Name (absolutely centered) */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 min-w-0 max-w-[calc(100vw-140px)] sm:max-w-[420px] md:max-w-[520px]">
-          <LogoImage 
-            src={logoUrl || undefined} 
-            alt={resolvedShopName} 
-            className="rounded-full"
-            containerClassName="w-8 h-8"
-            fallbackText={resolvedShopName}
-          />
-          <span title={resolvedShopName} className="text-base sm:text-lg font-bold truncate text-center min-w-0">
-            {resolvedShopName}
-          </span>
+        {/* Center: Logo + Name (Flexible center) */}
+        <div className="flex-1 flex items-center justify-center min-w-0">
+          <div className="flex items-center gap-2 max-w-full">
+            <LogoImage 
+              src={logoUrl || undefined} 
+              alt={resolvedShopName} 
+              className="rounded-full"
+              containerClassName="w-8 h-8 shrink-0"
+              fallbackText={resolvedShopName}
+            />
+            <span title={resolvedShopName} className="text-base sm:text-lg font-bold truncate text-center">
+              {resolvedShopName}
+            </span>
+          </div>
         </div>
 
-
         {/* Right: Profile */}
-        <div className="relative" ref={profileRef}>
+        <div className="relative shrink-0" ref={profileRef}>
           <button
             onClick={() => {
               if (hasActiveUser) setProfileOpen(!profileOpen);

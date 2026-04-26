@@ -296,7 +296,17 @@ const AdminSettingsPage = () => {
     // Save settings
     const { error: settingsError } = await supabase
       .from("barbershop_settings")
-      .update({ name, description, about, address, phone, whatsapp, instagram, business_hours: businessHours, payment_methods: paymentMethods })
+      .update({ 
+        name: name.trim().substring(0, 100), 
+        description: description.trim().substring(0, 500), 
+        about: about.trim().substring(0, 2000), 
+        address: address.trim().substring(0, 300), 
+        phone: phone.trim().substring(0, 20), 
+        whatsapp: whatsapp.trim().substring(0, 20), 
+        instagram: instagram.trim().substring(0, 50), 
+        business_hours: businessHours, 
+        payment_methods: paymentMethods 
+      })
       .eq("id", settingsId);
 
     // Save slug if changed

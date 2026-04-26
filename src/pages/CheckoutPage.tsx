@@ -276,7 +276,16 @@ const CheckoutPage = () => {
                     id="clientName"
                     placeholder="Seu nome"
                     value={clientName}
-                    onChange={(e) => { setClientName(e.target.value); setClientFound(false); setFoundClientPhone(null); setClientConfirmState("idle"); setClientPhone(""); setVerifyDigits(""); setVerifyError(false); }}
+                    onChange={(e) => { 
+                      const val = e.target.value.substring(0, 100);
+                      setClientName(val); 
+                      setClientFound(false); 
+                      setFoundClientPhone(null); 
+                      setClientConfirmState("idle"); 
+                      setClientPhone(""); 
+                      setVerifyDigits(""); 
+                      setVerifyError(false); 
+                    }}
                     className="mt-1"
                   />
                   {searchingClient && <p className="text-xs text-muted-foreground mt-1">Buscando cliente...</p>}

@@ -99,14 +99,18 @@ const BarbershopPage = () => {
     if (!barbershopId) return;
     let mounted = true;
     const poll = async () => {
-      const { data } = await supabase
-        .from("barbershops")
-        .select("status")
-        .eq("id", barbershopId)
-        .single();
-      if (data && mounted) {
-        const blocked = data.status === "blocked" || data.status === "canceled";
-        setTenantBlocked(blocked);
+      try {
+        const { data } = await supabase
+          .from("barbershops")
+          .select("status")
+          .eq("id", barbershopId)
+          .single();
+        if (data && mounted) {
+          const blocked = data.status === "blocked" || data.status === "canceled";
+          setTenantBlocked(blocked);
+        }
+      } catch (error) {
+        console.error("Error polling status:", error);
       }
     };
     const interval = window.setInterval(poll, 10_000);
