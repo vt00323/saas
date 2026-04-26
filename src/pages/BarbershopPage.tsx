@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   CalendarDays, Star, MapPin, Clock, CreditCard, Banknote,
-  QrCode, Phone, Instagram, Scissors, Users, Package, ChevronRight, Camera
+  QrCode, Phone, Camera, Scissors, Users, Package, ChevronRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
