@@ -64,21 +64,33 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 animate-in fade-in duration-700">
       {/* Welcome + Link de Agendamento */}
-      <div className="bg-card rounded-xl border border-border p-6">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold">
-              Bem-vindo{(user?.user_metadata?.full_name || profileName) ? `, ${user?.user_metadata?.full_name || profileName}` : ""}!
-            </h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              {format(today, "EEEE, d 'de' MMMM 'de' yyyy", { locale: ptBR })}
-            </p>
-          </div>
-          <Button onClick={handleCopy} className="bg-gradient-gold text-primary-foreground hover:opacity-90 gap-2 shrink-0">
-            <LinkIcon size={16} />
-            LINK DE AGENDAMENTO
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight-titles">
+            Olá{(user?.user_metadata?.full_name || profileName) ? `, ${user?.user_metadata?.full_name || profileName.split(' ')[0]}` : "!"}
+          </h1>
+          <p className="text-muted-foreground text-base mt-2 flex items-center gap-2">
+            <CalendarDays size={16} className="text-primary" />
+            {format(today, "EEEE, d 'de' MMMM", { locale: ptBR })}
+          </p>
+        </div>
+        
+        <div className="flex items-center gap-3">
+          <Button 
+            variant="outline"
+            className="border-white/10 bg-white/5 hover:bg-white/10 hidden sm:flex"
+            onClick={() => window.open(schedulingLink, '_blank')}
+          >
+            Ver Site Público
+          </Button>
+          <Button 
+            onClick={handleCopy} 
+            className="bg-primary text-primary-foreground hover:opacity-90 gap-2 shrink-0 h-11 px-6 shadow-lg shadow-primary/20"
+          >
+            <LinkIcon size={18} />
+            COPIAR LINK
           </Button>
         </div>
       </div>
