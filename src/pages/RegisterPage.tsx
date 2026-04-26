@@ -381,13 +381,13 @@ const RegisterPage = () => {
     setLoading(true);
 
     const { data: signUpData, error } = await supabase.auth.signUp({
-      email,
+      email: email.trim().toLowerCase(),
       password,
       options: {
         emailRedirectTo: window.location.origin,
         data: {
-          full_name: fullName,
-          phone: phone || undefined,
+          full_name: fullName.trim().substring(0, 100),
+          phone: phone.trim().substring(0, 20) || undefined,
           birth_date: birthDate || undefined,
         },
       },
@@ -405,8 +405,8 @@ const RegisterPage = () => {
         .from("profiles")
         .insert({
           user_id: signUpData.user.id,
-          full_name: fullName || "Sem nome",
-          phone: phone || null,
+          full_name: fullName.trim().substring(0, 100) || "Sem nome",
+          phone: phone.trim().substring(0, 20) || null,
           birth_date: birthDate || null,
           status: mode === "barber" && paymentMethod === "cash" ? "pending_approval" : "active",
         });
