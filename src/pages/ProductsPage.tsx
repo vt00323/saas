@@ -8,7 +8,9 @@ import PublicHeader from "@/components/PublicHeader";
 import PublicSideMenu from "@/components/PublicSideMenu";
 import type { MenuItem } from "@/components/PublicSideMenu";
 import { getBarbershopUrl, getSchedulingUrl, isReservedSlug } from "@/lib/barbershopUrls";
+import { useTenantBranding } from "@/hooks/useTenantBranding";
 import NotFound from "@/pages/NotFound";
+
 
 type Product = {
   id: string;
@@ -26,9 +28,9 @@ const ProductsPage = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [shopName, setShopName] = useState(() => localStorage.getItem("tenant_name")?.trim() || "Barbearia");
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const branding = useTenantBranding(slug);
+
 
   useEffect(() => {
     if (!slug) return;
@@ -47,26 +49,20 @@ const ProductsPage = () => {
       }
 
       localStorage.setItem("tenant_slug", slug);
-      if (shop.logo_url) setLogoUrl(shop.logo_url);
 
-      const [{ data: prods }, { data: settings }] = await Promise.all([
-        supabase.from("products").select("id, name, description, price, photo_url, stock, is_active").eq("is_active", true).eq("barbershop_id", shop.id).order("name"),
-        supabase
-          .from("barbershop_settings")
-          .select("name")
-          .eq("barbershop_id", shop.id)
-          .order("updated_at", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-      ]);
+      const { data: prods } = await supabase
+        .from("products")
+        .select("id, name, description, price, photo_url, stock, is_active")
+        .eq("is_active", true)
+        .eq("barbershop_id", shop.id)
+        .order("name");
+
       if (prods) setProducts(prods);
-      const resolvedShopName = settings?.name?.trim() || shop.name?.trim() || "Barbearia";
-      setShopName(resolvedShopName);
-      localStorage.setItem("tenant_name", resolvedShopName);
       setLoading(false);
     };
     fetchData();
   }, [slug]);
+
 
   const handleBuy = (product: Product) => {
     navigate(`/checkout?product_id=${product.id}`);
@@ -82,14 +78,15 @@ const ProductsPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <PublicHeader shopName={shopName} logoUrl={logoUrl} onMenuOpen={() => setMenuOpen(true)} slug={slug} />
+      <PublicHeader shopName={branding.name} logoUrl={branding.logoUrl} onMenuOpen={() => setMenuOpen(true)} slug={slug} />
       <PublicSideMenu
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
-        shopName={shopName}
-        logoUrl={logoUrl}
+        shopName={branding.name}
+        logoUrl={branding.logoUrl}
         menuItems={[
           { label: "Voltar à Barbearia", icon: <Scissors size={18} className="text-muted-foreground" />, onClick: () => navigate(getBarbershopUrl(slug!)) },
+
           { label: "Agendar", icon: <CalendarDays size={18} className="text-primary" />, onClick: () => navigate(getSchedulingUrl(slug!)) },
           { label: "Produtos", icon: <Package size={18} className="text-primary" />, onClick: () => {} },
         ] as MenuItem[]}
@@ -226,7 +223,8 @@ const ProductsPage = () => {
         )}
 
         <div className="text-center py-6">
-          <p className="text-xs text-muted-foreground">© 2026 {shopName}. Todos os direitos reservados.</p>
+          <p className="text-xs text-muted-foreground">© 2026 {branding.name}. Todos os direitos reservados.</p>
+
         </div>
       </div>
     </div>
