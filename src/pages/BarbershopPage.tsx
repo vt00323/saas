@@ -411,24 +411,24 @@ const BarbershopPage = () => {
           className="bg-card rounded-2xl border border-border p-6 space-y-6 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300"
         >
           {/* About */}
-          {settings?.about && (
+          {branding.about && (
             <>
               <div>
                 <h2 className="text-lg font-bold mb-2">Quem somos</h2>
-                <p className="text-muted-foreground text-sm">{settings.about}</p>
+                <p className="text-muted-foreground text-sm">{branding.about}</p>
               </div>
               <div className="border-t border-border" />
             </>
           )}
 
           {/* Location */}
-          {settings?.address && (
+          {branding.address && (
             <>
               <div>
                 <h2 className="text-lg font-bold mb-2">Localização</h2>
                 <div className="flex items-center gap-2 text-muted-foreground text-sm mb-3">
                   <MapPin size={16} className="shrink-0" />
-                  <span>{settings.address}</span>
+                  <span>{branding.address}</span>
                 </div>
                 <div className="rounded-lg overflow-hidden border border-border">
                   <iframe
@@ -438,11 +438,11 @@ const BarbershopPage = () => {
                     style={{ border: 0 }}
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
-                    src={`https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`}
+                    src={`https://www.google.com/maps?q=${encodeURIComponent(branding.address)}&output=embed`}
                   />
                 </div>
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`}
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(branding.address)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-primary text-sm hover:underline mt-2"
@@ -459,7 +459,7 @@ const BarbershopPage = () => {
           <div>
             <h2 className="text-lg font-bold mb-3">Horário de Funcionamento</h2>
             <div className="space-y-2">
-              {(settings?.business_hours || []).map((bh) => (
+              {businessHours.map((bh) => (
                 <div key={bh.day} className="bg-secondary/30 rounded-lg p-3">
                   <p className="font-medium text-sm text-muted-foreground mb-1">{bh.day}</p>
                   {bh.hours.map((h, i) => (
@@ -470,7 +470,7 @@ const BarbershopPage = () => {
                   ))}
                 </div>
               ))}
-              {(!settings?.business_hours || settings.business_hours.length === 0) && (
+              {businessHours.length === 0 && (
                 <p className="text-muted-foreground text-sm">Não informado</p>
               )}
             </div>
@@ -481,38 +481,38 @@ const BarbershopPage = () => {
           <div>
             <h2 className="text-lg font-bold mb-2">Contato</h2>
             <div className="space-y-2 text-sm text-muted-foreground">
-              {settings?.phone && (
+              {branding.phone && (
                 <div className="flex items-center gap-2">
                   <Phone size={16} />
-                  <span>{settings.phone}</span>
+                  <span>{branding.phone}</span>
                 </div>
               )}
-              {settings?.whatsapp && (
-                <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-green-600 dark:text-green-400 hover:underline">
+              {branding.whatsapp && (
+                <a href={`https://wa.me/${branding.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-green-600 dark:text-green-400 hover:underline">
                   <Phone size={16} />
                   <span>WhatsApp</span>
                 </a>
               )}
-              {settings?.instagram && (
-                <a href={`https://instagram.com/${settings.instagram.replace("@", "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-pink-600 dark:text-pink-400 hover:underline">
+              {branding.instagram && (
+                <a href={`https://instagram.com/${branding.instagram.replace("@", "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-pink-600 dark:text-pink-400 hover:underline">
                   <Instagram size={16} />
-                  <span>{settings.instagram}</span>
+                  <span>{branding.instagram}</span>
                 </a>
               )}
-              {!settings?.phone && !settings?.whatsapp && !settings?.instagram && (
+              {!branding.phone && !branding.whatsapp && !branding.instagram && (
                 <p>Não informado</p>
               )}
             </div>
           </div>
 
           {/* Payment Methods */}
-          {settings?.payment_methods && settings.payment_methods.length > 0 && (
+          {paymentMethods.length > 0 && (
             <>
               <div className="border-t border-border" />
               <div>
                 <h2 className="text-lg font-bold mb-3">Formas de Pagamento</h2>
                 <div className="flex gap-6 flex-wrap">
-                  {settings.payment_methods.map((pm) => {
+                  {paymentMethods.map((pm) => {
                     const iconData = paymentIcons[pm] || { icon: CreditCard, color: "text-muted-foreground" };
                     const Icon = iconData.icon;
                     return (
@@ -530,6 +530,7 @@ const BarbershopPage = () => {
               </div>
             </>
           )}
+
         </motion.div>
 
         {/* CTA */}
