@@ -22,34 +22,54 @@ type MenuItem = {
 
 const MENU_SCROLL_STORAGE_KEY = "admin_sidebar_scroll";
 
-const menuItems: MenuItem[] = [
-  { icon: Home, label: "Dashboard", path: "/admin" },
-  { icon: CreditCard, label: "Comandas", path: "/admin/comandas" },
-  { icon: CalendarDays, label: "Agendamentos", path: "/admin/agendamentos" },
-  { icon: TrendingUp, label: "Financeiro", path: "/admin/financeiro" },
-  { icon: Bell, label: "Notificações", path: "/admin/notificacoes" },
-  { icon: DollarSign, label: "Contas", children: [
-    { label: "Contas a Pagar", path: "/admin/contas/pagar" },
-    { label: "Contas a Receber", path: "/admin/contas/receber" },
-  ]},
-  { icon: RefreshCw, label: "Agend. Recorrentes", path: "/admin/agendamentos-recorrentes" },
-  { icon: BarChart3, label: "Relatórios", children: [
-    { label: "Relatório Geral", path: "/admin/relatorios/geral" },
-    { label: "Relatório Financeiro", path: "/admin/relatorios/financeiro" },
-  ]},
-  { icon: Users, label: "Profissionais", path: "/admin/barbeiros" },
-  { icon: Users, label: "Clientes", path: "/admin/clientes" },
-  { icon: Cake, label: "Aniversariantes", path: "/admin/aniversariantes" },
-  { icon: Scissors, label: "Serviços", path: "/admin/servicos" },
-  { icon: CreditCard, label: "Produtos", path: "/admin/produtos" },
-  { icon: Clock, label: "Expedientes", path: "/admin/expedientes" },
-  { icon: Lock, label: "Bloquear Horários", path: "/admin/bloquear-horarios" },
-  { icon: ShoppingBag, label: "Pedidos", path: "/admin/pedidos" },
-  { icon: Camera, label: "Galeria", path: "/admin/galeria" },
-  { icon: Receipt, label: "Minhas Faturas", path: "/admin/faturas" },
-  { icon: CreditCard, label: "Assinatura", path: "/admin/assinatura" },
-  { icon: History, label: "Logs de Atividades", path: "/admin/logs" },
-  { icon: Settings, label: "Config. Barbearia", path: "/admin/site" },
+const menuGroups = [
+  {
+    label: "Principal",
+    items: [
+      { icon: Home, label: "Dashboard", path: "/admin" },
+      { icon: CalendarDays, label: "Agendamentos", path: "/admin/agendamentos" },
+      { icon: CreditCard, label: "Comandas", path: "/admin/comandas" },
+      { icon: RefreshCw, label: "Agend. Recorrentes", path: "/admin/agendamentos-recorrentes" },
+    ]
+  },
+  {
+    label: "Gestão",
+    items: [
+      { icon: Users, label: "Clientes", path: "/admin/clientes" },
+      { icon: Users, label: "Profissionais", path: "/admin/barbeiros" },
+      { icon: Scissors, label: "Serviços", path: "/admin/servicos" },
+      { icon: CreditCard, label: "Produtos", path: "/admin/produtos" },
+      { icon: Clock, label: "Expedientes", path: "/admin/expedientes" },
+      { icon: Lock, label: "Bloquear Horários", path: "/admin/bloquear-horarios" },
+      { icon: Camera, label: "Galeria", path: "/admin/galeria" },
+    ]
+  },
+  {
+    label: "Financeiro",
+    items: [
+      { icon: TrendingUp, label: "Resumo", path: "/admin/financeiro" },
+      { icon: DollarSign, label: "Contas", children: [
+        { label: "Contas a Pagar", path: "/admin/contas/pagar" },
+        { label: "Contas a Receber", path: "/admin/contas/receber" },
+      ]},
+      { icon: BarChart3, label: "Relatórios", children: [
+        { label: "Relatório Geral", path: "/admin/relatorios/geral" },
+        { label: "Relatório Financeiro", path: "/admin/relatorios/financeiro" },
+      ]},
+      { icon: Receipt, label: "Minhas Faturas", path: "/admin/faturas" },
+    ]
+  },
+  {
+    label: "Sistema",
+    items: [
+      { icon: Bell, label: "Notificações", path: "/admin/notificacoes" },
+      { icon: ShoppingBag, label: "Pedidos", path: "/admin/pedidos" },
+      { icon: Cake, label: "Aniversariantes", path: "/admin/aniversariantes" },
+      { icon: History, label: "Logs", path: "/admin/logs" },
+      { icon: CreditCard, label: "Assinatura", path: "/admin/assinatura" },
+      { icon: Settings, label: "Configurações", path: "/admin/site" },
+    ]
+  }
 ];
 
 const bottomItems: MenuItem[] = [
@@ -289,9 +309,20 @@ const AdminSidebar = () => {
       </div>
 
       <nav ref={navRef} onScroll={storeMenuScroll} className="flex-1 p-3 pr-2 space-y-0.5 overflow-y-auto sidebar-scroll">
-        {menuItems
-          .filter((item) => !isStaff || !STAFF_BLOCKED_LABELS.includes(item.label))
-          .map(renderMenuItem)}
+        {menuGroups.map((group) => (
+          <div key={group.label} className="mb-4">
+            {!collapsed && (
+              <h3 className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                {group.label}
+              </h3>
+            )}
+            <div className="space-y-0.5">
+              {group.items
+                .filter((item) => !isStaff || !STAFF_BLOCKED_LABELS.includes(item.label))
+                .map(renderMenuItem)}
+            </div>
+          </div>
+        ))}
       </nav>
 
       <div className="border-t border-border">
