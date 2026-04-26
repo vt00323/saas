@@ -61,7 +61,7 @@ const features = [
 
 const FeaturesSection = () => {
   return (
-    <section id="recursos" className="py-16 sm:py-20 px-4 sm:px-6">
+    <section id="recursos" className="py-20 sm:py-32 px-4 sm:px-6 bg-gradient-to-b from-transparent to-muted/30">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12 sm:mb-16">
           <motion.span
@@ -107,7 +107,7 @@ const FeaturesSection = () => {
                 transition: { type: "spring", stiffness: 400, damping: 15 },
               }}
               whileTap={{ scale: 0.98 }}
-              className="bg-card border border-border rounded-2xl p-5 sm:p-6 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300 group cursor-pointer"
+              className="premium-card group p-6 sm:p-8 overflow-hidden"
             >
               <motion.div
                 className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3 group-hover:bg-primary/20 transition-colors duration-300"

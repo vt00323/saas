@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
-    <footer className="border-t border-border py-8 sm:py-10 px-4 sm:px-6">
+    <footer className="border-t border-border/50 py-12 sm:py-16 px-4 sm:px-6 bg-muted/20">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6">
           <motion.span
