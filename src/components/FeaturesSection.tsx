@@ -12,7 +12,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-const features = [
+const featuresData = [
   {
     icon: CalendarDays,
     title: "Agendamento Online 24h",
@@ -47,6 +47,12 @@ const features = [
 ];
 
 const FeaturesSection = () => {
+  const Icon0 = featuresData[0].icon;
+  const Icon1 = featuresData[1].icon;
+  const Icon2 = featuresData[2].icon;
+  const Icon3 = featuresData[3].icon;
+  const Icon4 = featuresData[4].icon;
+
   return (
     <section id="recursos" className="py-24 px-4 bg-[#0a0a0a] overflow-hidden">
       <div className="max-w-7xl mx-auto">
@@ -94,16 +100,16 @@ const FeaturesSection = () => {
           >
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent z-10"></div>
             <img 
-              src={features[0].image} 
+              src={featuresData[0].image} 
               alt="Feature" 
               className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-110 transition-transform duration-700"
             />
             <div className="relative z-20 p-8 h-full flex flex-col justify-end min-h-[400px]">
               <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(212,175,55,0.3)]">
-                <features[0].icon className="text-black" size={28} />
+                <Icon0 className="text-black" size={28} />
               </div>
-              <h3 className="text-3xl font-black text-white mb-4 uppercase italic tracking-tighter">{features[0].title}</h3>
-              <p className="text-zinc-300 text-lg max-w-md">{features[0].description}</p>
+              <h3 className="text-3xl font-black text-white mb-4 uppercase italic tracking-tighter">{featuresData[0].title}</h3>
+              <p className="text-zinc-300 text-lg max-w-md">{featuresData[0].description}</p>
               <div className="mt-8 flex items-center gap-2 text-primary font-bold uppercase text-sm tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
                 Ver detalhes <ArrowUpRight size={16} />
               </div>
@@ -119,10 +125,10 @@ const FeaturesSection = () => {
               className="flex-1 bg-zinc-900 rounded-3xl border border-white/5 p-8 hover:border-primary/30 transition-colors"
             >
               <div className="w-12 h-12 rounded-xl bg-zinc-800 flex items-center justify-center mb-6">
-                <features[1].icon className="text-primary" size={24} />
+                <Icon1 className="text-primary" size={24} />
               </div>
-              <h3 className="text-xl font-bold text-white mb-3 uppercase tracking-tighter">{features[1].title}</h3>
-              <p className="text-zinc-400 text-sm">{features[1].description}</p>
+              <h3 className="text-xl font-bold text-white mb-3 uppercase tracking-tighter">{featuresData[1].title}</h3>
+              <p className="text-zinc-400 text-sm">{featuresData[1].description}</p>
             </motion.div>
 
             <motion.div
@@ -133,10 +139,10 @@ const FeaturesSection = () => {
               className="flex-1 bg-primary rounded-3xl p-8 hover:bg-amber-600 transition-colors cursor-pointer group"
             >
               <div className="w-12 h-12 rounded-xl bg-black/10 flex items-center justify-center mb-6">
-                <features[2].icon className="text-black" size={24} />
+                <Icon2 className="text-black" size={24} />
               </div>
-              <h3 className="text-xl font-black text-black mb-3 uppercase tracking-tighter">{features[2].title}</h3>
-              <p className="text-black/70 text-sm font-medium">{features[2].description}</p>
+              <h3 className="text-xl font-black text-black mb-3 uppercase tracking-tighter">{featuresData[2].title}</h3>
+              <p className="text-black/70 text-sm font-medium">{featuresData[2].description}</p>
               <div className="mt-6 flex justify-end">
                 <ArrowUpRight className="text-black group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </div>
@@ -151,11 +157,11 @@ const FeaturesSection = () => {
             className="md:col-span-6 bg-zinc-900 rounded-3xl border border-white/5 p-8 flex items-start gap-6 hover:border-primary/30 transition-colors"
           >
             <div className="w-16 h-16 shrink-0 rounded-2xl bg-zinc-800 flex items-center justify-center">
-              <features[3].icon className="text-primary" size={32} />
+              <Icon3 className="text-primary" size={32} />
             </div>
             <div>
-              <h3 className="text-2xl font-black text-white mb-3 uppercase italic tracking-tighter">{features[3].title}</h3>
-              <p className="text-zinc-400">{features[3].description}</p>
+              <h3 className="text-2xl font-black text-white mb-3 uppercase italic tracking-tighter">{featuresData[3].title}</h3>
+              <p className="text-zinc-400">{featuresData[3].description}</p>
             </div>
           </motion.div>
 
@@ -167,11 +173,11 @@ const FeaturesSection = () => {
             className="md:col-span-6 bg-zinc-900 rounded-3xl border border-white/5 p-8 flex items-start gap-6 hover:border-primary/30 transition-colors"
           >
             <div className="w-16 h-16 shrink-0 rounded-2xl bg-zinc-800 flex items-center justify-center">
-              <features[4].icon className="text-primary" size={32} />
+              <Icon4 className="text-primary" size={32} />
             </div>
             <div>
-              <h3 className="text-2xl font-black text-white mb-3 uppercase italic tracking-tighter">{features[4].title}</h3>
-              <p className="text-zinc-400">{features[4].description}</p>
+              <h3 className="text-2xl font-black text-white mb-3 uppercase italic tracking-tighter">{featuresData[4].title}</h3>
+              <p className="text-zinc-400">{featuresData[4].description}</p>
             </div>
           </motion.div>
         </div>
