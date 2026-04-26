@@ -64,10 +64,10 @@ const Navbar = () => {
   const userName = user?.user_metadata?.full_name || user?.email || "";
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border">
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="text-xl sm:text-2xl font-extrabold text-gradient-gold whitespace-nowrap">
-          OppsEvo SaaS
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
+      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <Link to="/" className="text-2xl font-black tracking-tighter text-foreground flex items-center gap-2">
+          OPPS<span className="opacity-40 italic">EVO</span>
         </Link>
 
         {/* Desktop Navigation */}
