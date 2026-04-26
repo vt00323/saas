@@ -1,28 +1,26 @@
-import Navbar from "@/components/Navbar";
-import HeroSection from "@/components/HeroSection";
-import TestimonialsSection from "@/components/TestimonialsSection";
-import FeaturesSection from "@/components/FeaturesSection";
-import HowItWorksSection from "@/components/HowItWorksSection";
-import PlansSection from "@/components/PlansSection";
-import FAQSection from "@/components/FAQSection";
-import CTASection from "@/components/CTASection";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/landing/Navbar";
+import Hero from "@/components/landing/Hero";
+import Features from "@/components/landing/Features";
+import Timeline from "@/components/landing/Timeline";
+import Pricing from "@/components/landing/Pricing";
+import FAQ from "@/components/landing/FAQ";
+import CTA from "@/components/landing/CTA";
+import Footer from "@/components/landing/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import CursorTrail from "@/components/CursorTrail";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background selection:bg-primary selection:text-primary-foreground">
       <CursorTrail />
       <Navbar />
       <main>
-        <HeroSection />
-        <TestimonialsSection />
-        <FeaturesSection />
-        <HowItWorksSection />
-        <PlansSection />
-        <FAQSection />
-        <CTASection />
+        <Hero />
+        <Features />
+        <Timeline />
+        <Pricing />
+        <FAQ />
+        <CTA />
       </main>
       <Footer />
       <WhatsAppButton />
