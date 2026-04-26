@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   CalendarDays, Star, MapPin, Clock, CreditCard, Banknote,
-  QrCode, Phone, Instagram, Scissors, Users, Package, ChevronRight, Camera
+  QrCode, Phone, Camera, Scissors, Users, Package, ChevronRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
@@ -515,7 +515,7 @@ const BarbershopPage = () => {
               )}
               {branding.instagram && (
                 <a href={`https://instagram.com/${sanitizeInstagram(branding.instagram)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-pink-600 dark:text-pink-400 hover:underline">
-                  <Instagram size={16} />
+                  <Camera size={16} />
                   <span>{branding.instagram}</span>
                 </a>
               )}

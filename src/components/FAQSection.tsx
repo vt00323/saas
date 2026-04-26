@@ -43,33 +43,39 @@ const faqs = [
 
 const FAQSection = () => {
   return (
-    <section id="faq" className="py-24 md:py-32 px-6 bg-background relative overflow-hidden">
+    <section id="faq" className="py-24 md:py-40 px-6 bg-background relative overflow-hidden">
+      {/* Background Decor */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none">
+        <div className="absolute top-[20%] left-[-10%] w-64 h-64 bg-primary/5 blur-[80px]" />
+        <div className="absolute bottom-[20%] right-[-10%] w-96 h-96 bg-primary/5 blur-[100px]" />
+      </div>
+
       <div className="max-w-4xl mx-auto relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-20">
+        <div className="text-center max-w-3xl mx-auto mb-24">
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 mb-6"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-primary mb-10 border border-primary/20"
           >
-            <span className="text-[10px] font-black uppercase tracking-widest">Suporte e Dúvidas</span>
+            <span className="text-[10px] font-bold tracking-[0.2em] uppercase">Knowledge Base</span>
           </motion.div>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-5xl lg:text-6xl font-black mb-8 tracking-tight"
+            className="text-5xl md:text-6xl font-black mb-8 tracking-tighter"
           >
-            Tudo o que você <span className="text-gradient-gold">precisa saber</span>
+            Everything you <span className="text-gradient-primary">need to know</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-lg md:text-xl text-muted-foreground leading-relaxed"
+            className="text-xl md:text-2xl text-muted-foreground leading-relaxed font-medium tracking-tight"
           >
-            Transparência total. Se ainda tiver dúvidas, nosso suporte está pronto para ajudar.
+            Total transparency. If you still have questions, our elite support team is ready to assist.
           </motion.p>
         </div>
 
@@ -80,16 +86,16 @@ const FAQSection = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.05 }}
+              transition={{ delay: i * 0.05, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             >
               <AccordionItem
                 value={`faq-${i}`}
-                className="bg-secondary/50 border border-border/50 rounded-[2rem] px-8 py-2 transition-all duration-300 data-[state=open]:bg-background data-[state=open]:border-primary/30 data-[state=open]:shadow-2xl overflow-hidden group"
+                className="glass-card border-white/5 rounded-[2.5rem] px-10 py-2 transition-all duration-500 data-[state=open]:bg-white/[0.03] data-[state=open]:border-primary/40 data-[state=open]:shadow-2xl overflow-hidden group"
               >
-                <AccordionTrigger className="text-left text-lg md:text-xl font-black hover:no-underline py-6 hover:text-primary transition-colors duration-300">
+                <AccordionTrigger className="text-left text-xl md:text-2xl font-black hover:no-underline py-8 hover:text-primary transition-colors duration-300 tracking-tight">
                   {faq.q}
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-base md:text-lg leading-relaxed pb-8 font-medium">
+                <AccordionContent className="text-muted-foreground text-lg md:text-xl leading-relaxed pb-10 font-medium tracking-tight opacity-80">
                   {faq.a}
                 </AccordionContent>
               </AccordionItem>
