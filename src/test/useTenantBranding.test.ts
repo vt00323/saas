@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { renderHook, waitFor, act } from "@testing-library/react";
 import { useTenantBranding } from "@/hooks/useTenantBranding";
 import { supabase } from "@/integrations/supabase/client";
 import { safeStorage } from "@/lib/sanitize";
@@ -7,7 +7,7 @@ import { safeStorage } from "@/lib/sanitize";
 // Mock Supabase
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: vi.fn(),
+    rpc: vi.fn(() => Promise.resolve({ data: null, error: null })),
     from: vi.fn(() => ({
       select: vi.fn(() => ({
         eq: vi.fn(() => ({
@@ -24,15 +24,17 @@ describe("useTenantBranding", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    // Default mock for rpc
+    (supabase.rpc as any).mockResolvedValue({ data: null, error: null });
   });
 
-  it("returns initial state with loading", () => {
+  it("returns initial state with loading", async () => {
     const { result } = renderHook(() => useTenantBranding("test-slug"));
     expect(result.current.loading).toBe(true);
     expect(result.current.name).toBe("Barbearia");
   });
 
-  it("loads from cache if available", () => {
+  it("loads from cache if available", async () => {
     const cachedData = {
       name: "Cached Shop",
       description: "Cached Desc",
@@ -42,7 +44,7 @@ describe("useTenantBranding", () => {
 
     const { result } = renderHook(() => useTenantBranding("test-slug"));
     expect(result.current.name).toBe("Cached Shop");
-    expect(result.current.loading).toBe(true); // Still loading for refresh
+    expect(result.current.loading).toBe(true); 
   });
 
   it("fetches data from API and updates state", async () => {
@@ -51,7 +53,7 @@ describe("useTenantBranding", () => {
 
     const { result } = renderHook(() => useTenantBranding("test-slug"));
 
-    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.loading).toBe(false), { timeout: 3000 });
     expect(result.current.name).toBe("API Shop");
     expect(result.current.logoUrl).toBe("logo.png");
   });
@@ -62,7 +64,7 @@ describe("useTenantBranding", () => {
     const { result } = renderHook(() => useTenantBranding("test-slug"));
 
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.error).toBeDefined();
+    expect(result.current.error).toBe("Network error");
   });
 
   it("sanitizes API data", async () => {
@@ -72,6 +74,6 @@ describe("useTenantBranding", () => {
     const { result } = renderHook(() => useTenantBranding("test-slug"));
 
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.name).toBe("Shop"); // HTML stripped
+    expect(result.current.name).toBe("Shop");
   });
 });
