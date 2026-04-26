@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { ReactNode, useEffect } from "react";
 import { getBarbershopUrl } from "@/lib/barbershopUrls";
+import { LogoImage } from "@/components/LogoImage";
+import { safeStorage } from "@/lib/sanitize";
+
 
 export interface MenuItem {
   label: string;
@@ -28,7 +31,7 @@ const PublicSideMenu = ({ open, onClose, shopName, logoUrl, menuItems, slug }: P
   const { user, signOut, loading, isApproved } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
-  const resolvedSlug = slug || localStorage.getItem("tenant_slug") || "";
+  const resolvedSlug = slug || safeStorage.getItem("tenant_slug") || "";
 
   // Prevent body scroll when menu is open
   useEffect(() => {
@@ -49,8 +52,8 @@ const PublicSideMenu = ({ open, onClose, shopName, logoUrl, menuItems, slug }: P
       };
     }
   }, [open]);
-  const initials = shopName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const hasActiveUser = !!user && isApproved && !loading;
+
 
   const handleLogout = async () => {
     onClose();
@@ -79,9 +82,14 @@ const PublicSideMenu = ({ open, onClose, shopName, logoUrl, menuItems, slug }: P
             {/* Header */}
             <div className="p-5 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary overflow-hidden">
-                  {logoUrl ? <img src={logoUrl} alt="Logo" className="w-full h-full object-cover" /> : initials}
-                </div>
+                <LogoImage 
+                  src={logoUrl || undefined} 
+                  alt={shopName} 
+                  className="rounded-full"
+                  containerClassName="w-8 h-8"
+                  fallbackText={shopName}
+                />
+
                 <span className="font-bold">{shopName}</span>
               </div>
               <button onClick={onClose} className="p-1 rounded-lg hover:bg-secondary/50">
