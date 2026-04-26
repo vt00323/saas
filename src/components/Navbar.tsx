@@ -10,9 +10,9 @@ import { useIsAdmin } from "@/hooks/useRole";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useTenant } from "@/contexts/TenantContext";
 
-const linkClass = "text-sm text-muted-foreground hover:text-foreground transition-colors";
-const mobileLinkClass = "flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors py-1";
-const sectionLabel = "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60 mt-3 mb-1";
+const linkClass = "text-sm font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors";
+const mobileLinkClass = "flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors py-1";
+const sectionLabel = "text-[10px] font-black uppercase tracking-[0.3em] text-zinc-600 mt-6 mb-2";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
