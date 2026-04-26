@@ -69,34 +69,35 @@ const PlansSection = () => {
   if (plans.length === 0) return null;
 
   return (
-    <section id="planos" className="py-12 sm:py-16 md:py-20 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-10 sm:mb-12 md:mb-16">
-          <motion.span
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
+    <section id="planos" className="py-24 md:py-32 px-6 bg-secondary/30 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="text-center max-w-3xl mx-auto mb-20">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="inline-block px-4 py-1.5 text-[10px] sm:text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20 mb-4 tracking-wide"
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 mb-6"
           >
-            Planos Acessíveis
-          </motion.span>
+            <span className="text-[10px] font-black uppercase tracking-widest">Investimento Transparente</span>
+          </motion.div>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-3"
+            className="text-4xl md:text-5xl lg:text-6xl font-black mb-8 tracking-tight"
           >
-            Escolha o Plano <span className="text-gradient-gold">Ideal</span>
+            Escolha o plano para <span className="text-gradient-gold">escalar</span> seu lucro
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-sm text-muted-foreground max-w-lg mx-auto"
+            transition={{ delay: 0.1 }}
+            className="text-lg md:text-xl text-muted-foreground leading-relaxed"
           >
-            {freeTrialEnabled
-              ? "Teste grátis por tempo limitado. Cancele quando quiser, sem multas."
-              : "Comece hoje mesmo. Cancele quando quiser, sem multas."}
+            Sem letras miúdas. {freeTrialEnabled 
+              ? "Teste grátis agora e sinta a diferença na sua operação." 
+              : "Assine agora e tenha controle total do seu negócio."}
           </motion.p>
         </div>
 
@@ -104,102 +105,85 @@ const PlansSection = () => {
           const visiblePlans = plans.filter((plan) => freeTrialEnabled || Number(plan.price) > 0);
           const count = visiblePlans.length;
           const gridClass = count === 1
-            ? "sm:grid-cols-1 max-w-md"
+            ? "max-w-md mx-auto"
             : count === 2
-              ? "sm:grid-cols-2 max-w-3xl"
-              : count === 3
-                ? "sm:grid-cols-3"
-                : "sm:grid-cols-2 lg:grid-cols-4";
+              ? "max-w-4xl mx-auto md:grid-cols-2"
+              : "md:grid-cols-2 lg:grid-cols-3";
 
           return (
-            <div className={`grid grid-cols-1 gap-5 sm:gap-6 md:gap-8 max-w-5xl mx-auto ${gridClass}`}>
+            <div className={`grid gap-8 ${gridClass}`}>
               {visiblePlans.map((plan, i) => {
-            const features = buildFeatures(plan.limits || {});
+                const features = buildFeatures(plan.limits || {});
+                const isRecommended = plan.recommended;
 
-            return (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.12, type: "spring", stiffness: 260, damping: 20 }}
-                whileHover={{ 
-                  y: -8, 
-                  scale: 1.03,
-                  transition: { type: "spring", stiffness: 400, damping: 15 }
-                }}
-                whileTap={{ scale: 0.98 }}
-                className={`relative bg-card border rounded-2xl p-5 sm:p-6 md:p-8 flex flex-col cursor-pointer group transition-shadow duration-300 ${
-                  plan.recommended 
-                    ? "border-primary shadow-gold hover:shadow-[0_20px_60px_-12px_hsl(var(--primary)/0.4)]" 
-                    : "border-border hover:border-primary/40 hover:shadow-[0_20px_50px_-12px_hsl(var(--primary)/0.15)]"
-                }`}
-              >
-                {plan.recommended && (
-                  <motion.span 
-                    initial={{ scale: 0, opacity: 0 }}
-                    whileInView={{ scale: 1, opacity: 1 }}
+                return (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: i * 0.12 + 0.3, type: "spring", stiffness: 500 }}
-                    className="absolute -top-3 inset-x-0 mx-auto w-fit px-3 sm:px-4 py-1 text-[10px] sm:text-xs font-bold rounded-full bg-gradient-gold text-primary-foreground uppercase tracking-wider whitespace-nowrap z-10"
+                    transition={{ delay: i * 0.1, duration: 0.7 }}
+                    whileHover={{ y: -12 }}
+                    className={`relative flex flex-col p-10 rounded-[3rem] transition-all duration-500 bg-background border ${
+                      isRecommended 
+                        ? "border-primary shadow-[0_40px_100px_-25px_hsl(var(--primary)/0.25)] z-20 scale-105" 
+                        : "border-border hover:border-primary/30 z-10"
+                    }`}
                   >
-                    Recomendado
-                  </motion.span>
-                )}
+                    {isRecommended && (
+                      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-2 bg-primary text-primary-foreground text-xs font-black uppercase tracking-[0.2em] rounded-full shadow-lg whitespace-nowrap">
+                        Mais Popular
+                      </div>
+                    )}
 
-                <h3 className="text-base sm:text-lg md:text-xl font-extrabold mb-1 group-hover:text-primary transition-colors duration-300">{plan.name}</h3>
+                    <div className="mb-10">
+                      <h3 className="text-2xl font-black mb-4 uppercase tracking-tight">{plan.name}</h3>
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-5xl font-black text-foreground">
+                          {Number(plan.price) === 0 ? "Grátis" : `R$${Math.floor(Number(plan.price))}`}
+                        </span>
+                        {Number(plan.price) > 0 && (
+                          <span className="text-xl font-bold text-muted-foreground">,{(Number(plan.price) % 1).toFixed(2).split('.')[1]}</span>
+                        )}
+                        {Number(plan.price) > 0 && (
+                          <span className="text-muted-foreground ml-2 font-medium">/mês</span>
+                        )}
+                      </div>
+                    </div>
 
-                <div className="mb-4">
-                  <span className="text-2xl sm:text-3xl font-extrabold text-foreground group-hover:text-primary transition-colors duration-300">
-                    {Number(plan.price) === 0 ? "Grátis" : `R$ ${Number(plan.price).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                  </span>
-                  {Number(plan.price) > 0 && <span className="text-xs text-muted-foreground">/mês</span>}
-                </div>
+                    <div className="space-y-4 mb-12 flex-1">
+                      {features.map((f, j) => (
+                        <div key={j} className="flex items-center gap-4">
+                          <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${f.included ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground/30"}`}>
+                            {f.included ? <Check size={14} strokeWidth={3} /> : <X size={14} strokeWidth={3} />}
+                          </div>
+                          <span className={`text-base font-medium ${f.included ? "text-foreground" : "text-muted-foreground/50"}`}>
+                            {f.text}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
 
-                {freeTrialEnabled && plan.has_trial && (
-                  <span className="inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20 mb-4 w-fit">
-                    Teste grátis disponível
-                  </span>
-                )}
-
-                <ul className="space-y-2 sm:space-y-2.5 mb-6 sm:mb-8 flex-1">
-                  {features.map((f, j) => (
-                    <motion.li 
-                      key={j} 
-                      className="flex items-start gap-2 text-xs sm:text-sm"
-                      initial={{ opacity: 0, x: -10 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: i * 0.1 + j * 0.04 }}
+                    <Link
+                      to={Number(plan.price) === 0
+                        ? "/login"
+                        : `/registro?mode=barber&plan=${encodeURIComponent(plan.name)}&price=${plan.price}`
+                      }
+                      className={`w-full py-5 rounded-2xl font-black text-lg text-center transition-all duration-300 ${
+                        isRecommended
+                          ? "bg-primary text-primary-foreground shadow-[0_15px_30px_-10px_hsl(var(--primary)/0.5)] hover:bg-primary/90"
+                          : "bg-secondary text-foreground hover:bg-primary hover:text-primary-foreground border border-border/50"
+                      }`}
                     >
-                      {f.included ? (
-                        <Check size={14} className="text-primary flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-200" />
-                      ) : (
-                        <X size={14} className="text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-                      )}
-                      <span className={f.included ? "text-foreground" : "text-muted-foreground/50"}>
-                        {f.text}
-                      </span>
-                    </motion.li>
-                  ))}
-                </ul>
+                      {Number(plan.price) === 0 ? "Começar Grátis" : (freeTrialEnabled && plan.has_trial) ? "Testar Grátis" : ctaText}
+                    </Link>
 
-                <Link
-                  to={Number(plan.price) === 0
-                    ? "/login"
-                    : `/registro?mode=barber&plan=${encodeURIComponent(plan.name)}&price=${plan.price}`
-                  }
-                  className={`relative block text-center px-5 sm:px-6 py-2.5 sm:py-3 font-semibold rounded-xl transition-all duration-300 text-sm sm:text-base overflow-hidden ${
-                    plan.recommended
-                      ? "bg-gradient-gold text-primary-foreground shadow-gold hover:shadow-[0_8px_30px_-4px_hsl(var(--primary)/0.5)] hover:scale-[1.02] active:scale-[0.98]"
-                      : "border border-border text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary hover:scale-[1.02] active:scale-[0.98]"
-                  }`}
-                >
-                  {Number(plan.price) === 0 ? "Começar Grátis" : (freeTrialEnabled && plan.has_trial) ? "Testar Grátis" : ctaText}
-                </Link>
-              </motion.div>
-            );
-          })}
+                    <p className="mt-6 text-center text-xs font-bold text-muted-foreground uppercase tracking-widest opacity-60">
+                      Cancele quando quiser • Sem fidelidade
+                    </p>
+                  </motion.div>
+                );
+              })}
             </div>
           );
         })()}
