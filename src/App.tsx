@@ -23,7 +23,6 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminBarbersPage from "./pages/AdminBarbersPage";
 import AdminServicesPage from "./pages/AdminServicesPage";
 import AdminAppointmentsPage from "./pages/AdminAppointmentsPage";
-import AdminAccountPage from "./pages/AdminAccountPage";
 import AdminOwnerAccountPage from "./pages/AdminOwnerAccountPage";
 import AdminNotificacoesPage from "./pages/AdminNotificacoesPage";
 import AdminComandasPage from "./pages/AdminComandasPage";
