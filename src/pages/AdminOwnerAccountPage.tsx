@@ -155,7 +155,7 @@ const AdminOwnerAccountPage = () => {
     <div className="space-y-6 max-w-3xl mx-auto">
       <div>
         <h1 className="text-2xl font-bold">Configuração da Conta</h1>
-        <p className="text-muted-foreground text-sm">Gerencie seus dados pessoais e informações de acesso.</p>
+        <p className="text-muted-foreground text-sm">Gerencie seus dados pessoais, preferências e informações de acesso.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -197,6 +197,66 @@ const AdminOwnerAccountPage = () => {
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Salvar Alterações
               </Button>
+            </CardContent>
+          </Card>
+
+          {/* Preferências */}
+          <Card className="border-border bg-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Palette className="h-5 w-5 text-primary" /> Preferências do Sistema
+              </CardTitle>
+              <CardDescription>Configure como você interage com a plataforma.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              {/* Theme */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  {theme === "dark" ? <Moon className="h-5 w-5 text-muted-foreground" /> : <Sun className="h-5 w-5 text-amber-500" />}
+                  <div>
+                    <p className="text-sm font-medium">Tema</p>
+                    <p className="text-xs text-muted-foreground">{theme === "dark" ? "Modo escuro ativo" : "Modo claro ativo"}</p>
+                  </div>
+                </div>
+                <Switch
+                  checked={theme === "light"}
+                  onCheckedChange={toggleTheme}
+                />
+              </div>
+              <Separator className="bg-border" />
+              {/* Push Notifications */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  {pushEnabled ? <Bell className="h-5 w-5 text-primary" /> : <BellOff className="h-5 w-5 text-muted-foreground" />}
+                  <div>
+                    <p className="text-sm font-medium">Notificações Push</p>
+                    <p className="text-xs text-muted-foreground">Receba alertas em tempo real no navegador</p>
+                  </div>
+                </div>
+                <Switch checked={pushEnabled} onCheckedChange={togglePush} />
+              </div>
+              {/* Email Notifications */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Mail className="h-5 w-5 text-muted-foreground" />
+                  <div>
+                    <p className="text-sm font-medium">Notificações por E-mail</p>
+                    <p className="text-xs text-muted-foreground">Resumos e alertas importantes por e-mail</p>
+                  </div>
+                </div>
+                <Switch checked={emailNotifs} onCheckedChange={toggleEmailNotifs} />
+              </div>
+              {/* Sound */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Bell className="h-5 w-5 text-muted-foreground" />
+                  <div>
+                    <p className="text-sm font-medium">Sons</p>
+                    <p className="text-xs text-muted-foreground">Som ao receber notificação</p>
+                  </div>
+                </div>
+                <Switch checked={soundEnabled} onCheckedChange={toggleSound} />
+              </div>
             </CardContent>
           </Card>
 
