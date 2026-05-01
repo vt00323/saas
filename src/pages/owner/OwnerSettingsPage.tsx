@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -10,8 +10,10 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Settings, Save, Shield, RefreshCw, Trash2, CreditCard, MessageSquare, Building, Globe, QrCode, CheckCircle, XCircle, Loader2, Bell, Lightbulb, AlertTriangle } from "lucide-react";
+import { Settings, Save, Shield, RefreshCw, Trash2, CreditCard, MessageSquare, Building, Globe, QrCode, CheckCircle, XCircle, Loader2, Bell, Lightbulb, AlertTriangle, User, Phone, Mail, LogOut } from "lucide-react";
 import { toast } from "sonner";
+import { Separator } from "@/components/ui/separator";
+import { useAuth } from "@/contexts/AuthContext";
 
 type Plan = { id: string; name: string; price: number; is_active: boolean };
 
