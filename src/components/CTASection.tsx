@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Shield, Zap, HeartHandshake, Gift } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 
 const benefits = [
   { icon: Zap, text: "Ativação imediata" },
@@ -11,6 +12,7 @@ const benefits = [
 ];
 
 const CTASection = () => {
+  const { user, isAdmin } = useAuth();
   const registerUrl = "/registro?mode=barber";
   const [trialEnabled, setTrialEnabled] = useState(false);
 
@@ -88,10 +90,10 @@ const CTASection = () => {
           >
             <motion.div whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.96 }}>
               <Link
-                to={registerUrl}
+                to={user && isAdmin ? "/admin" : registerUrl}
                 className="inline-flex items-center gap-2 px-10 py-4 font-bold rounded-xl bg-gradient-gold text-primary-foreground hover:shadow-[0_12px_40px_-8px_hsl(var(--primary)/0.5)] transition-all duration-300 shadow-gold text-base sm:text-lg cursor-pointer"
               >
-                Começar Agora <ArrowRight size={18} />
+                {user && isAdmin ? "Ir para o Painel" : "Começar Agora"} <ArrowRight size={18} />
               </Link>
             </motion.div>
 
@@ -105,10 +107,10 @@ const CTASection = () => {
                 transition={{ delay: 0.6, type: "spring", stiffness: 200 }}
               >
                 <Link
-                  to="/registro?mode=barber&trial=true"
+                  to={user && isAdmin ? "/admin" : "/registro?mode=barber&trial=true"}
                   className="inline-flex items-center gap-2 px-8 py-4 font-bold rounded-xl border border-green-500/40 text-green-600 dark:text-green-400 bg-green-500/5 hover:bg-green-500/10 hover:border-green-500/60 transition-all duration-300 text-base sm:text-lg cursor-pointer"
                 >
-                  <Gift size={18} /> Testar Grátis
+                  <Gift size={18} /> {user && isAdmin ? "Painel de Controle" : "Testar Grátis"}
                 </Link>
               </motion.div>
             )}

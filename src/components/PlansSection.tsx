@@ -189,6 +189,12 @@ const PlansSection = () => {
                     ? "/login"
                     : `/registro?mode=barber&plan=${encodeURIComponent(plan.name)}&price=${plan.price}`
                   }
+                  onClick={(e) => {
+                    // Prevent navigation if already in admin panel or if handled by Link
+                    if (window.location.pathname.startsWith('/admin')) {
+                      e.preventDefault();
+                    }
+                  }}
                   className={`relative block text-center px-5 sm:px-6 py-2.5 sm:py-3 font-semibold rounded-xl transition-all duration-300 text-sm sm:text-base overflow-hidden ${
                     plan.recommended
                       ? "bg-gradient-gold text-primary-foreground shadow-gold hover:shadow-[0_8px_30px_-4px_hsl(var(--primary)/0.5)] hover:scale-[1.02] active:scale-[0.98]"

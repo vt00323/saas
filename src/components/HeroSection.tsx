@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, ArrowRight, Gift } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import HeroMockups from "@/components/HeroMockups";
 
 const highlights = [
@@ -13,6 +14,7 @@ const highlights = [
 ];
 
 const HeroSection = () => {
+  const { user, isAdmin } = useAuth();
   const registerUrl = "/registro?mode=barber";
   const [trialEnabled, setTrialEnabled] = useState(false);
 
@@ -98,10 +100,10 @@ const HeroSection = () => {
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
               <Link
-                to={registerUrl}
+                to={user && isAdmin ? "/admin" : registerUrl}
                 className="px-6 sm:px-8 py-3 sm:py-3.5 font-semibold rounded-xl bg-gradient-gold text-primary-foreground hover:shadow-[0_8px_30px_-4px_hsl(var(--primary)/0.5)] transition-all duration-300 shadow-gold text-center flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
               >
-                Começar Agora <ArrowRight size={16} />
+                {user && isAdmin ? "Acessar Meu Painel" : "Começar Agora"} <ArrowRight size={16} />
               </Link>
             </motion.div>
 
@@ -114,10 +116,10 @@ const HeroSection = () => {
                 transition={{ delay: 0.8, type: "spring", stiffness: 200 }}
               >
                 <Link
-                  to="/registro?mode=barber&trial=true"
+                  to={user && isAdmin ? "/admin" : "/registro?mode=barber&trial=true"}
                   className="px-6 sm:px-8 py-3 sm:py-3.5 font-semibold rounded-xl border border-green-500/40 text-green-600 dark:text-green-400 bg-green-500/5 hover:bg-green-500/10 hover:border-green-500/60 transition-all duration-300 text-center flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
                 >
-                  <Gift size={16} /> Testar Grátis
+                  <Gift size={16} /> {user && isAdmin ? "Gestão Ativa" : "Testar Grátis"}
                 </Link>
               </motion.div>
             )}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +36,7 @@ type PlanOption = {
 };
 
 const RegisterPage = () => {
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,6 +55,13 @@ const RegisterPage = () => {
 
   // Barber mode: step 0 = plan selection (if no plan in URL), 1 = personal, 2 = shop, 3 = payment
   const [barberStep, setBarberStep] = useState(() => (selectedPlanName ? 1 : 0));
+
+  // If user is already logged in as admin/owner, redirect to admin dashboard
+  useEffect(() => {
+    if (!authLoading && user && isAdmin) {
+      navigate("/admin", { replace: true });
+    }
+  }, [user, isAdmin, authLoading, navigate]);
 
   // Reset plan-related state whenever URL params change (e.g. navigating back and clicking a different CTA)
   useEffect(() => {
