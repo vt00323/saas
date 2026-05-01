@@ -100,10 +100,10 @@ const HeroSection = () => {
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
               <Link
-                to={registerUrl}
+                to={user && isAdmin ? "/admin" : registerUrl}
                 className="px-6 sm:px-8 py-3 sm:py-3.5 font-semibold rounded-xl bg-gradient-gold text-primary-foreground hover:shadow-[0_8px_30px_-4px_hsl(var(--primary)/0.5)] transition-all duration-300 shadow-gold text-center flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
               >
-                Começar Agora <ArrowRight size={16} />
+                {user && isAdmin ? "Acessar Meu Painel" : "Começar Agora"} <ArrowRight size={16} />
               </Link>
             </motion.div>
 
