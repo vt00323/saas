@@ -355,14 +355,7 @@ const AdminSidebar = () => {
               <MessageCircle size={actionIconSize} className="shrink-0" />
               {!collapsed && <span>Fale Conosco</span>}
             </a>
-            <Link
-              to="/"
-              className="flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-[15px] md:text-sm text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-              onClick={closeMobileMenu}
-            >
-              <Home size={actionIconSize} className="shrink-0" />
-              {!collapsed && <span>Voltar ao site</span>}
-            </Link>
+            {/* Botão voltar ao site removido conforme solicitado */}
             <button
               onClick={() => {
                 closeMobileMenu();
