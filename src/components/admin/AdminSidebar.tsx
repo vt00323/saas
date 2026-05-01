@@ -73,7 +73,8 @@ const menuGroups = [
 ];
 
 const bottomItems: MenuItem[] = [
-  { icon: UserCircle, label: "Minha Conta", path: "/admin/minha-conta" },
+  { icon: UserCircle, label: "Perfil Público", path: "/admin/minha-conta" },
+  { icon: Settings, label: "Config. Conta", path: "/admin/configuracao-conta" },
 ];
 
 const AdminSidebar = () => {
