@@ -14,6 +14,7 @@ const highlights = [
 ];
 
 const HeroSection = () => {
+  const { user, isAdmin } = useAuth();
   const registerUrl = "/registro?mode=barber";
   const [trialEnabled, setTrialEnabled] = useState(false);
 
