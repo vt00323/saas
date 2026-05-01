@@ -6,6 +6,7 @@ const actions = [
   { icon: Users, label: "Profissionais", desc: "Gerencie sua equipe", path: "/admin/barbeiros", iconBg: "bg-purple-500" },
   { icon: Scissors, label: "Serviços", desc: "Gerencie seus serviços", path: "/admin/servicos", iconBg: "bg-blue-600" },
   { icon: UserCheck, label: "Clientes", desc: "Gerencie seus clientes", path: "/admin/clientes", iconBg: "bg-green-500" },
+  { icon: Settings, label: "Configurar Conta", desc: "Dados da sua conta e acesso", path: "/admin/configuracao-conta", iconBg: "bg-amber-500" },
 ];
 
 const QuickActions = () => {
