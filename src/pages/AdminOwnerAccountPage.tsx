@@ -154,7 +154,7 @@ const AdminOwnerAccountPage = () => {
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
       <div>
-        <h1 className="text-2xl font-bold">Configuração da Conta</h1>
+        <h1 className="text-2xl font-bold">Minha Conta</h1>
         <p className="text-muted-foreground text-sm">Gerencie seus dados pessoais, preferências e informações de acesso.</p>
       </div>
 
