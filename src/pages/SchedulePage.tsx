@@ -460,7 +460,8 @@ const SchedulePage = () => {
     return appointmentId;
   };
 
-  const today = new Date().toISOString().split("T")[0];
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const selectedServiceData = services.find((s) => s.id === selectedService);
 
   // Calculate advance payment amount
