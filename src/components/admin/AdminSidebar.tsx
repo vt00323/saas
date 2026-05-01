@@ -67,7 +67,7 @@ const menuGroups = [
       { icon: Cake, label: "Aniversariantes", path: "/admin/aniversariantes" },
       { icon: History, label: "Logs", path: "/admin/logs" },
       { icon: CreditCard, label: "Assinatura", path: "/admin/assinatura" },
-      { icon: Settings, label: "Configurações", path: "/admin/site" },
+      { icon: Settings, label: "Página & Site", path: "/admin/site" },
     ]
   }
 ];
