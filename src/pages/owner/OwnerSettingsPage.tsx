@@ -72,15 +72,71 @@ const OwnerSettingsPage = () => {
       });
       setSettings(map);
       setPlans((plansRes.data as Plan[]) || []);
+
+      if (user) {
+        setEmail(user.email || "");
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name, phone")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (profile) {
+          setFullName(profile.full_name || "");
+          setPhone(profile.phone || "");
+        }
+      }
+
       setLoading(false);
 
-      // Check cron secret status via edge function
+      // Check statuses
       checkCronStatus();
       checkSaasMpStatus();
       checkVapidStatus();
     };
     load();
-  }, []);
+  }, [user]);
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    setSavingProfile(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ full_name: fullName, phone })
+      .eq("user_id", user.id);
+
+    if (error) {
+      toast.error("Erro ao salvar perfil");
+    } else {
+      toast.success("Perfil atualizado com sucesso");
+    }
+    setSavingProfile(false);
+  };
+
+  const handleUpdateEmail = async () => {
+    if (!email || !user) return;
+    setSavingEmail(true);
+    const { error } = await supabase.auth.updateUser({ email });
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success("E-mail de confirmação enviado!");
+    }
+    setSavingEmail(false);
+  };
+
+  const handleResetPassword = async () => {
+    if (!user?.email) return;
+    setResettingPassword(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success("E-mail de redefinição enviado!");
+    }
+    setResettingPassword(false);
+  };
 
   const checkCronStatus = async () => {
     try {
