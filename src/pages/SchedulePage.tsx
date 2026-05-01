@@ -319,29 +319,44 @@ const SchedulePage = () => {
         }
 
         const duration = services.find(s => s.id === selectedService)?.duration_minutes || 30;
+        let slots: string[] = [];
+        
         if (schedulesRes.data && schedulesRes.data.length > 0) {
-          let slots = generateDynamicSlots(schedulesRes.data, duration);
-
-          // Filter past times if date is today (with 30min minimum advance)
-          const todayStr = new Date().toISOString().split("T")[0];
-          if (selectedDate === todayStr) {
-            const now = new Date();
-            const currentMinutes = now.getHours() * 60 + now.getMinutes() + 30; // +30min buffer
-            slots = slots.filter(slot => {
-              const [h, m] = slot.split(":").map(Number);
-              return h * 60 + m > currentMinutes;
-            });
-          }
-
-          // Also filter past dates entirely — prevent selecting today if all slots passed
-          if (selectedDate < todayStr) {
+          slots = generateDynamicSlots(schedulesRes.data, duration);
+        } else {
+          // Check if barber has ANY schedule. If they do, and none for today, they are closed.
+          // Otherwise, if they have no schedules at all, show fallback.
+          const { count } = await supabase
+            .from("work_schedules")
+            .select("*", { count: 'exact', head: true })
+            .eq("barber_id", selectedBarber)
+            .eq("is_active", true);
+            
+          if (count === 0) {
+            slots = [...fallbackTimeSlots];
+          } else {
             slots = [];
           }
-
-          setDynamicTimeSlots(slots);
-        } else {
-          setDynamicTimeSlots(fallbackTimeSlots);
         }
+
+        // Filter past times if date is today (with 30min minimum advance)
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        
+        if (selectedDate === todayStr) {
+          const currentMinutes = now.getHours() * 60 + now.getMinutes() + 30; // +30min buffer
+          slots = slots.filter(slot => {
+            const [h, m] = slot.split(":").map(Number);
+            return h * 60 + m > currentMinutes;
+          });
+        }
+
+        // Also filter past dates entirely
+        if (selectedDate < todayStr) {
+          slots = [];
+        }
+
+        setDynamicTimeSlots(slots);
       };
       fetchData();
     }
