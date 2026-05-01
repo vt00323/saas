@@ -122,6 +122,27 @@ const AdminOwnerAccountPage = () => {
     setResettingPassword(false);
   };
 
+  const togglePush = (val: boolean) => {
+    setPushEnabled(val);
+    localStorage.setItem("oppsevo-push-enabled", String(val));
+    if (val && "Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+    toast({ title: val ? "Notificações push ativadas" : "Notificações push desativadas" });
+  };
+
+  const toggleEmailNotifs = (val: boolean) => {
+    setEmailNotifs(val);
+    localStorage.setItem("oppsevo-email-notifs", String(val));
+    toast({ title: val ? "Notificações por e-mail ativadas" : "Notificações por e-mail desativadas" });
+  };
+
+  const toggleSound = (val: boolean) => {
+    setSoundEnabled(val);
+    localStorage.setItem("oppsevo-sound-enabled", String(val));
+    toast({ title: val ? "Sons de notificação ativados" : "Sons de notificação desativados" });
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
