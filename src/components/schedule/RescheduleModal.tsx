@@ -39,7 +39,7 @@ const RescheduleModal = ({
     setLoadingSlots(true);
 
     const fetchSlots = async () => {
-      const dateStr = selectedDate.toISOString().split("T")[0];
+      const dateStr = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`;
 
       // Get barber schedules for this day of week
       const dayOfWeek = selectedDate.getDay();
@@ -117,7 +117,7 @@ const RescheduleModal = ({
 
       // Filter past times if today
       const now = new Date();
-      const today = now.toISOString().split("T")[0];
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       const available = slots.filter(s => {
         if (bookedTimes.has(s)) return false;
         if (blockedSlots.has(s)) return false;
@@ -141,7 +141,7 @@ const RescheduleModal = ({
     if (!selectedDate || !selectedTime) return;
     setSubmitting(true);
 
-    const dateStr = selectedDate.toISOString().split("T")[0];
+    const dateStr = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`;
     const timeStr = `${selectedTime}:00`;
 
     const { data, error } = await supabase.rpc("reschedule_appointment_secure" as any, {
