@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -10,8 +10,10 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Settings, Save, Shield, RefreshCw, Trash2, CreditCard, MessageSquare, Building, Globe, QrCode, CheckCircle, XCircle, Loader2, Bell, Lightbulb, AlertTriangle } from "lucide-react";
+import { Settings, Save, Shield, RefreshCw, Trash2, CreditCard, MessageSquare, Building, Globe, QrCode, CheckCircle, XCircle, Loader2, Bell, Lightbulb, AlertTriangle, User, Phone, Mail, LogOut } from "lucide-react";
 import { toast } from "sonner";
+import { Separator } from "@/components/ui/separator";
+import { useAuth } from "@/contexts/AuthContext";
 
 type Plan = { id: string; name: string; price: number; is_active: boolean };
 
@@ -24,10 +26,19 @@ type FieldDef = {
 
 const OwnerSettingsPage = () => {
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const [settings, setSettings] = useState<Record<string, any>>({});
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
+
+  // My Account Profile
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingEmail, setSavingEmail] = useState(false);
+  const [resettingPassword, setResettingPassword] = useState(false);
 
   // Security
   const [cronSecretConfigured, setCronSecretConfigured] = useState(false);
@@ -61,15 +72,71 @@ const OwnerSettingsPage = () => {
       });
       setSettings(map);
       setPlans((plansRes.data as Plan[]) || []);
+
+      if (user) {
+        setEmail(user.email || "");
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name, phone")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (profile) {
+          setFullName(profile.full_name || "");
+          setPhone(profile.phone || "");
+        }
+      }
+
       setLoading(false);
 
-      // Check cron secret status via edge function
+      // Check statuses
       checkCronStatus();
       checkSaasMpStatus();
       checkVapidStatus();
     };
     load();
-  }, []);
+  }, [user]);
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    setSavingProfile(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ full_name: fullName, phone })
+      .eq("user_id", user.id);
+
+    if (error) {
+      toast.error("Erro ao salvar perfil");
+    } else {
+      toast.success("Perfil atualizado com sucesso");
+    }
+    setSavingProfile(false);
+  };
+
+  const handleUpdateEmail = async () => {
+    if (!email || !user) return;
+    setSavingEmail(true);
+    const { error } = await supabase.auth.updateUser({ email });
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success("E-mail de confirmação enviado!");
+    }
+    setSavingEmail(false);
+  };
+
+  const handleResetPassword = async () => {
+    if (!user?.email) return;
+    setResettingPassword(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success("E-mail de redefinição enviado!");
+    }
+    setResettingPassword(false);
+  };
 
   const checkCronStatus = async () => {
     try {
@@ -381,6 +448,9 @@ const OwnerSettingsPage = () => {
           <TabsTrigger value="general" className="gap-1.5">
             <Building className="h-4 w-4" /> Geral
           </TabsTrigger>
+          <TabsTrigger value="account" className="gap-1.5">
+            <User className="h-4 w-4" /> Minha Conta
+          </TabsTrigger>
           <TabsTrigger value="homepage" className="gap-1.5">
             <Globe className="h-4 w-4" /> Homepage
           </TabsTrigger>
@@ -394,6 +464,74 @@ const OwnerSettingsPage = () => {
             <Shield className="h-4 w-4" /> Segurança
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="account">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-2 space-y-6">
+              {/* Dados Pessoais */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <User className="h-5 w-5 text-primary" /> Dados do Proprietário
+                  </CardTitle>
+                  <CardDescription>Informações básicas do seu perfil no sistema.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="fullName">Nome completo</Label>
+                      <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Seu nome" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="phone" className="flex items-center gap-1">
+                        <Phone className="h-3.5 w-3.5" /> Telefone / WhatsApp
+                      </Label>
+                      <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(00) 00000-0000" />
+                    </div>
+                  </div>
+                  <Button onClick={handleSaveProfile} disabled={savingProfile}>
+                    {savingProfile && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Salvar Alterações
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Segurança e Acesso */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Shield className="h-5 w-5 text-primary" /> Segurança e Acesso
+                  </CardTitle>
+                  <CardDescription>Gerencie seu e-mail e senha de acesso.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">E-mail de Acesso</Label>
+                    <div className="flex gap-2">
+                      <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="flex-1" />
+                      <Button variant="outline" onClick={handleUpdateEmail} disabled={savingEmail || email === user?.email}>
+                        {savingEmail && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Alterar
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <Button variant="outline" onClick={handleResetPassword} disabled={resettingPassword}>
+                      {resettingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      Redefinir Senha
+                    </Button>
+                    <Button variant="destructive" onClick={signOut}>
+                      <LogOut className="mr-2 h-4 w-4" /> Sair do Sistema
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </TabsContent>
 
         <TabsContent value="general">
           <Card>
