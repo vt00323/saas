@@ -90,10 +90,10 @@ const CTASection = () => {
           >
             <motion.div whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.96 }}>
               <Link
-                to={registerUrl}
+                to={user && isAdmin ? "/admin" : registerUrl}
                 className="inline-flex items-center gap-2 px-10 py-4 font-bold rounded-xl bg-gradient-gold text-primary-foreground hover:shadow-[0_12px_40px_-8px_hsl(var(--primary)/0.5)] transition-all duration-300 shadow-gold text-base sm:text-lg cursor-pointer"
               >
-                Começar Agora <ArrowRight size={18} />
+                {user && isAdmin ? "Ir para o Painel" : "Começar Agora"} <ArrowRight size={18} />
               </Link>
             </motion.div>
 
