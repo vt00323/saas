@@ -154,6 +154,7 @@ const App = () => (
                 <Route path="assinatura" element={<AdminAssinaturaPage />} />
                 <Route path="site" element={<AdminSettingsPage />} />
                 <Route path="minha-conta" element={<AdminAccountPage />} />
+                <Route path="configuracao-conta" element={<AdminOwnerAccountPage />} />
               </Route>
               <Route path="/plano-bloqueado" element={<PlanBlockedPage />} />
               <Route path="/admin/plano-bloqueado" element={<AdminLayout />}>
