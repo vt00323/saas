@@ -116,10 +116,10 @@ const HeroSection = () => {
                 transition={{ delay: 0.8, type: "spring", stiffness: 200 }}
               >
                 <Link
-                  to="/registro?mode=barber&trial=true"
+                  to={user && isAdmin ? "/admin" : "/registro?mode=barber&trial=true"}
                   className="px-6 sm:px-8 py-3 sm:py-3.5 font-semibold rounded-xl border border-green-500/40 text-green-600 dark:text-green-400 bg-green-500/5 hover:bg-green-500/10 hover:border-green-500/60 transition-all duration-300 text-center flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
                 >
-                  <Gift size={16} /> Testar Grátis
+                  <Gift size={16} /> {user && isAdmin ? "Gestão Ativa" : "Testar Grátis"}
                 </Link>
               </motion.div>
             )}
