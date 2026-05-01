@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -7,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { User, Phone, Mail, Shield, Copy, LogOut, Loader2, AlertCircle, Building, CheckCircle } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { User, Phone, Mail, Shield, Copy, LogOut, Loader2, AlertCircle, Building, CheckCircle, Sun, Moon, Bell, BellOff, Palette } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useTenant } from "@/contexts/TenantContext";
 
