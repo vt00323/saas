@@ -17,8 +17,13 @@ const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.
 
 const AdminOwnerAccountPage = () => {
   const { user, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { barbershopId, slug } = useTenant();
   const { toast } = useToast();
+
+  const [pushEnabled, setPushEnabled] = useState(() => localStorage.getItem("oppsevo-push-enabled") !== "false");
+  const [emailNotifs, setEmailNotifs] = useState(() => localStorage.getItem("oppsevo-email-notifs") !== "false");
+  const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem("oppsevo-sound-enabled") !== "false");
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
