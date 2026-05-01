@@ -9,6 +9,9 @@ import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import CursorTrail from "@/components/CursorTrail";
+import { useAuth } from "@/contexts/AuthContext";
+import { Navigate } from "react-router-dom";
+import { useRole } from "@/hooks/useRole";
 
 const Index = () => {
   return (
