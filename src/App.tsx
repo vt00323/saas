@@ -23,8 +23,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminBarbersPage from "./pages/AdminBarbersPage";
 import AdminServicesPage from "./pages/AdminServicesPage";
 import AdminAppointmentsPage from "./pages/AdminAppointmentsPage";
-
 import AdminAccountPage from "./pages/AdminAccountPage";
+import AdminOwnerAccountPage from "./pages/AdminOwnerAccountPage";
 import AdminNotificacoesPage from "./pages/AdminNotificacoesPage";
 import AdminComandasPage from "./pages/AdminComandasPage";
 import AdminClientsPage from "./pages/AdminClientsPage";
@@ -154,6 +154,7 @@ const App = () => (
                 <Route path="assinatura" element={<AdminAssinaturaPage />} />
                 <Route path="site" element={<AdminSettingsPage />} />
                 <Route path="minha-conta" element={<AdminAccountPage />} />
+                <Route path="configuracao-conta" element={<AdminOwnerAccountPage />} />
               </Route>
               <Route path="/plano-bloqueado" element={<PlanBlockedPage />} />
               <Route path="/admin/plano-bloqueado" element={<AdminLayout />}>

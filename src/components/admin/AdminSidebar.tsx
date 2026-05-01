@@ -67,13 +67,14 @@ const menuGroups = [
       { icon: Cake, label: "Aniversariantes", path: "/admin/aniversariantes" },
       { icon: History, label: "Logs", path: "/admin/logs" },
       { icon: CreditCard, label: "Assinatura", path: "/admin/assinatura" },
-      { icon: Settings, label: "Configurações", path: "/admin/site" },
+      { icon: Settings, label: "Página & Site", path: "/admin/site" },
     ]
   }
 ];
 
 const bottomItems: MenuItem[] = [
-  { icon: UserCircle, label: "Minha Conta", path: "/admin/minha-conta" },
+  { icon: UserCircle, label: "Perfil Público", path: "/admin/minha-conta" },
+  { icon: Settings, label: "Config. Conta", path: "/admin/configuracao-conta" },
 ];
 
 const AdminSidebar = () => {
