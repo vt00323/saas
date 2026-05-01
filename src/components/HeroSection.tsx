@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, ArrowRight, Gift } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import HeroMockups from "@/components/HeroMockups";
 
 const highlights = [
