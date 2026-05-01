@@ -26,10 +26,19 @@ type FieldDef = {
 
 const OwnerSettingsPage = () => {
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const [settings, setSettings] = useState<Record<string, any>>({});
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
+
+  // My Account Profile
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingEmail, setSavingEmail] = useState(false);
+  const [resettingPassword, setResettingPassword] = useState(false);
 
   // Security
   const [cronSecretConfigured, setCronSecretConfigured] = useState(false);
