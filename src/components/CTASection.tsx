@@ -107,10 +107,10 @@ const CTASection = () => {
                 transition={{ delay: 0.6, type: "spring", stiffness: 200 }}
               >
                 <Link
-                  to="/registro?mode=barber&trial=true"
+                  to={user && isAdmin ? "/admin" : "/registro?mode=barber&trial=true"}
                   className="inline-flex items-center gap-2 px-8 py-4 font-bold rounded-xl border border-green-500/40 text-green-600 dark:text-green-400 bg-green-500/5 hover:bg-green-500/10 hover:border-green-500/60 transition-all duration-300 text-base sm:text-lg cursor-pointer"
                 >
-                  <Gift size={18} /> Testar Grátis
+                  <Gift size={18} /> {user && isAdmin ? "Painel de Controle" : "Testar Grátis"}
                 </Link>
               </motion.div>
             )}
