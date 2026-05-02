@@ -936,21 +936,27 @@ Deno.serve(async (req) => {
       // If there's a proration charge, create an invoice
       let pixResult = null;
       if (prorationAmount > 1) {
-        const { data: invoice } = await supabase
-          .from("billing_invoices")
-          .insert({
-            barbershop_id: bsId,
-            amount: prorationAmount,
-            status: "pending",
-            payment_method: "pix",
-            due_date: new Date(Date.now() + 3 * 86400000).toISOString().split("T")[0],
-            metadata: { type: "proration", from_plan: sub.plan_name, to_plan: newPlan.name },
-          })
-          .select("id")
-          .single();
+        try {
+          const { data: invoice, error: invError } = await supabase
+            .from("billing_invoices")
+            .insert({
+              barbershop_id: bsId,
+              amount: prorationAmount,
+              status: "pending",
+              payment_method: "pix",
+              due_date: new Date(Date.now() + 3 * 86400000).toISOString().split("T")[0],
+              metadata: { type: "proration", from_plan: sub.plan_name, to_plan: newPlan.name },
+            })
+            .select("id")
+            .maybeSingle();
 
-        if (invoice) {
-          pixResult = { invoice_id: invoice.id, amount: prorationAmount };
+          if (invError) {
+            console.error("Invoice creation error:", invError);
+          } else if (invoice) {
+            pixResult = { invoice_id: invoice.id, amount: prorationAmount };
+          }
+        } catch (e) {
+          console.error("Critical error creating invoice:", e);
         }
       }
 

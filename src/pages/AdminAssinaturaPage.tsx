@@ -548,7 +548,7 @@ const AdminAssinaturaPage = () => {
                             disabled={changingPlan}
                           >
                             {changingPlan ? <RefreshCw size={12} className="animate-spin" /> : <ArrowUp size={12} />}
-                            Upgrade
+                            Alterar Plano
                           </Button>
                         ) : isDowngrade ? (
                           <Button
