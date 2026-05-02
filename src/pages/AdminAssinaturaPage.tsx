@@ -111,7 +111,7 @@ const AdminAssinaturaPage = () => {
       if (!barbershopId) return null;
       const { data } = await supabase
         .from("barbershops")
-        .select("name, status, billing_due_date, trial_ends_at, plan")
+        .select("name, status, billing_due_date, trial_ends_at, plan, plan_id")
         .eq("id", barbershopId)
         .maybeSingle();
       return data;
