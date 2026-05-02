@@ -475,6 +475,12 @@ const AdminAssinaturaPage = () => {
                   Escolha um plano para ativar sua conta. O pagamento será solicitado após a seleção.
                 </p>
               )}
+              {pendingInvoice && (
+                <p className="text-sm text-destructive flex items-center gap-1.5 font-medium mt-1">
+                  <AlertTriangle size={14} />
+                  Você possui uma fatura pendente. Regularize-a abaixo para poder trocar de plano.
+                </p>
+              )}
             </div>
           </CardHeader>
           <CardContent>
@@ -545,7 +551,7 @@ const AdminAssinaturaPage = () => {
                             size="sm"
                             className="w-full text-xs gap-1"
                             onClick={() => handleUpgrade(plan)}
-                            disabled={changingPlan}
+                            disabled={changingPlan || !!pendingInvoice}
                           >
                             {changingPlan ? <RefreshCw size={12} className="animate-spin" /> : <ArrowUp size={12} />}
                             Alterar Plano
@@ -556,7 +562,7 @@ const AdminAssinaturaPage = () => {
                             size="sm"
                             className="w-full text-xs gap-1"
                             onClick={() => handleDowngrade(plan)}
-                            disabled={changingPlan}
+                            disabled={changingPlan || !!pendingInvoice}
                           >
                             {changingPlan ? <RefreshCw size={12} className="animate-spin" /> : <ArrowDown size={12} />}
                             Downgrade
@@ -688,18 +694,67 @@ const AdminAssinaturaPage = () => {
                         </p>
                       </div>
                     </div>
-                    <Badge
-                      variant={isPaid ? "default" : isOverdue ? "destructive" : "secondary"}
-                      className="text-xs"
-                    >
-                      {isPaid
-                        ? "Pago"
-                        : isOverdue
-                        ? inv.status === "failed" ? "Falhou" : "Vencido"
-                        : inv.status === "awaiting_payment"
-                        ? "Aguardando"
-                        : "Pendente"}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      {!isPaid && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 text-[10px] gap-1 px-2"
+                          onClick={async () => {
+                            if (inv.payment_id && inv.pix_qr_code_text) {
+                              setPixData({
+                                payment_id: inv.payment_id,
+                                pix_qr_code: inv.pix_qr_code,
+                                pix_qr_code_text: inv.pix_qr_code_text,
+                                amount: inv.amount,
+                                // We don't have expiration here but it's okay, user can just re-generate if expired
+                              });
+                              setPolling(true);
+                            } else {
+                              // If no PIX data yet, trigger the generation for this specific invoice
+                              setGeneratingPix(true);
+                              try {
+                                const { data, error } = await supabase.functions.invoke("saas-payment", {
+                                  body: {
+                                    action: "generate_billing_pix",
+                                    invoice_id: inv.id,
+                                    barbershop_id: barbershopId,
+                                  },
+                                });
+                                if (error) throw new Error(error.message);
+                                setPixData({
+                                  payment_id: data.payment_id,
+                                  pix_qr_code: data.pix_qr_code,
+                                  pix_qr_code_text: data.pix_qr_code_text,
+                                  amount: data.amount,
+                                  expiration: data.expiration,
+                                });
+                                setPolling(true);
+                              } catch (err: any) {
+                                toast({ title: "Erro", description: err.message, variant: "destructive" });
+                              } finally {
+                                setGeneratingPix(false);
+                              }
+                            }
+                          }}
+                        >
+                          <QrCode size={12} />
+                          Pagar
+                        </Button>
+                      )}
+                      <Badge
+                        variant={isPaid ? "default" : isOverdue ? "destructive" : "secondary"}
+                        className="text-[10px] py-0 h-5"
+                      >
+                        {isPaid
+                          ? "Pago"
+                          : isOverdue
+                          ? inv.status === "failed" ? "Falhou" : "Vencido"
+                          : inv.status === "awaiting_payment"
+                          ? "Aguardando"
+                          : "Pendente"}
+                      </Badge>
+                    </div>
                   </div>
                 );
               })}
