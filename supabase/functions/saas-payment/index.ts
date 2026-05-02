@@ -919,15 +919,16 @@ Deno.serve(async (req) => {
       // Update subscription immediately
       await supabase
         .from("billing_subscriptions")
-        .update({
+        .upsert({
+          barbershop_id: bsId,
           plan_id: newPlan.id,
           plan_name: newPlan.name,
           amount: newAmount,
           scheduled_plan_id: null,
           scheduled_plan_name: null,
+          status: isTrial ? "active" : undefined, // Activate if coming from trial
           updated_at: new Date().toISOString(),
-        })
-        .eq("barbershop_id", bsId);
+        }, { onConflict: "barbershop_id" });
 
       // Update barbershop plan reference
       await supabase.from("barbershops").update({ plan_id: newPlan.id }).eq("id", bsId);
