@@ -876,8 +876,12 @@ Deno.serve(async (req) => {
       const oldAmount = Number(sub.amount);
       const newAmount = Number(newPlan.price);
 
-      if (newAmount <= oldAmount) {
+      if (newAmount < oldAmount) {
         return respond(400, { error: "Para downgrade, use schedule_downgrade" });
+      }
+
+      if (newAmount === oldAmount && sub.plan_id === newPlan.id) {
+        return respond(400, { error: "Você já possui este plano ativo" });
       }
 
       // Check for upgrade fee
