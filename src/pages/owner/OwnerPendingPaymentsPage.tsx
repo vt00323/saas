@@ -147,40 +147,44 @@ const OwnerPendingPaymentsPage = () => {
     if (!selectedTenant) return;
     setLoading(true);
     try {
-      // Reactivate the barbershop
-      const { error: updateError } = await supabase
-        .from("barbershops")
-        .update({ status: "active", is_active: true })
-        .eq("id", selectedTenant.id);
+      // Find the most recent pending invoice to approve
+      const pendingInvoice = selectedTenant.pendingInvoices[0];
+      
+      if (pendingInvoice) {
+        // Approve via Edge Function for better consistency
+        const { error: invokeError } = await supabase.functions.invoke("saas-payment", {
+          body: {
+            action: "owner_approve_payment",
+            barbershop_id: selectedTenant.id,
+            invoice_id: pendingInvoice.id,
+            notes: releaseNotes || "Liberação manual pelo owner",
+          },
+        });
+        
+        if (invokeError) throw new Error(invokeError.message);
+      } else {
+        // Fallback: Just reactivate if no invoice found (shouldn't happen often)
+        const { error: updateError } = await supabase
+          .from("barbershops")
+          .update({ status: "active", is_active: true })
+          .eq("id", selectedTenant.id);
 
-      if (updateError) throw updateError;
-
-      // Update subscription if exists
-      if (selectedTenant.subscription) {
-        await supabase
-          .from("billing_subscriptions")
-          .update({
-            status: "active",
-            retry_count: 0,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("barbershop_id", selectedTenant.id);
+        if (updateError) throw updateError;
+        
+        // Log action manually since edge function wasn't called
+        await supabase.from("owner_logs").insert({
+          event_type: "manual_access_release",
+          description: `Acesso liberado manualmente para ${selectedTenant.name}`,
+          barbershop_id: selectedTenant.id,
+          severity: "warning",
+          actor: "owner",
+          actor_id: (await supabase.auth.getUser()).data.user?.id,
+          metadata: {
+            reason: releaseNotes || "Liberação manual (sem fatura encontrada)",
+            previous_status: selectedTenant.status,
+          },
+        });
       }
-
-      // Log action
-      await supabase.from("owner_logs").insert({
-        event_type: "manual_access_release",
-        description: `Acesso liberado manualmente para ${selectedTenant.name}`,
-        barbershop_id: selectedTenant.id,
-        severity: "warning",
-        actor: "owner",
-        actor_id: (await supabase.auth.getUser()).data.user?.id,
-        metadata: {
-          reason: releaseNotes || "Liberação manual pelo owner",
-          pending_amount: selectedTenant.totalPending,
-          previous_status: selectedTenant.status,
-        },
-      });
 
       toast.success(`Acesso liberado para ${selectedTenant.name}!`);
       setReleaseDialog(false);
