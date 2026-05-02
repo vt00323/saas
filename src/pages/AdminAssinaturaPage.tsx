@@ -263,6 +263,16 @@ const AdminAssinaturaPage = () => {
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
 
+      if (data?.needs_payment) {
+        toast({
+          title: "Taxa de alteração",
+          description: data.error || `Uma taxa de R$ ${data.amount.toFixed(2)} é necessária para realizar o downgrade.`,
+          variant: "default",
+        });
+        queryClient.invalidateQueries({ queryKey: ["admin-invoices"] });
+        return;
+      }
+
       toast({
         title: `Downgrade para ${plan.name} agendado`,
         description: "A mudança será aplicada no próximo ciclo de cobrança.",
@@ -463,6 +473,7 @@ const AdminAssinaturaPage = () => {
             <div className="grid gap-4 sm:grid-cols-3">
               {plans.map((plan) => {
                 const isCurrent = subscription?.plan_id === plan.id;
+                const isMaxPlan = plans.every(p => Number(p.price) <= Number(plan.price));
                 const isUpgrade = Number(plan.price) > currentAmount;
                 const isDowngrade = Number(plan.price) < currentAmount;
                 const isScheduled = subscription?.scheduled_plan_id === plan.id;
@@ -513,8 +524,9 @@ const AdminAssinaturaPage = () => {
                       {/* Action button */}
                       <div className="pt-2">
                         {isCurrent ? (
-                          <Button variant="outline" size="sm" disabled className="w-full text-xs">
-                            Plano Atual
+                          <Button variant="outline" size="sm" disabled className="w-full text-xs font-bold gap-1">
+                            <CheckCircle size={12} className="text-green-500" />
+                            {isMaxPlan ? "Plano Máximo" : "Plano Atual"}
                           </Button>
                         ) : isScheduled ? (
                           <Button variant="outline" size="sm" disabled className="w-full text-xs">

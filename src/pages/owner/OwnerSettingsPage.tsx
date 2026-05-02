@@ -332,6 +332,8 @@ const OwnerSettingsPage = () => {
     { key: "auto_billing_enabled", label: "Cobrança Automática", description: "Processar cobranças recorrentes automaticamente", type: "switch" },
     { key: "retry_enabled", label: "Retentativas Automáticas", description: "Retentar cobranças falhadas automaticamente", type: "switch" },
     { key: "allow_manual_payments", label: "Pagamentos Manuais", description: "Permitir registro manual de pagamentos pelo owner", type: "switch" },
+    { key: "saas_upgrade_fee", label: "Taxa de Upgrade", description: "Valor cobrado extra ao subir de plano", type: "number" },
+    { key: "saas_downgrade_fee", label: "Taxa de Downgrade", description: "Valor cobrado para permitir baixar o plano", type: "number" },
   ];
 
   const homepageFields: FieldDef[] = [
