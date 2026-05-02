@@ -853,6 +853,14 @@ Deno.serve(async (req) => {
         return respond(400, { error: "Para downgrade, use schedule_downgrade" });
       }
 
+      // Check for upgrade fee
+      const { data: upgradeFeeSetting } = await supabase
+        .from("owner_settings")
+        .select("value")
+        .eq("key", "saas_upgrade_fee")
+        .maybeSingle();
+      const upgradeFee = upgradeFeeSetting?.value ? Number(String(upgradeFeeSetting.value).replace(/"/g, "")) : 0;
+
       // Calculate proration
       const periodEnd = sub.current_period_end ? new Date(sub.current_period_end) : new Date(Date.now() + 30 * 86400000);
       const now = new Date();
@@ -860,7 +868,7 @@ Deno.serve(async (req) => {
       const remainingDays = remainingMs / 86400000;
       const credit = remainingDays * (oldAmount / 30);
       const charge = remainingDays * (newAmount / 30);
-      const prorationAmount = Math.max(0, Math.round((charge - credit) * 100) / 100);
+      const prorationAmount = Math.max(0, Math.round((charge - credit + upgradeFee) * 100) / 100);
 
       // Update subscription immediately
       await supabase
@@ -962,6 +970,41 @@ Deno.serve(async (req) => {
 
       if (Number(newPlan.price) >= Number(sub.amount)) {
         return respond(400, { error: "Para upgrade, use upgrade_plan" });
+      }
+
+      // Check for downgrade fee
+      const { data: downgradeFeeSetting } = await supabase
+        .from("owner_settings")
+        .select("value")
+        .eq("key", "saas_downgrade_fee")
+        .maybeSingle();
+      const downgradeFee = downgradeFeeSetting?.value ? Number(String(downgradeFeeSetting.value).replace(/"/g, "")) : 0;
+
+      // If there's a downgrade fee, create an invoice immediately
+      if (downgradeFee > 0) {
+        const { data: invoice } = await supabase
+          .from("billing_invoices")
+          .insert({
+            barbershop_id: bsId,
+            amount: downgradeFee,
+            status: "pending",
+            payment_method: "pix",
+            due_date: new Date(Date.now() + 3 * 86400000).toISOString().split("T")[0],
+            metadata: { type: "downgrade_fee", from_plan: sub.plan_name, to_plan: newPlan.name },
+          })
+          .select("id")
+          .single();
+
+        if (invoice) {
+          // Return info that payment is needed before scheduling
+          return respond(200, {
+            success: false,
+            needs_payment: true,
+            amount: downgradeFee,
+            invoice_id: invoice.id,
+            error: `Taxa de alteração de R$ ${downgradeFee.toFixed(2)} necessária para downgrade.`
+          });
+        }
       }
 
       await supabase
