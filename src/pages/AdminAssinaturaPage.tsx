@@ -234,10 +234,10 @@ const AdminAssinaturaPage = () => {
       if (data?.error) throw new Error(data.error);
 
       toast({
-        title: `Upgrade para ${plan.name} realizado!`,
+        title: isTrial ? `Assinatura de plano ${plan.name}` : `Upgrade para ${plan.name} realizado!`,
         description: data.proration_amount > 1
-          ? `Diferença proporcional: R$ ${data.proration_amount.toFixed(2)}`
-          : "Sem cobrança adicional neste ciclo.",
+          ? `Uma fatura de R$ ${data.proration_amount.toFixed(2)} foi gerada. Realize o pagamento abaixo para ativar o plano.`
+          : "Seu plano foi atualizado com sucesso.",
       });
       queryClient.invalidateQueries({ queryKey: ["admin-subscription"] });
       queryClient.invalidateQueries({ queryKey: ["admin-invoices"] });
@@ -464,10 +464,18 @@ const AdminAssinaturaPage = () => {
       {plans && plans.length > 1 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Sparkles size={20} />
-              Planos Disponíveis
-            </CardTitle>
+            <div className="flex flex-col gap-1">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Sparkles size={20} />
+                Planos Disponíveis
+              </CardTitle>
+              {isTrial && (
+                <p className="text-sm text-amber-600 dark:text-amber-400 flex items-center gap-1.5 font-medium mt-1">
+                  <AlertTriangle size={14} />
+                  Escolha um plano para ativar sua conta. O pagamento será solicitado após a seleção.
+                </p>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             <div className="grid gap-4 sm:grid-cols-3">
