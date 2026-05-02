@@ -111,7 +111,7 @@ const AdminAssinaturaPage = () => {
       if (!barbershopId) return null;
       const { data } = await supabase
         .from("barbershops")
-        .select("name, status, billing_due_date, trial_ends_at, plan")
+        .select("name, status, billing_due_date, trial_ends_at, plan, plan_id")
         .eq("id", barbershopId)
         .maybeSingle();
       return data;
@@ -349,7 +349,7 @@ const AdminAssinaturaPage = () => {
   const minutes = Math.floor(countdown / 60);
   const seconds = countdown % 60;
 
-  const currentAmount = Number(subscription?.amount || 0);
+  const currentAmount = Number(subscription?.amount || (plans?.find(p => p.id === barbershop?.plan_id || p.name === barbershop?.plan)?.price) || 0);
 
   if (isLoading) {
     return (

@@ -905,7 +905,8 @@ Deno.serve(async (req) => {
         .select("value")
         .eq("key", "saas_upgrade_fee")
         .maybeSingle();
-      const upgradeFee = upgradeFeeSetting?.value ? Number(String(upgradeFeeSetting.value).replace(/"/g, "")) : 0;
+      const upgradeFeeRaw = upgradeFeeSetting?.value ? String(upgradeFeeSetting.value).replace(/"/g, "") : "0";
+      const upgradeFee = isNaN(Number(upgradeFeeRaw)) ? 0 : Number(upgradeFeeRaw);
 
       // Calculate proration
       const periodEnd = sub.current_period_end ? new Date(sub.current_period_end) : new Date(Date.now() + 30 * 86400000);
@@ -914,20 +915,22 @@ Deno.serve(async (req) => {
       const remainingDays = remainingMs / 86400000;
       const credit = remainingDays * (oldAmount / 30);
       const charge = remainingDays * (newAmount / 30);
-      const prorationAmount = Math.max(0, Math.round((charge - credit + upgradeFee) * 100) / 100);
+      let prorationAmount = Math.round((charge - credit + upgradeFee) * 100) / 100;
+      if (isNaN(prorationAmount) || prorationAmount < 0) prorationAmount = 0;
 
       // Update subscription immediately
       await supabase
         .from("billing_subscriptions")
-        .update({
+        .upsert({
+          barbershop_id: bsId,
           plan_id: newPlan.id,
           plan_name: newPlan.name,
           amount: newAmount,
           scheduled_plan_id: null,
           scheduled_plan_name: null,
+          status: isTrial ? "active" : undefined, // Activate if coming from trial
           updated_at: new Date().toISOString(),
-        })
-        .eq("barbershop_id", bsId);
+        }, { onConflict: "barbershop_id" });
 
       // Update barbershop plan reference
       await supabase.from("barbershops").update({ plan_id: newPlan.id }).eq("id", bsId);

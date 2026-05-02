@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Receipt, CheckCircle, Clock, AlertTriangle, CreditCard,
-  Download, QrCode, Calendar, DollarSign,
+  Download, QrCode, Calendar, DollarSign, RefreshCw, Copy
 } from "lucide-react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
@@ -36,6 +36,7 @@ type Subscription = {
 const statusConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   paid: { label: "Pago", color: "bg-green-500/10 text-green-600 dark:text-green-400", icon: CheckCircle },
   pending: { label: "Pendente", color: "bg-amber-500/10 text-amber-500", icon: Clock },
+  awaiting_payment: { label: "Aguardando", color: "bg-amber-500/10 text-amber-500", icon: Clock },
   failed: { label: "Falhou", color: "bg-destructive/10 text-destructive", icon: AlertTriangle },
   overdue: { label: "Atrasado", color: "bg-destructive/10 text-destructive", icon: AlertTriangle },
 };
@@ -47,44 +48,65 @@ const AdminFaturasPage = () => {
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [loading, setLoading] = useState(true);
   const [pixModal, setPixModal] = useState<Invoice | null>(null);
+  const [generatingPix, setGeneratingPix] = useState(false);
+
+  const fetchData = async () => {
+    if (!barbershopId) return;
+    const [invRes, subRes] = await Promise.all([
+      supabase
+        .from("billing_invoices")
+        .select("id, amount, status, payment_method, due_date, paid_at, created_at, pix_qr_code, pix_qr_code_text")
+        .eq("barbershop_id", barbershopId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("billing_subscriptions")
+        .select("plan_name, status, next_billing_at, amount")
+        .eq("barbershop_id", barbershopId)
+        .maybeSingle(),
+    ]);
+    setInvoices((invRes.data || []) as Invoice[]);
+    setSubscription(subRes.data as Subscription | null);
+    setLoading(false);
+  };
 
   useEffect(() => {
-    if (!barbershopId) return;
-    const fetchData = async () => {
-      const [invRes, subRes] = await Promise.all([
-        supabase
-          .from("billing_invoices")
-          .select("id, amount, status, payment_method, due_date, paid_at, created_at, pix_qr_code, pix_qr_code_text")
-          .eq("barbershop_id", barbershopId)
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("billing_subscriptions")
-          .select("plan_name, status, next_billing_at, amount")
-          .eq("barbershop_id", barbershopId)
-          .maybeSingle(),
-      ]);
-      setInvoices((invRes.data || []) as Invoice[]);
-      setSubscription(subRes.data as Subscription | null);
-      setLoading(false);
-    };
     fetchData();
   }, [barbershopId]);
 
   const handlePayNow = async (invoice: Invoice) => {
-    // Generate PIX payment via saas-payment edge function
+    setGeneratingPix(true);
     try {
       const { data, error } = await supabase.functions.invoke("saas-payment", {
-        body: { action: "generate-pix", invoice_id: invoice.id, barbershop_id: barbershopId },
+        body: { 
+          action: "generate_billing_pix", 
+          invoice_id: invoice.id, 
+          barbershop_id: barbershopId 
+        },
       });
       if (error) throw error;
+      
       if (data?.pix_qr_code) {
-        setPixModal({ ...invoice, pix_qr_code: data.pix_qr_code, pix_qr_code_text: data.pix_qr_code_text });
+        const updatedInvoice = { 
+          ...invoice, 
+          pix_qr_code: data.pix_qr_code, 
+          pix_qr_code_text: data.pix_qr_code_text,
+          amount: data.amount || invoice.amount
+        };
+        setPixModal(updatedInvoice);
+        // Refresh list to show "awaiting_payment" status
+        fetchData();
       } else {
         setPixModal(invoice);
       }
-    } catch {
-      // Fallback: show existing PIX data if available
-      setPixModal(invoice);
+    } catch (err: any) {
+      console.error("Error generating PIX:", err);
+      toast({ 
+        title: "Erro ao gerar PIX", 
+        description: err.message || "Tente novamente em instantes.", 
+        variant: "destructive" 
+      });
+    } finally {
+      setGeneratingPix(false);
     }
   };
 
@@ -161,6 +183,8 @@ const AdminFaturasPage = () => {
           {invoices.map(inv => {
             const cfg = statusConfig[inv.status] || statusConfig.pending;
             const StatusIcon = cfg.icon;
+            const canPay = inv.status === "pending" || inv.status === "awaiting_payment" || inv.status === "overdue";
+            
             return (
               <Card key={inv.id} className="bg-card border-border">
                 <CardContent className="p-4">
@@ -194,9 +218,19 @@ const AdminFaturasPage = () => {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      {inv.status === "pending" && (
-                        <Button size="sm" onClick={() => handlePayNow(inv)} className="gap-1.5">
-                          <QrCode size={14} /> Pagar agora
+                      {canPay && (
+                        <Button 
+                          size="sm" 
+                          onClick={() => handlePayNow(inv)} 
+                          disabled={generatingPix}
+                          className="gap-1.5"
+                        >
+                          {generatingPix ? (
+                            <RefreshCw size={14} className="animate-spin" />
+                          ) : (
+                            <QrCode size={14} />
+                          )}
+                          Pagar agora
                         </Button>
                       )}
                       {inv.status === "paid" && (
@@ -226,7 +260,13 @@ const AdminFaturasPage = () => {
             <div className="space-y-4 text-center">
               <p className="text-2xl font-bold">R$ {Number(pixModal.amount).toFixed(2)}</p>
               {pixModal.pix_qr_code ? (
-                <img src={pixModal.pix_qr_code} alt="QR Code PIX" className="mx-auto w-48 h-48 rounded-lg" />
+                <div className="flex justify-center">
+                  <img 
+                    src={pixModal.pix_qr_code.startsWith('data:') ? pixModal.pix_qr_code : `data:image/png;base64,${pixModal.pix_qr_code}`} 
+                    alt="QR Code PIX" 
+                    className="w-48 h-48 rounded-lg border border-border" 
+                  />
+                </div>
               ) : (
                 <div className="bg-muted rounded-lg p-6">
                   <p className="text-sm text-muted-foreground">QR Code não disponível. Use o código abaixo.</p>
@@ -235,15 +275,23 @@ const AdminFaturasPage = () => {
               {pixModal.pix_qr_code_text && (
                 <div>
                   <p className="text-xs text-muted-foreground mb-2">Código PIX (Copia e Cola):</p>
-                  <div className="bg-muted rounded-lg p-2 break-all text-xs">
-                    {pixModal.pix_qr_code_text.slice(0, 60)}...
+                  <div className="flex items-center gap-2 bg-muted rounded-lg p-2">
+                    <div className="flex-1 overflow-hidden">
+                      <p className="text-[10px] break-all text-left text-muted-foreground line-clamp-2">
+                        {pixModal.pix_qr_code_text}
+                      </p>
+                    </div>
+                    <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0"
+                      onClick={() => copyPixCode(pixModal.pix_qr_code_text!)}>
+                      <Copy size={14} />
+                    </Button>
                   </div>
-                  <Button size="sm" variant="outline" className="mt-2"
-                    onClick={() => copyPixCode(pixModal.pix_qr_code_text!)}>
-                    Copiar código
-                  </Button>
                 </div>
               )}
+              <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mt-2">
+                <RefreshCw size={14} className="animate-spin" />
+                Aguardando confirmação...
+              </div>
             </div>
           )}
         </DialogContent>
