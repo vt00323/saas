@@ -827,12 +827,39 @@ Deno.serve(async (req) => {
       const isOwner = await checkIsOwner(supabase, user.id);
       if (!isAdmin && !isOwner) return respond(403, { error: "Sem permissão" });
 
-      // Get current subscription
-      const { data: sub } = await supabase
+      // Get current subscription or trial barbershop
+      let { data: sub } = await supabase
         .from("billing_subscriptions")
         .select("*")
         .eq("barbershop_id", bsId)
         .maybeSingle();
+
+      // If no subscription record found, but barbershop is in trial, create a basic subscription structure
+      if (!sub) {
+        const { data: barbershop } = await supabase
+          .from("barbershops")
+          .select("plan, plan_id")
+          .eq("id", bsId)
+          .single();
+        
+        if (barbershop) {
+          // Get basic plan info to simulate subscription record
+          const { data: basicPlan } = await supabase
+            .from("plans")
+            .select("id, price, name")
+            .eq("id", barbershop.plan_id)
+            .maybeSingle();
+
+          sub = {
+            barbershop_id: bsId,
+            plan_id: barbershop.plan_id,
+            plan_name: barbershop.plan || basicPlan?.name || "Básico",
+            amount: basicPlan?.price || 0,
+            status: "trial",
+            current_period_end: new Date(Date.now() + 30 * 86400000).toISOString()
+          };
+        }
+      }
 
       if (!sub) return respond(404, { error: "Assinatura não encontrada" });
 
