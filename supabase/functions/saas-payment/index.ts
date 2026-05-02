@@ -873,10 +873,13 @@ Deno.serve(async (req) => {
 
       if (!newPlan) return respond(404, { error: "Plano não encontrado" });
 
-      const oldAmount = Number(sub.amount);
-      const newAmount = Number(newPlan.price);
+      const oldAmount = Math.max(0, Number(sub.amount));
+      const newAmount = Math.max(0, Number(newPlan.price));
 
-      if (newAmount < oldAmount) {
+      // Se for trial, permitimos qualquer plano no upgrade (pois o trial é "valor 0" para efeito de transição)
+      const isTrial = sub.status === "trial";
+
+      if (!isTrial && newAmount < oldAmount) {
         return respond(400, { error: "Para downgrade, use schedule_downgrade" });
       }
 
