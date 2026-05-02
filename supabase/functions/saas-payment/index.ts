@@ -863,6 +863,18 @@ Deno.serve(async (req) => {
 
       if (!sub) return respond(404, { error: "Assinatura não encontrada" });
 
+      // Check for pending invoices
+      const { data: pendingInvs } = await supabase
+        .from("billing_invoices")
+        .select("id")
+        .eq("barbershop_id", bsId)
+        .in("status", ["pending", "overdue", "awaiting_payment"])
+        .limit(1);
+      
+      if (pendingInvs && pendingInvs.length > 0) {
+        return respond(400, { error: "Existem faturas pendentes. Regularize o pagamento antes de trocar de plano." });
+      }
+
       // Get new plan
       const { data: newPlan } = await supabase
         .from("plans")
@@ -876,7 +888,7 @@ Deno.serve(async (req) => {
       const oldAmount = Math.max(0, Number(sub.amount));
       const newAmount = Math.max(0, Number(newPlan.price));
 
-      // Se for trial, permitimos qualquer plano no upgrade (pois o trial é "valor 0" para efeito de transição)
+      // Se for trial, permitimos qualquer plano no upgrade (Pois o trial é "valor 0" para efeito de transição)
       const isTrial = sub.status === "trial";
 
       if (!isTrial && newAmount < oldAmount) {
@@ -999,6 +1011,18 @@ Deno.serve(async (req) => {
 
       if (!sub) return respond(404, { error: "Assinatura não encontrada" });
 
+      // Check for pending invoices
+      const { data: pendingInvs } = await supabase
+        .from("billing_invoices")
+        .select("id")
+        .eq("barbershop_id", bsId)
+        .in("status", ["pending", "overdue", "awaiting_payment"])
+        .limit(1);
+      
+      if (pendingInvs && pendingInvs.length > 0) {
+        return respond(400, { error: "Existem faturas pendentes. Regularize o pagamento antes de agendar o downgrade." });
+      }
+
       const { data: newPlan } = await supabase
         .from("plans")
         .select("id, name, price")
@@ -1104,6 +1128,63 @@ Deno.serve(async (req) => {
         description: "Downgrade agendado cancelado",
         actor_id: user.id,
         barbershop_id: bsId,
+      });
+
+      return respond(200, { success: true });
+    }
+
+    // ============================================================
+    // ACTION: owner_approve_payment - Manual approval by owner
+    // ============================================================
+    if (action === "owner_approve_payment") {
+      const { barbershop_id: bsId, invoice_id: invId, notes } = body;
+      if (!bsId || !invId) return respond(400, { error: "barbershop_id e invoice_id obrigatórios" });
+
+      const user = await authenticateUser(req, supabaseUrl);
+      if (!user) return respond(401, { error: "Unauthorized" });
+
+      const isOwner = await checkIsOwner(supabase, user.id);
+      if (!isOwner) return respond(403, { error: "Apenas o owner pode aprovar manualmente" });
+
+      // Get invoice
+      const { data: invoice } = await supabase
+        .from("billing_invoices")
+        .select("*")
+        .eq("id", invId)
+        .eq("barbershop_id", bsId)
+        .maybeSingle();
+      
+      if (!invoice) return respond(404, { error: "Fatura não encontrada" });
+      if (invoice.status === "paid") return respond(400, { error: "Fatura já está paga" });
+
+      // Mark as paid
+      await supabase
+        .from("billing_invoices")
+        .update({
+          status: "paid",
+          paid_at: new Date().toISOString(),
+          payment_method: "manual_approval",
+          metadata: { ...invoice.metadata, approved_by: user.id, notes }
+        })
+        .eq("id", invId);
+
+      // Reactivate barbershop and subscription
+      await supabase
+        .from("barbershops")
+        .update({ status: "active", is_active: true })
+        .eq("id", bsId);
+      
+      await supabase
+        .from("billing_subscriptions")
+        .update({ status: "active", retry_count: 0, updated_at: new Date().toISOString() })
+        .eq("barbershop_id", bsId);
+
+      await logBillingAudit(supabase, {
+        event_type: "manual_payment_approval",
+        description: `Pagamento de R$ ${Number(invoice.amount).toFixed(2)} aprovado manualmente por owner`,
+        actor_id: user.id,
+        barbershop_id: bsId,
+        metadata: { invoice_id: invId, amount: invoice.amount, notes }
       });
 
       return respond(200, { success: true });
