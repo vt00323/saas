@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 const testimonials = [
   {
-    quote: "Desde que comecei a usar o OppsEvo, meus clientes agendam sozinhos e as faltas diminuíram muito com os lembretes no WhatsApp.",
+    quote: "Desde que comecei a usar o Barber Foundry, meus clientes agendam sozinhos e as faltas diminuíram muito com os lembretes no WhatsApp.",
     name: "Giovanelli Barber",
     role: "Proprietário",
     since: "Cliente desde 2024",

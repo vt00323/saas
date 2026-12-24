@@ -43,7 +43,7 @@ const TwoFactorSetup = ({ isRequired = false }: TwoFactorSetupProps) => {
     try {
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: "OppsEvo Authenticator",
+        friendlyName: "Barber Foundry Authenticator",
       });
       if (error) throw error;
       setQrUri(data.totp.uri);

@@ -4,10 +4,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { motion } from "framer-motion";
 
 const faqs = [
-  { q: "Preciso instalar algum aplicativo?", a: "Não. O OppsEvo é 100% online e funciona direto no navegador do celular, tablet ou computador. Sem downloads." },
+  { q: "Preciso instalar algum aplicativo?", a: "Não. O Barber Foundry é 100% online e funciona direto no navegador do celular, tablet ou computador. Sem downloads." },
   { q: "Meus clientes recebem lembrete do agendamento?", a: "Sim! Com o plano Profissional, o sistema envia lembretes automáticos via WhatsApp antes do horário marcado, reduzindo faltas." },
   { q: "Posso cobrar antecipadamente pelo agendamento?", a: "Sim. Você pode configurar pagamento antecipado via PIX ou cartão pelo Mercado Pago — valor fixo ou percentual do serviço." },
   { q: "Consigo gerenciar vários profissionais?", a: "Sim, no plano Profissional você pode cadastrar profissionais ilimitados, cada um com seus horários, folgas e serviços." },
@@ -19,40 +18,34 @@ const faqs = [
 
 const FAQSection = () => {
   return (
-    <section id="faq" className="py-20 sm:py-28 px-4 sm:px-6 border-t border-border/60">
-      <div className="max-w-3xl mx-auto">
-        <div className="max-w-2xl mb-10 sm:mb-12">
-          <p className="text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase text-primary mb-4">
-            FAQ
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold leading-tight mb-3">
+    <section id="faq" className="py-20 sm:py-28 px-5 sm:px-8 border-t border-border">
+      <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-4">
+          <p className="font-mono text-xs tracking-[0.2em] uppercase text-primary mb-4">07 · FAQ</p>
+          <h2 className="font-display text-3xl sm:text-4xl leading-[1.05] tracking-tight mb-4">
             Perguntas frequentes.
           </h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Não encontrou o que procurava? Fale com o suporte pelo e-mail de atendimento.
+          </p>
         </div>
-
-        <Accordion type="single" collapsible className="space-y-3">
-          {faqs.map((faq, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ delay: i * 0.04, duration: 0.3 }}
-            >
-              <AccordionItem
-                value={`faq-${i}`}
-                className="bg-card/60 border border-border/70 rounded-xl px-6 data-[state=open]:border-primary/40 transition-colors"
-              >
-                <AccordionTrigger className="text-left text-sm font-semibold hover:no-underline py-4 hover:text-primary transition-colors">
-                  {faq.q}
+        <div className="lg:col-span-8">
+          <Accordion type="single" collapsible className="divide-y divide-border border-y border-border">
+            {faqs.map((faq, i) => (
+              <AccordionItem key={i} value={`faq-${i}`} className="border-0">
+                <AccordionTrigger className="text-left text-sm sm:text-base font-medium hover:no-underline py-4 hover:text-primary transition-colors [&[data-state=open]>svg]:text-primary">
+                  <span className="flex items-baseline gap-4">
+                    <span className="font-mono text-xs text-muted-foreground/50">{String(i + 1).padStart(2, "0")}</span>
+                    {faq.q}
+                  </span>
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-sm pb-4 leading-relaxed">
+                <AccordionContent className="text-muted-foreground text-sm pb-4 leading-relaxed pl-8">
                   {faq.a}
                 </AccordionContent>
               </AccordionItem>
-            </motion.div>
-          ))}
-        </Accordion>
+            ))}
+          </Accordion>
+        </div>
       </div>
     </section>
   );

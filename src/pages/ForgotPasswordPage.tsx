@@ -47,7 +47,7 @@ const ForgotPasswordPage = () => {
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
       <div className="w-full max-w-md">
         <Link to="/" className="block text-center text-3xl font-extrabold text-gradient-gold mb-8">
-          OppsEvo SaaS
+          Barber Foundry
         </Link>
 
         <motion.div

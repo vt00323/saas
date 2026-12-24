@@ -26,7 +26,7 @@ const ProductsPage = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [shopName, setShopName] = useState("OppsEvo SaaS");
+  const [shopName, setShopName] = useState("Barber Foundry");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
 

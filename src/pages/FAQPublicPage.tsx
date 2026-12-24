@@ -67,7 +67,7 @@ const FAQPublicPage = () => {
         >
           Perguntas Frequentes
         </motion.h1>
-        <p className="text-sm text-muted-foreground mb-8">Tire suas dúvidas sobre a plataforma OppsEvo SaaS.</p>
+        <p className="text-sm text-muted-foreground mb-8">Tire suas dúvidas sobre a plataforma Barber Foundry.</p>
 
         <Accordion type="single" collapsible className="space-y-2">
           {faqs.map((faq, i) => (

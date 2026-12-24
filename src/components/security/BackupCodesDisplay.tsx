@@ -20,7 +20,7 @@ const BackupCodesDisplay = ({ codes, onClose }: BackupCodesDisplayProps) => {
   };
 
   const downloadTxt = () => {
-    const content = `OppsEvo SaaS — Códigos de Backup 2FA\nGerados em: ${new Date().toLocaleString("pt-BR")}\n\n${codes.map((c, i) => `${i + 1}. ${c}`).join("\n")}\n\nCada código pode ser usado apenas uma vez.\nGuarde em local seguro.`;
+    const content = `Barber Foundry — Códigos de Backup 2FA\nGerados em: ${new Date().toLocaleString("pt-BR")}\n\n${codes.map((c, i) => `${i + 1}. ${c}`).join("\n")}\n\nCada código pode ser usado apenas uma vez.\nGuarde em local seguro.`;
     const blob = new Blob([content], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

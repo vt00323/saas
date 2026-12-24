@@ -6,8 +6,8 @@ export default {
   prefix: "",
   theme: {
     fontFamily: {
-      sans: ['"Manrope"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-      display: ['"Newsreader"', 'ui-serif', 'Georgia', 'serif'],
+      sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      display: ['"Archivo"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
     },
     container: {
       center: true,

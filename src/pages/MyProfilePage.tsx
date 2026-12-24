@@ -90,7 +90,7 @@ const MyProfilePage = () => {
           navigate(s ? `/${s}` : "/selecionar-barbearia");
         }} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
           <ChevronLeft size={20} />
-          <span className="text-xl font-extrabold text-gradient-gold">OppsEvo SaaS</span>
+          <span className="text-xl font-extrabold text-gradient-gold">Barber Foundry</span>
         </button>
         <button onClick={async () => { await signOut(); const s = localStorage.getItem("tenant_slug"); window.location.href = s ? `/${s}` : "/"; }} className="text-muted-foreground hover:text-foreground">
           <LogOut size={18} />

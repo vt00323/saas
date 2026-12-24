@@ -24,14 +24,14 @@ const TermosDeUsoPage = () => {
           <section>
             <h2 className="text-lg font-bold text-foreground">1. Aceitação dos Termos</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Ao acessar e utilizar a plataforma OppsEvo SaaS, você concorda em cumprir e estar vinculado a estes Termos de Uso. Se você não concorda com qualquer parte destes termos, não deverá utilizar nossos serviços.
+              Ao acessar e utilizar a plataforma Barber Foundry, você concorda em cumprir e estar vinculado a estes Termos de Uso. Se você não concorda com qualquer parte destes termos, não deverá utilizar nossos serviços.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-bold text-foreground">2. Descrição do Serviço</h2>
             <p className="text-muted-foreground leading-relaxed">
-              A OppsEvo SaaS é uma plataforma de gestão para barbearias e salões de beleza, oferecendo funcionalidades de agendamento online, gestão de profissionais, controle financeiro, notificações automatizadas e gestão de clientes.
+              A Barber Foundry é uma plataforma de gestão para barbearias e salões de beleza, oferecendo funcionalidades de agendamento online, gestão de profissionais, controle financeiro, notificações automatizadas e gestão de clientes.
             </p>
           </section>
 
@@ -59,14 +59,14 @@ const TermosDeUsoPage = () => {
           <section>
             <h2 className="text-lg font-bold text-foreground">6. Propriedade Intelectual</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Todo o conteúdo, código-fonte, design e funcionalidades da plataforma são propriedade exclusiva da OppsEvo SaaS. É proibida a reprodução, distribuição ou modificação sem autorização prévia por escrito.
+              Todo o conteúdo, código-fonte, design e funcionalidades da plataforma são propriedade exclusiva da Barber Foundry. É proibida a reprodução, distribuição ou modificação sem autorização prévia por escrito.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-bold text-foreground">7. Limitação de Responsabilidade</h2>
             <p className="text-muted-foreground leading-relaxed">
-              A OppsEvo SaaS não se responsabiliza por danos indiretos, incidentais ou consequenciais decorrentes do uso ou impossibilidade de uso da plataforma. O serviço é fornecido "como está", sem garantias implícitas de adequação.
+              A Barber Foundry não se responsabiliza por danos indiretos, incidentais ou consequenciais decorrentes do uso ou impossibilidade de uso da plataforma. O serviço é fornecido "como está", sem garantias implícitas de adequação.
             </p>
           </section>
 

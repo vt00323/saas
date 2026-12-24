@@ -278,7 +278,7 @@ const AdminSidebar = () => {
     <div className="flex flex-col h-full">
       <div className="p-4 flex items-center justify-between border-b border-border">
         {!collapsed && (
-          <span className="text-xl font-extrabold text-gradient-gold">OppsEvo SaaS</span>
+          <span className="text-xl font-extrabold text-gradient-gold">Barber Foundry</span>
         )}
         <button onClick={() => setCollapsed(!collapsed)} className="hidden md:flex p-1.5 rounded-lg hover:bg-secondary text-muted-foreground">
           {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}

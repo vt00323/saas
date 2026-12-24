@@ -2,57 +2,58 @@ import { motion } from "framer-motion";
 import {
   CalendarDays,
   DollarSign,
-  Users,
-  Bell,
-  ShoppingBag,
   ClipboardList,
-  BarChart3,
+  Bell,
   CreditCard,
-  Image,
+  BarChart3,
+  Users,
+  ShoppingBag,
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 
 const features = [
-  { icon: CalendarDays, title: "Agendamento online 24h", description: "Clientes agendam pelo celular, escolhendo serviço, profissional e horário — sem ligações." },
-  { icon: DollarSign, title: "Controle financeiro", description: "Faturamento, contas a pagar e receber, fluxo de caixa e relatórios para decisões com dados." },
-  { icon: ClipboardList, title: "Comandas digitais", description: "Abra comandas por cliente, adicione serviços e produtos e feche com o método de pagamento." },
-  { icon: Bell, title: "Lembretes no WhatsApp", description: "Notificações automáticas antes do horário, reduzindo faltas e no-shows." },
-  { icon: CreditCard, title: "Pagamento antecipado", description: "Exija sinal ou pagamento completo via PIX ou cartão pelo Mercado Pago." },
-  { icon: BarChart3, title: "Relatórios e métricas", description: "Faturamento, ticket médio, serviços mais vendidos e desempenho por profissional." },
+  { n: "01", icon: CalendarDays, title: "Agendamento online 24h", body: "Clientes escolhem serviço, profissional, data e horário pelo celular. Sem ligações, sem conflito de agenda.", span: "lg:col-span-7" },
+  { n: "02", icon: DollarSign, title: "Financeiro completo", body: "Faturamento, contas a pagar/receber, fluxo de caixa e relatórios por profissional.", span: "lg:col-span-5" },
+  { n: "03", icon: ClipboardList, title: "Comandas digitais", body: "Abra comanda, adicione serviços e produtos, feche com o método de pagamento.", span: "lg:col-span-4" },
+  { n: "04", icon: Bell, title: "Lembretes via WhatsApp", body: "Notificações automáticas antes do horário reduzem faltas e no-shows.", span: "lg:col-span-4" },
+  { n: "05", icon: CreditCard, title: "Pagamento antecipado", body: "Exija sinal ou pagamento completo via PIX ou cartão pelo Mercado Pago.", span: "lg:col-span-4" },
+  { n: "06", icon: BarChart3, title: "Relatórios e métricas", body: "Ticket médio, serviços mais vendidos, desempenho por profissional.", span: "lg:col-span-6" },
+  { n: "07", icon: Users, title: "Gestão de profissionais", body: "Horários, folgas, serviços e desempenho individual por barbeiro.", span: "lg:col-span-6" },
+  { n: "08", icon: ShoppingBag, title: "Catálogo de produtos", body: "Produtos com foto, preço e estoque integrados às comandas.", span: "lg:col-span-12" },
 ];
 
 const FeaturesSection = () => {
   return (
-    <section id="recursos" className="py-20 sm:py-28 px-4 sm:px-6 border-t border-border/60">
-      <div className="max-w-6xl mx-auto">
-        <div className="max-w-2xl mb-12 sm:mb-16">
-          <p className="text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase text-primary mb-4">
-            Recursos
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight mb-4">
-            Tudo que sua barbearia precisa, em um só lugar.
-          </h2>
-          <p className="text-base text-muted-foreground leading-relaxed">
-            Do agendamento ao financeiro, do WhatsApp à galeria de cortes — controle total sem complicação.
+    <section id="recursos" className="py-20 sm:py-28 px-5 sm:px-8 border-t border-border">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-12 gap-8 mb-12 sm:mb-16 items-end">
+          <div className="lg:col-span-7">
+            <p className="font-mono text-xs tracking-[0.2em] uppercase text-primary mb-4">02 · Recursos</p>
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.05] tracking-tight">
+              Um sistema que cobre a operação inteira da barbearia.
+            </h2>
+          </div>
+          <p className="lg:col-span-5 text-base text-muted-foreground leading-relaxed">
+            Do agendamento ao financeiro, do WhatsApp à galeria de cortes. Cada recurso foi pensado
+            para reduzir trabalho manual e dar visibilidade ao dono.
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-px bg-border border border-border">
           {features.map((f, i) => (
             <motion.div
               key={f.title}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ delay: i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ delay: i * 0.04, duration: 0.4 }}
+              className={`${f.span} bg-background p-6 sm:p-8 hover:bg-card/40 transition-colors`}
             >
-              <Card className="h-full bg-card/60 border-border/70 hover:border-primary/40 transition-colors">
-                <CardContent className="p-6">
-                  <f.icon size={22} className="text-primary mb-4" />
-                  <h3 className="text-base font-semibold mb-2">{f.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{f.description}</p>
-                </CardContent>
-              </Card>
+              <div className="flex items-start justify-between mb-6">
+                <span className="font-mono text-xs text-muted-foreground/60">{f.n}</span>
+                <f.icon size={20} className="text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">{f.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{f.body}</p>
             </motion.div>
           ))}
         </div>

@@ -67,7 +67,7 @@ const PedidoStatusPage = () => {
           navigate(s ? `/${s}` : "/");
         }} className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
           <ArrowLeft size={18} />
-          <span className="text-xl font-extrabold text-gradient-gold">OppsEvo SaaS</span>
+          <span className="text-xl font-extrabold text-gradient-gold">Barber Foundry</span>
         </button>
       </header>
 

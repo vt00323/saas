@@ -41,7 +41,7 @@ const CheckoutPage = () => {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState(1); // 1: resumo + dados, 2: pagamento, 3: sucesso
-  const [shopName, setShopName] = useState("OppsEvo SaaS");
+  const [shopName, setShopName] = useState("Barber Foundry");
 
   // Client data
   const [clientName, setClientName] = useState("");
