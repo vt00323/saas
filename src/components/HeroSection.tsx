@@ -129,20 +129,20 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 relative"
+            className="lg:col-span-5 relative w-full min-w-0"
           >
-            <div className="border border-border bg-card/40 rounded-sm p-1">
+            <div className="border border-border bg-card/40 rounded-xl p-1 w-full min-w-0 overflow-hidden">
               <div className="flex items-center gap-2 px-3 py-2 border-b border-border/60">
                 <span className="w-2.5 h-2.5 rounded-full bg-destructive/70" />
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500/70" />
                 <span className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
-                <span className="ml-3 font-mono text-[10px] text-muted-foreground">barberfoundry.app/admin/dashboard</span>
+                <span className="ml-3 font-mono text-[10px] text-muted-foreground truncate min-w-0">oppsevo.lovable.app/admin</span>
               </div>
               <HeroMockups />
             </div>
             <div className="mt-3 flex items-center justify-between text-[10px] font-mono text-muted-foreground/60">
               <span>FIG.01 — PAINEL ADMINISTRATIVO</span>
-              <span>SCALE 1:1</span>
+              <span>PRÉVIA INTERATIVA</span>
             </div>
           </motion.div>
         </div>
