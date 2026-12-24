@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, Shield, Zap, HeartHandshake, Gift } from "lucide-react";
+import { ArrowRight, Shield, Zap, HeartHandshake } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -25,94 +25,52 @@ const CTASection = () => {
             config.free_trial_enabled === "true"
           );
         }
-      } catch { /* silent */ }
+      } catch {
+        // keep default off
+      }
     };
     fetchConfig();
   }, []);
 
   return (
-    <section className="py-16 sm:py-20 px-4 sm:px-6">
+    <section className="py-20 sm:py-28 px-4 sm:px-6 border-t border-border/60">
       <motion.div
-        initial={{ opacity: 0, y: 30, scale: 0.95 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true }}
-        transition={{ type: "spring", stiffness: 100, damping: 20 }}
-        whileHover={{ scale: 1.01, transition: { type: "spring", stiffness: 200 } }}
-        className="max-w-4xl mx-auto relative rounded-3xl overflow-hidden group"
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="max-w-4xl mx-auto bg-card border border-border/70 rounded-2xl p-8 sm:p-12 md:p-16 text-center"
       >
-        <div className="absolute inset-0 bg-gradient-gold opacity-10 group-hover:opacity-15 transition-opacity duration-500" />
-        <div className="absolute inset-0 bg-card" />
-        <div className="relative border border-primary/20 group-hover:border-primary/40 rounded-3xl p-8 sm:p-12 md:p-16 text-center transition-colors duration-300">
-          <motion.h2
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1, type: "spring", stiffness: 120 }}
-            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-4"
-          >
-            Profissionalize sua barbearia{" "}
-            <span className="text-gradient-gold">agora mesmo</span>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-sm sm:text-base text-muted-foreground mb-8 max-w-lg mx-auto"
-          >
-            Junte-se às barbearias que já estão usando o OppsEvo para organizar agendamentos, finanças e equipe em um só lugar.
-          </motion.p>
+        <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight mb-4">
+          Pronto para profissionalizar sua barbearia?
+        </h2>
+        <p className="text-base text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
+          Junte-se às barbearias que já organizam agendamentos, finanças e equipe em um só lugar.
+        </p>
 
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mb-8">
-            {benefits.map((b, i) => (
-              <motion.span
-                key={i}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.3 + i * 0.1, type: "spring", stiffness: 200 }}
-                whileHover={{ scale: 1.1, transition: { type: "spring", stiffness: 400 } }}
-                className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground cursor-default"
-              >
-                <b.icon size={14} className="text-primary" /> {b.text}
-              </motion.span>
-            ))}
-          </div>
+        <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mb-8">
+          {benefits.map((b) => (
+            <span key={b.text} className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground">
+              <b.icon size={14} className="text-primary" /> {b.text}
+            </span>
+          ))}
+        </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.5, type: "spring", stiffness: 150 }}
-            className="flex flex-col sm:flex-row gap-3 justify-center items-center"
+        <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+          <Link
+            to={registerUrl}
+            className="inline-flex items-center gap-2 px-8 py-3.5 font-semibold rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity text-sm sm:text-base"
           >
-            <motion.div whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.96 }}>
-              <Link
-                to={registerUrl}
-                className="inline-flex items-center gap-2 px-10 py-4 font-bold rounded-xl bg-gradient-gold text-primary-foreground hover:shadow-[0_12px_40px_-8px_hsl(var(--primary)/0.5)] transition-all duration-300 shadow-gold text-base sm:text-lg cursor-pointer"
-              >
-                Começar Agora <ArrowRight size={18} />
-              </Link>
-            </motion.div>
-
-            {trialEnabled && (
-              <motion.div
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.96 }}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.6, type: "spring", stiffness: 200 }}
-              >
-                <Link
-                  to="/registro?mode=barber&trial=true"
-                  className="inline-flex items-center gap-2 px-8 py-4 font-bold rounded-xl border border-green-500/40 text-green-600 dark:text-green-400 bg-green-500/5 hover:bg-green-500/10 hover:border-green-500/60 transition-all duration-300 text-base sm:text-lg cursor-pointer"
-                >
-                  <Gift size={18} /> Testar Grátis
-                </Link>
-              </motion.div>
-            )}
-          </motion.div>
+            Criar conta agora <ArrowRight size={16} />
+          </Link>
+          {trialEnabled && (
+            <Link
+              to="/registro?mode=barber&trial=true"
+              className="text-sm font-semibold text-primary hover:underline underline-offset-4"
+            >
+              ou testar grátis primeiro
+            </Link>
+          )}
         </div>
       </motion.div>
     </section>

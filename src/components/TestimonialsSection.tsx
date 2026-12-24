@@ -1,91 +1,67 @@
 import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
 const testimonials = [
   {
     quote: "Desde que comecei a usar o OppsEvo, meus clientes agendam sozinhos e as faltas diminuíram muito com os lembretes no WhatsApp.",
     name: "Giovanelli Barber",
     role: "Proprietário",
+    since: "Cliente desde 2024",
   },
   {
     quote: "O controle financeiro mudou minha visão do negócio. Agora sei exatamente quanto cada profissional fatura e quanto pago de comissão.",
     name: "Espaço da Barba",
     role: "Gestor",
+    since: "Cliente desde 2024",
   },
   {
     quote: "A comanda digital é incrível. Fecho o atendimento com serviço e produto, tudo registrado. O relatório sai pronto no final do mês.",
     name: "Elite Barbershop",
     role: "Proprietário",
+    since: "Cliente desde 2023",
   },
 ];
 
 const TestimonialsSection = () => {
   return (
-    <section id="depoimentos" className="py-16 sm:py-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-10 sm:mb-12">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 120 }}
-            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-3"
-          >
-            Quem Usa, <span className="text-gradient-gold">Recomenda</span>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-sm text-muted-foreground"
-          >
-            Veja o que nossos clientes dizem sobre o OppsEvo
-          </motion.p>
+    <section id="depoimentos" className="py-20 sm:py-28 px-4 sm:px-6 border-t border-border/60">
+      <div className="max-w-6xl mx-auto">
+        <div className="max-w-2xl mb-12 sm:mb-16">
+          <p className="text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase text-primary mb-4">
+            Depoimentos
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight mb-4">
+            Quem usa, recomenda.
+          </h2>
         </div>
 
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
           {testimonials.map((t, i) => (
             <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 25 }}
+              key={t.name}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.15, type: "spring", stiffness: 200, damping: 20 }}
-              whileHover={{
-                y: -6,
-                scale: 1.03,
-                transition: { type: "spring", stiffness: 400, damping: 15 },
-              }}
-              whileTap={{ scale: 0.98 }}
-              className="bg-card border border-border rounded-2xl p-5 sm:p-6 hover:border-primary/40 hover:shadow-[0_16px_48px_-12px_hsl(var(--primary)/0.12)] transition-all duration-300 relative cursor-pointer group"
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ delay: i * 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Quote size={20} className="text-primary/20 absolute top-4 right-4 group-hover:text-primary/40 transition-colors duration-300" />
-              <div className="flex gap-1 mb-4">
-                {[...Array(5)].map((_, j) => (
-                  <motion.div
-                    key={j}
-                    initial={{ opacity: 0, scale: 0 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.15 + j * 0.05, type: "spring", stiffness: 500 }}
-                  >
-                    <Star size={14} className="fill-amber-400 text-amber-400" />
-                  </motion.div>
-                ))}
-              </div>
-              <p className="text-foreground mb-5 leading-relaxed text-sm">"{t.quote}"</p>
-              <div className="flex items-center gap-3">
-                <motion.div
-                  className="w-10 h-10 rounded-full bg-gradient-gold flex items-center justify-center text-primary-foreground font-bold text-sm"
-                  whileHover={{ scale: 1.15, rotate: 5, transition: { type: "spring", stiffness: 400 } }}
-                >
-                  {t.name[0]}
-                </motion.div>
-                <div>
-                  <p className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors duration-300">{t.name}</p>
-                  <p className="text-xs text-muted-foreground">{t.role}</p>
-                </div>
-              </div>
+              <Card className="h-full bg-card/60 border-border/70">
+                <CardContent className="p-6 flex flex-col h-full">
+                  <Quote size={20} className="text-primary/30 mb-4" />
+                  <p className="text-sm leading-relaxed text-foreground/90 mb-6 flex-1">
+                    “{t.quote}”
+                  </p>
+                  <div className="flex items-center gap-3 pt-4 border-t border-border/60">
+                    <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center text-primary font-semibold text-sm">
+                      {t.name[0]}
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold">{t.name}</p>
+                      <p className="text-xs text-muted-foreground">{t.role} · {t.since}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </motion.div>
           ))}
         </div>

@@ -27,6 +27,15 @@ const Navbar = () => {
 
   const close = () => setIsOpen(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
+
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
     if (isOpen) {
@@ -101,8 +110,8 @@ const Navbar = () => {
 
           {hasActiveUser && isOwner && (
             <>
-              <Link to="/owner" className={`${linkClass} font-semibold`}>Painel Owner</Link>
-              <Link to="/owner/tenants" className={linkClass}>Tenants</Link>
+              <Link to="/owner" className={`${linkClass} font-semibold`}>Painel do proprietário</Link>
+              <Link to="/owner/tenants" className={linkClass}>Estabelecimentos</Link>
               <Link to="/owner/metricas" className={linkClass}>Métricas</Link>
               <Link to="/owner/planos" className={linkClass}>Planos</Link>
             </>

@@ -1,8 +1,11 @@
 import { motion } from "framer-motion";
-import { Check, X } from "lucide-react";
+import { Check, X, HelpCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 
 type PlanLimits = {
   barbers?: number | null;
@@ -46,163 +49,165 @@ const buildFeatures = (limits: PlanLimits) => {
 const PlansSection = () => {
   const [plans, setPlans] = useState<PublicPlan[]>([]);
   const [settings, setSettings] = useState<Record<string, any>>({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
+  const fetchData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
       const [plansRes, settingsRes] = await Promise.all([
         supabase.rpc("get_public_plans" as any),
         supabase.rpc("get_public_billing_config" as any),
       ]);
+      if (plansRes.error) throw plansRes.error;
       if (plansRes.data && Array.isArray(plansRes.data)) {
         setPlans(plansRes.data as PublicPlan[]);
+      } else {
+        setPlans([]);
       }
       if (settingsRes.data && typeof settingsRes.data === "object") {
         setSettings(settingsRes.data as Record<string, any>);
       }
-    };
+    } catch (e: any) {
+      setError(e?.message || "Não foi possível carregar os planos.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchData();
   }, []);
 
   const freeTrialEnabled = settings.free_trial_enabled === true;
   const ctaText = settings.homepage_cta_text || "Começar Agora";
 
-  if (plans.length === 0) return null;
+  const visiblePlans = plans.filter((plan) => freeTrialEnabled || Number(plan.price) > 0);
 
   return (
-    <section id="planos" className="py-12 sm:py-16 md:py-20 px-4 sm:px-6">
+    <section id="planos" className="py-20 sm:py-28 px-4 sm:px-6 border-t border-border/60">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-10 sm:mb-12 md:mb-16">
-          <motion.span
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="inline-block px-4 py-1.5 text-[10px] sm:text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20 mb-4 tracking-wide"
-          >
-            Planos Acessíveis
-          </motion.span>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-3"
-          >
-            Escolha o Plano <span className="text-gradient-gold">Ideal</span>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-sm text-muted-foreground max-w-lg mx-auto"
-          >
+        <div className="max-w-2xl mb-12 sm:mb-16">
+          <p className="text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase text-primary mb-4">
+            Planos
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight mb-4">
+            Escolha o plano ideal para o seu momento.
+          </h2>
+          <p className="text-base text-muted-foreground leading-relaxed">
             {freeTrialEnabled
               ? "Teste grátis por tempo limitado. Cancele quando quiser, sem multas."
               : "Comece hoje mesmo. Cancele quando quiser, sem multas."}
-          </motion.p>
+          </p>
+          <p className="text-xs text-muted-foreground/70 mt-3 flex items-center gap-1.5">
+            <HelpCircle size={13} /> Dúvida sobre qual plano? Fale com a gente pelo WhatsApp.
+          </p>
         </div>
 
-        {(() => {
-          const visiblePlans = plans.filter((plan) => freeTrialEnabled || Number(plan.price) > 0);
-          const count = visiblePlans.length;
-          const gridClass = count === 1
-            ? "sm:grid-cols-1 max-w-md"
-            : count === 2
-              ? "sm:grid-cols-2 max-w-3xl"
-              : count === 3
-                ? "sm:grid-cols-3"
-                : "sm:grid-cols-2 lg:grid-cols-4";
-
-          return (
-            <div className={`grid grid-cols-1 gap-5 sm:gap-6 md:gap-8 max-w-5xl mx-auto ${gridClass}`}>
-              {visiblePlans.map((plan, i) => {
-            const features = buildFeatures(plan.limits || {});
-
-            return (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.12, type: "spring", stiffness: 260, damping: 20 }}
-                whileHover={{ 
-                  y: -8, 
-                  scale: 1.03,
-                  transition: { type: "spring", stiffness: 400, damping: 15 }
-                }}
-                whileTap={{ scale: 0.98 }}
-                className={`relative bg-card border rounded-2xl p-5 sm:p-6 md:p-8 flex flex-col cursor-pointer group transition-shadow duration-300 ${
-                  plan.recommended 
-                    ? "border-primary shadow-gold hover:shadow-[0_20px_60px_-12px_hsl(var(--primary)/0.4)]" 
-                    : "border-border hover:border-primary/40 hover:shadow-[0_20px_50px_-12px_hsl(var(--primary)/0.15)]"
-                }`}
-              >
-                {plan.recommended && (
-                  <motion.span 
-                    initial={{ scale: 0, opacity: 0 }}
-                    whileInView={{ scale: 1, opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.12 + 0.3, type: "spring", stiffness: 500 }}
-                    className="absolute -top-3 inset-x-0 mx-auto w-fit px-3 sm:px-4 py-1 text-[10px] sm:text-xs font-bold rounded-full bg-gradient-gold text-primary-foreground uppercase tracking-wider whitespace-nowrap z-10"
-                  >
-                    Recomendado
-                  </motion.span>
-                )}
-
-                <h3 className="text-base sm:text-lg md:text-xl font-extrabold mb-1 group-hover:text-primary transition-colors duration-300">{plan.name}</h3>
-
-                <div className="mb-4">
-                  <span className="text-2xl sm:text-3xl font-extrabold text-foreground group-hover:text-primary transition-colors duration-300">
-                    {Number(plan.price) === 0 ? "Grátis" : `R$ ${Number(plan.price).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                  </span>
-                  {Number(plan.price) > 0 && <span className="text-xs text-muted-foreground">/mês</span>}
-                </div>
-
-                {freeTrialEnabled && plan.has_trial && (
-                  <span className="inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20 mb-4 w-fit">
-                    Teste grátis disponível
-                  </span>
-                )}
-
-                <ul className="space-y-2 sm:space-y-2.5 mb-6 sm:mb-8 flex-1">
-                  {features.map((f, j) => (
-                    <motion.li 
-                      key={j} 
-                      className="flex items-start gap-2 text-xs sm:text-sm"
-                      initial={{ opacity: 0, x: -10 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: i * 0.1 + j * 0.04 }}
-                    >
-                      {f.included ? (
-                        <Check size={14} className="text-primary flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-200" />
-                      ) : (
-                        <X size={14} className="text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-                      )}
-                      <span className={f.included ? "text-foreground" : "text-muted-foreground/50"}>
-                        {f.text}
-                      </span>
-                    </motion.li>
+        {loading && (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto">
+            {[0, 1, 2].map((i) => (
+              <Card key={i} className="bg-card/60 border-border/70 p-6 sm:p-8">
+                <Skeleton className="h-6 w-1/2 mb-4" />
+                <Skeleton className="h-8 w-1/3 mb-6" />
+                <div className="space-y-2 mb-6">
+                  {[0, 1, 2, 3, 4].map((j) => (
+                    <Skeleton key={j} className="h-4 w-full" />
                   ))}
-                </ul>
+                </div>
+                <Skeleton className="h-10 w-full" />
+              </Card>
+            ))}
+          </div>
+        )}
 
-                <Link
-                  to={Number(plan.price) === 0
-                    ? "/login"
-                    : `/registro?mode=barber&plan=${encodeURIComponent(plan.name)}&price=${plan.price}`
-                  }
-                  className={`relative block text-center px-5 sm:px-6 py-2.5 sm:py-3 font-semibold rounded-xl transition-all duration-300 text-sm sm:text-base overflow-hidden ${
-                    plan.recommended
-                      ? "bg-gradient-gold text-primary-foreground shadow-gold hover:shadow-[0_8px_30px_-4px_hsl(var(--primary)/0.5)] hover:scale-[1.02] active:scale-[0.98]"
-                      : "border border-border text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary hover:scale-[1.02] active:scale-[0.98]"
-                  }`}
+        {!loading && error && (
+          <div className="max-w-md mx-auto text-center bg-card border border-border/70 rounded-xl p-8">
+            <p className="text-sm text-muted-foreground mb-4">{error}</p>
+            <Button variant="outline" onClick={fetchData}>Tentar novamente</Button>
+          </div>
+        )}
+
+        {!loading && !error && visiblePlans.length === 0 && (
+          <div className="max-w-md mx-auto text-center bg-card border border-border/70 rounded-xl p-8">
+            <p className="text-sm text-muted-foreground">Nenhum plano disponível no momento.</p>
+          </div>
+        )}
+
+        {!loading && !error && visiblePlans.length > 0 && (
+          <div className={`grid grid-cols-1 gap-5 sm:gap-6 md:gap-8 max-w-5xl mx-auto ${
+            visiblePlans.length === 1 ? "sm:grid-cols-1 max-w-md" :
+            visiblePlans.length === 2 ? "sm:grid-cols-2 max-w-3xl" :
+            visiblePlans.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"
+          }`}>
+            {visiblePlans.map((plan, i) => {
+              const features = buildFeatures(plan.limits || {});
+              return (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ delay: i * 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  {Number(plan.price) === 0 ? "Começar Grátis" : (freeTrialEnabled && plan.has_trial) ? "Testar Grátis" : ctaText}
-                </Link>
-              </motion.div>
-            );
-          })}
-            </div>
-          );
-        })()}
+                  <Card className={`h-full flex flex-col ${
+                    plan.recommended
+                      ? "border-primary shadow-[0_0_40px_-12px_hsl(var(--primary)/0.35)]"
+                      : "border-border/70"
+                  }`}>
+                    <CardContent className="p-6 sm:p-8 flex flex-col h-full">
+                      {plan.recommended && (
+                        <span className="self-start mb-4 px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full bg-primary text-primary-foreground uppercase tracking-wider">
+                          Recomendado
+                        </span>
+                      )}
+                      <h3 className="text-lg font-bold mb-1">{plan.name}</h3>
+                      <div className="mb-4">
+                        <span className="text-3xl font-extrabold">
+                          {Number(plan.price) === 0 ? "Grátis" : `R$ ${Number(plan.price).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                        </span>
+                        {Number(plan.price) > 0 && <span className="text-xs text-muted-foreground">/mês</span>}
+                      </div>
+                      {freeTrialEnabled && plan.has_trial && (
+                        <span className="inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20 mb-4 w-fit">
+                          Teste grátis disponível
+                        </span>
+                      )}
+                      <ul className="space-y-2 mb-6 flex-1">
+                        {features.map((f, j) => (
+                          <li key={j} className="flex items-start gap-2 text-sm">
+                            {f.included ? (
+                              <Check size={15} className="text-primary flex-shrink-0 mt-0.5" />
+                            ) : (
+                              <X size={15} className="text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                            )}
+                            <span className={f.included ? "text-foreground" : "text-muted-foreground/50"}>
+                              {f.text}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link
+                        to={Number(plan.price) === 0
+                          ? "/login"
+                          : `/registro?mode=barber&plan=${encodeURIComponent(plan.name)}&price=${plan.price}`
+                        }
+                        className={`block text-center px-5 py-3 font-semibold rounded-lg transition-opacity text-sm sm:text-base ${
+                          plan.recommended
+                            ? "bg-primary text-primary-foreground hover:opacity-90"
+                            : "border border-border text-foreground hover:bg-secondary"
+                        }`}
+                      >
+                        {Number(plan.price) === 0 ? "Começar grátis" : (freeTrialEnabled && plan.has_trial) ? "Testar grátis" : ctaText}
+                      </Link>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Manrope:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -99,7 +99,7 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Manrope', sans-serif;
   }
 }
 
@@ -145,3 +145,58 @@
 .sidebar-scroll::-webkit-scrollbar {
   width: 6px;
 }
+
+/* Landing (homepage) scoped design world */
+.landing {
+  --background: 28 14% 6%;
+  --foreground: 38 28% 93%;
+  --card: 28 12% 9%;
+  --card-foreground: 38 28% 93%;
+  --popover: 28 12% 9%;
+  --popover-foreground: 38 28% 93%;
+  --primary: 36 62% 52%;
+  --primary-foreground: 28 14% 6%;
+  --secondary: 28 10% 13%;
+  --secondary-foreground: 38 20% 80%;
+  --muted: 28 10% 13%;
+  --muted-foreground: 30 8% 58%;
+  --accent: 36 62% 52%;
+  --accent-foreground: 28 14% 6%;
+  --border: 28 8% 16%;
+  --input: 28 8% 16%;
+  --ring: 36 62% 52%;
+  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+}
+.light .landing {
+  --background: 38 30% 96%;
+  --foreground: 28 16% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 28 16% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 28 16% 12%;
+  --primary: 30 68% 42%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 38 20% 92%;
+  --secondary-foreground: 28 16% 20%;
+  --muted: 38 16% 92%;
+  --muted-foreground: 28 8% 40%;
+  --accent: 30 68% 42%;
+  --accent-foreground: 0 0% 100%;
+  --border: 38 14% 86%;
+  --input: 38 14% 86%;
+  --ring: 30 68% 42%;
+}
+
+.landing .font-display { font-family: 'Newsreader', ui-serif, Georgia, serif; }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 600;
+}
+.skip-link:focus { left: 0; }

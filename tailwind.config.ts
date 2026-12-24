@@ -5,6 +5,10 @@ export default {
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
+    fontFamily: {
+      sans: ['"Manrope"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      display: ['"Newsreader"', 'ui-serif', 'Georgia', 'serif'],
+    },
     container: {
       center: true,
       padding: "2rem",
