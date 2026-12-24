@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -24,6 +24,7 @@ export type Database = {
           used_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           created_at?: string
@@ -57,6 +58,7 @@ export type Database = {
           user_id: string | null
           user_name: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           barbershop_id: string
@@ -100,6 +102,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id?: string | null
           created_at?: string
@@ -139,6 +142,7 @@ export type Database = {
           type: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           barbershop_id?: string | null
           created_at?: string
@@ -199,6 +203,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           appointment_date: string
           appointment_time: string
@@ -296,6 +301,7 @@ export type Database = {
           unavailable_message: string | null
           unavailable_until: string | null
         }
+        ComputedFields: never
         Insert: {
           ask_birth_date?: boolean
           barbershop_id: string
@@ -352,6 +358,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           about?: string | null
           address?: string | null
@@ -414,6 +421,7 @@ export type Database = {
           status: string
           trial_ends_at: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_payment_enabled?: boolean
           advance_payment_type?: string
@@ -477,6 +485,7 @@ export type Database = {
           origin: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           attempt_number?: number
           barbershop_id: string
@@ -529,6 +538,7 @@ export type Database = {
           to_amount: number | null
           to_plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           created_at?: string
@@ -602,6 +612,7 @@ export type Database = {
           status: string
           subscription_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           attempt_number?: number
@@ -665,6 +676,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           card_brand?: string | null
@@ -729,6 +741,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           barbershop_id: string
@@ -825,6 +838,7 @@ export type Database = {
           reason: string | null
           start_time: string | null
         }
+        ComputedFields: never
         Insert: {
           all_day?: boolean
           barber_id: string
@@ -883,6 +897,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descricao?: string | null
@@ -911,6 +926,7 @@ export type Database = {
           subtotal: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           comanda_id: string
           created_at?: string
@@ -960,6 +976,7 @@ export type Database = {
           status: string
           total: number
         }
+        ComputedFields: never
         Insert: {
           appointment_id?: string | null
           barber_id?: string | null
@@ -1031,6 +1048,7 @@ export type Database = {
           terms_version: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           id?: string
@@ -1055,6 +1073,7 @@ export type Database = {
           discount_applied: number
           id: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           coupon_id: string
@@ -1102,6 +1121,7 @@ export type Database = {
           valid_from: string | null
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -1151,6 +1171,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           download_url?: string | null
@@ -1186,6 +1207,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           barbershop_id: string
@@ -1234,16 +1256,17 @@ export type Database = {
           created_at: string
           event_type: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           score: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           barbershop_id?: string | null
           created_at?: string
           event_type: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           score?: number
           user_id?: string | null
         }
@@ -1252,7 +1275,7 @@ export type Database = {
           created_at?: string
           event_type?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           score?: number
           user_id?: string | null
         }
@@ -1289,6 +1312,7 @@ export type Database = {
           tags: string[] | null
           views_count: number
         }
+        ComputedFields: never
         Insert: {
           after_image_url?: string | null
           barber_id?: string | null
@@ -1367,16 +1391,17 @@ export type Database = {
       integrations: {
         Row: {
           barbershop_id: string
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           id: string
           status: string
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           status?: string
@@ -1385,7 +1410,7 @@ export type Database = {
         }
         Update: {
           barbershop_id?: string
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           status?: string
@@ -1414,11 +1439,12 @@ export type Database = {
           locked_at: string | null
           locked_by: string | null
           max_attempts: number
-          payload: Json
+          payload: NonNullable<Json>
           priority: number
           scheduled_for: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           barbershop_id?: string | null
@@ -1430,7 +1456,7 @@ export type Database = {
           locked_at?: string | null
           locked_by?: string | null
           max_attempts?: number
-          payload?: Json
+          payload?: NonNullable<Json>
           priority?: number
           scheduled_for?: string
           status?: string
@@ -1446,7 +1472,7 @@ export type Database = {
           locked_at?: string | null
           locked_by?: string | null
           max_attempts?: number
-          payload?: Json
+          payload?: NonNullable<Json>
           priority?: number
           scheduled_for?: string
           status?: string
@@ -1475,6 +1501,7 @@ export type Database = {
           recipient_phone: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id?: string | null
           barbershop_id: string
@@ -1529,6 +1556,7 @@ export type Database = {
           template: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           created_at?: string
@@ -1568,9 +1596,10 @@ export type Database = {
           description: string
           event_type: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           severity: string
         }
+        ComputedFields: never
         Insert: {
           actor?: string
           actor_id?: string | null
@@ -1579,7 +1608,7 @@ export type Database = {
           description: string
           event_type: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           severity?: string
         }
         Update: {
@@ -1590,7 +1619,7 @@ export type Database = {
           description?: string
           event_type?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           severity?: string
         }
         Relationships: [
@@ -1615,6 +1644,7 @@ export type Database = {
           plan_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           barbershop_id: string
@@ -1661,6 +1691,7 @@ export type Database = {
           updated_at: string
           value: Json | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           key: string
@@ -1687,6 +1718,7 @@ export type Database = {
           source: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           barbershop_id: string
@@ -1744,6 +1776,7 @@ export type Database = {
           product_description: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           appointment_id?: string | null
@@ -1802,6 +1835,7 @@ export type Database = {
           id: string
           plan_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string
@@ -1837,18 +1871,19 @@ export type Database = {
           has_trial: boolean
           id: string
           is_active: boolean
-          limits: Json
+          limits: NonNullable<Json>
           name: string
           price: number
           recommended: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           has_trial?: boolean
           id?: string
           is_active?: boolean
-          limits?: Json
+          limits?: NonNullable<Json>
           name: string
           price?: number
           recommended?: boolean
@@ -1859,7 +1894,7 @@ export type Database = {
           has_trial?: boolean
           id?: string
           is_active?: boolean
-          limits?: Json
+          limits?: NonNullable<Json>
           name?: string
           price?: number
           recommended?: boolean
@@ -1875,6 +1910,7 @@ export type Database = {
           status: string
           webhook_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           provider?: string
@@ -1903,6 +1939,7 @@ export type Database = {
           price: number
           stock: number
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           created_at?: string
@@ -1948,6 +1985,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           birth_date?: string | null
           created_at?: string
@@ -1984,6 +2022,7 @@ export type Database = {
           id: string
           p256dh_key: string
         }
+        ComputedFields: never
         Insert: {
           auth_key: string
           barber_id: string
@@ -2032,6 +2071,7 @@ export type Database = {
           key: string
           reset_at: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           key: string
@@ -2061,6 +2101,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           barber_id?: string | null
           barbershop_id: string
@@ -2138,6 +2179,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           barbershop_id?: string | null
           created_at?: string
@@ -2187,6 +2229,7 @@ export type Database = {
           total_revenue: number
           trial_tenants: number
         }
+        ComputedFields: never
         Insert: {
           active_tenants?: number
           blocked_tenants?: number
@@ -2225,6 +2268,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           barbershop_id?: string | null
@@ -2264,6 +2308,7 @@ export type Database = {
           price: number
           weekly_prices: Json | null
         }
+        ComputedFields: never
         Insert: {
           available_for_all?: boolean
           barbershop_id: string
@@ -2310,6 +2355,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           api_key: string
           barbershop_id: string
@@ -2346,6 +2392,7 @@ export type Database = {
           old_status: string | null
           reason: string | null
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           changed_by?: string | null
@@ -2385,6 +2432,7 @@ export type Database = {
           score: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           level?: string
@@ -2415,6 +2463,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           created_at?: string
@@ -2445,6 +2494,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -2457,27 +2507,6 @@ export type Database = {
         }
         Relationships: []
       }
-      vapid_keys: {
-        Row: {
-          created_at: string
-          id: string
-          private_key: string
-          public_key: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          private_key: string
-          public_key: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          private_key?: string
-          public_key?: string
-        }
-        Relationships: []
-      }
       webhook_events: {
         Row: {
           action: string
@@ -2485,6 +2514,7 @@ export type Database = {
           payment_id: string
           processed_at: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           id?: string
@@ -2506,17 +2536,18 @@ export type Database = {
           created_at: string
           error_message: string | null
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           status: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id?: string | null
           barbershop_id: string
           created_at?: string
           error_message?: string | null
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           status?: string
           type: string
         }
@@ -2526,7 +2557,7 @@ export type Database = {
           created_at?: string
           error_message?: string | null
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           status?: string
           type?: string
         }
@@ -2561,6 +2592,7 @@ export type Database = {
           sender_name: string | null
           whatsapp_message_id: string | null
         }
+        ComputedFields: never
         Insert: {
           barbershop_id?: string | null
           created_at?: string
@@ -2603,6 +2635,7 @@ export type Database = {
           name: string
           start_time: string
         }
+        ComputedFields: never
         Insert: {
           barber_id: string
           barbershop_id: string
@@ -2668,6 +2701,7 @@ export type Database = {
           unavailable_message: string | null
           unavailable_until: string | null
         }
+        ComputedFields: never
         Insert: {
           ask_birth_date?: boolean | null
           barbershop_id?: string | null
@@ -2724,7 +2758,7 @@ export type Database = {
         Args: { _name: string; _plan_id: string }
         Returns: Json
       }
-      expire_trials: { Args: never; Returns: undefined }
+      expire_trials: { Args: Record<PropertyKey, never>; Returns: undefined }
       get_admin_barbershop_ids: {
         Args: { _user_id: string }
         Returns: string[]
@@ -2735,8 +2769,11 @@ export type Database = {
       }
       get_public_barbers: { Args: { _barbershop_id: string }; Returns: Json[] }
       get_public_barbershop: { Args: { _slug: string }; Returns: Json }
-      get_public_billing_config: { Args: never; Returns: Json }
-      get_public_plans: { Args: never; Returns: Json }
+      get_public_billing_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_public_plans: { Args: Record<PropertyKey, never>; Returns: Json }
       get_tenant_usage: { Args: { _barbershop_id: string }; Returns: Json }
       get_user_barbershop_ids: { Args: { _user_id: string }; Returns: string[] }
       has_role: {
@@ -2773,12 +2810,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2802,11 +2839,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2827,11 +2864,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2852,11 +2889,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2869,11 +2906,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
