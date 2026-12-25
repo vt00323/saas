@@ -38,15 +38,15 @@ const DashboardStats = () => {
   }, [barbershopId]);
 
   const cards = [
-    { label: "Agendamentos Hoje", value: stats?.todayAppointments ?? 0, icon: CalendarDays, color: "bg-blue-500/15 text-blue-600 dark:text-blue-400", iconBg: "bg-blue-500" },
-    { label: "Clientes Ativos", value: stats?.totalClients ?? 0, icon: UserCheck, color: "bg-green-500/15 text-green-600 dark:text-green-400", iconBg: "bg-green-500" },
-    { label: "Barbeiros", value: stats?.totalBarbers ?? 0, icon: Users, color: "bg-purple-500/15 text-purple-600 dark:text-purple-400", iconBg: "bg-purple-500" },
-    { label: "Serviços", value: stats?.totalServices ?? 0, icon: Scissors, color: "bg-orange-500/15 text-orange-600 dark:text-orange-400", iconBg: "bg-orange-500" },
+    { label: "Agendamentos Hoje", value: stats?.todayAppointments ?? 0, icon: CalendarDays },
+    { label: "Clientes Ativos", value: stats?.totalClients ?? 0, icon: UserCheck },
+    { label: "Barbeiros", value: stats?.totalBarbers ?? 0, icon: Users },
+    { label: "Serviços", value: stats?.totalServices ?? 0, icon: Scissors },
   ];
 
   if (!stats) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         {[1, 2, 3, 4].map((i) => (
           <Skeleton key={i} className="h-20 rounded-xl" />
         ))}
@@ -55,16 +55,14 @@ const DashboardStats = () => {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3" aria-label="Resumo da barbearia">
       {cards.map((card) => (
-        <div key={card.label} className={`rounded-xl p-4 ${card.color} border border-border/50`}>
+        <div key={card.label} className="admin-stat min-w-0 rounded-xl p-4 border border-primary/20 bg-primary/10">
           <div className="flex items-center gap-3">
-            <div className={`p-2.5 rounded-full ${card.iconBg} text-white`}>
-              <card.icon size={20} />
-            </div>
-            <div>
-              <p className="text-xs font-medium opacity-80">{card.label}</p>
-              <p className="text-2xl font-bold">{card.value}</p>
+            <card.icon size={22} className="text-primary shrink-0" />
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-muted-foreground leading-snug">{card.label}</p>
+              <p className="text-2xl font-bold text-foreground tracking-tight mt-1 tabular-nums">{card.value}</p>
             </div>
           </div>
         </div>

@@ -265,22 +265,22 @@ const AdminComandasPage = () => {
       )}
 
       {/* Search */}
-      <div className="relative max-w-sm">
+      <div className="relative">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por cliente..." className="pl-9" />
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-border">
-        <button onClick={() => setTab("abertas")} className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${tab === "abertas" ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>
+      <div className="inline-flex gap-1 rounded-lg bg-secondary p-1">
+        <button onClick={() => setTab("abertas")} aria-pressed={tab === "abertas"} className={`px-3 py-2 rounded-md text-xs font-medium transition-colors ${tab === "abertas" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
           Abertas ({openComandas.length})
         </button>
-        <button onClick={() => setTab("fechadas")} className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${tab === "fechadas" ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>
+        <button onClick={() => setTab("fechadas")} aria-pressed={tab === "fechadas"} className={`px-3 py-2 rounded-md text-xs font-medium transition-colors ${tab === "fechadas" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
           Fechadas ({closedComandas.length})
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 items-start gap-4">
         {/* Comandas List */}
         <div className="space-y-3">
           {(tab === "abertas" ? openComandas : closedComandas).length === 0 && (
@@ -289,37 +289,37 @@ const AdminComandasPage = () => {
             </div>
           )}
           {(tab === "abertas" ? openComandas : closedComandas).map(c => (
-            <div
+            <button
+              type="button"
               key={c.id}
               onClick={() => handleOpenDetail(c.id)}
-              className={`bg-card border rounded-xl p-4 cursor-pointer transition-colors hover:border-primary/50 ${activeComanda === c.id ? "border-primary" : "border-border"}`}
+              aria-pressed={activeComanda === c.id}
+              className={`w-full text-left bg-card border rounded-xl p-4 cursor-pointer transition-colors hover:border-primary/50 ${activeComanda === c.id ? "border-primary" : "border-border"}`}
             >
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 break-words">
                   <p className="font-semibold">{c.client_name}</p>
                   <p className="text-xs text-muted-foreground">
                     {c.barbers?.name || "Sem profissional"} · {new Date(c.opened_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Badge variant={c.status === "aberta" ? "default" : "secondary"}>
-                    {c.status === "aberta" ? "Aberta" : "Fechada"}
-                  </Badge>
-                  <span className="font-bold text-primary">
+                <div className="shrink-0 text-right space-y-1">
+                  <span className="block font-bold text-sm text-primary">
                     R$ {Number(c.total).toFixed(2)}
                   </span>
+                  <span className="text-[10px] text-muted-foreground">{c.status === "aberta" ? "Aberta" : "Fechada"}</span>
                 </div>
               </div>
               {c.status === "fechada" && c.payment_method && (
                 <p className="text-xs text-muted-foreground mt-1">Pago com: {c.payment_method}</p>
               )}
-            </div>
+            </button>
           ))}
         </div>
 
         {/* Comanda Detail Panel */}
         {activeComandaData && (
-          <div className="bg-card border border-border rounded-xl p-5 space-y-5 sticky top-24">
+          <div className="bg-card border border-border rounded-xl p-5 space-y-5 xl:sticky xl:top-6">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-bold text-lg">{activeComandaData.client_name}</h2>
@@ -342,8 +342,8 @@ const AdminComandasPage = () => {
               <h3 className="text-sm font-semibold text-muted-foreground">Itens</h3>
               {comandaItems.length === 0 && <p className="text-sm text-muted-foreground">Nenhum item adicionado</p>}
               {comandaItems.map(item => (
-                <div key={item.id} className="flex items-center justify-between bg-secondary/30 rounded-lg p-3">
-                  <div className="flex items-center gap-2">
+                <div key={item.id} className="flex items-center justify-between gap-3 border-b border-border py-3">
+                  <div className="flex items-center gap-2 min-w-0">
                     {item.item_type === "service" ? <Scissors size={14} className="text-primary" /> : <Package size={14} className="text-primary" />}
                     <div>
                       <p className="text-sm font-medium">{item.item_name}</p>
@@ -419,7 +419,7 @@ const AdminComandasPage = () => {
                       </SelectContent>
                     </Select>
                     <Textarea value={closingNotes} onChange={e => setClosingNotes(e.target.value)} placeholder="Observações..." rows={2} />
-                    <Button onClick={handleCloseComanda} className="w-full gap-2 bg-green-600 hover:bg-green-700 text-white">
+                    <Button onClick={handleCloseComanda} className="w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground">
                       <Check size={16} /> Fechar Comanda
                     </Button>
                   </div>

@@ -2,10 +2,10 @@ import { Link } from "react-router-dom";
 import { CalendarDays, Users, Scissors, UserCheck, ChevronRight, Zap } from "lucide-react";
 
 const actions = [
-  { icon: CalendarDays, label: "Ver minha agenda", desc: "Gerencie seus agendamentos", path: "/admin/agendamentos", iconBg: "bg-blue-500" },
-  { icon: Users, label: "Profissionais", desc: "Gerencie sua equipe", path: "/admin/barbeiros", iconBg: "bg-purple-500" },
-  { icon: Scissors, label: "Serviços", desc: "Gerencie seus serviços", path: "/admin/servicos", iconBg: "bg-blue-600" },
-  { icon: UserCheck, label: "Clientes", desc: "Gerencie seus clientes", path: "/admin/clientes", iconBg: "bg-green-500" },
+  { icon: CalendarDays, label: "Ver minha agenda", desc: "Gerencie seus agendamentos", path: "/admin/agendamentos" },
+  { icon: Users, label: "Profissionais", desc: "Gerencie sua equipe", path: "/admin/barbeiros" },
+  { icon: Scissors, label: "Serviços", desc: "Gerencie seus serviços", path: "/admin/servicos" },
+  { icon: UserCheck, label: "Clientes", desc: "Gerencie seus clientes", path: "/admin/clientes" },
 ];
 
 const QuickActions = () => {
@@ -15,21 +15,16 @@ const QuickActions = () => {
         <Zap size={20} className="text-primary" />
         <h2 className="text-lg font-bold">Ações Rápidas</h2>
       </div>
-      <div className="space-y-1">
+      <div className="flex flex-wrap gap-2">
         {actions.map((a) => (
           <Link
             key={a.path}
             to={a.path}
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors group"
+            title={a.desc}
+            className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-secondary/40 border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors group"
           >
-            <div className={`p-2.5 rounded-full ${a.iconBg} text-white`}>
-              <a.icon size={18} />
-            </div>
-            <div className="flex-1">
-              <p className="font-semibold text-sm">{a.label}</p>
-              <p className="text-xs text-muted-foreground">{a.desc}</p>
-            </div>
-            <ChevronRight size={16} className="text-muted-foreground group-hover:text-foreground transition-colors" />
+            <a.icon size={16} className="text-primary shrink-0" />
+            <span className="font-medium text-xs">{a.label}</span>
           </Link>
         ))}
       </div>

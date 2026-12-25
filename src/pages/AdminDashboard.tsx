@@ -66,17 +66,17 @@ const AdminDashboard = () => {
   return (
     <div className="space-y-6">
       {/* Welcome + Link de Agendamento */}
-      <div className="bg-card rounded-xl border border-border p-6">
+      <div className="admin-welcome bg-card rounded-xl border border-border p-5">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">
+            <h1 className="text-xl font-bold tracking-tight">
               Bem-vindo{(user?.user_metadata?.full_name || profileName) ? `, ${user?.user_metadata?.full_name || profileName}` : ""}!
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
               {format(today, "EEEE, d 'de' MMMM 'de' yyyy", { locale: ptBR })}
             </p>
           </div>
-          <Button onClick={handleCopy} className="bg-gradient-gold text-primary-foreground hover:opacity-90 gap-2 shrink-0">
+          <Button onClick={handleCopy} variant="outline" className="border-primary/20 text-primary bg-primary/5 hover:bg-primary/10 gap-2 shrink-0 text-xs">
             <LinkIcon size={16} />
             LINK DE AGENDAMENTO
           </Button>

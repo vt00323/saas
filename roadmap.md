@@ -1,5 +1,5 @@
 # Trabalho atual
-- [x] Restaurar o azul da página inicial.
-- [x] Mostrar o painel administrativo com exemplos no topo.
-- [x] Refazer a demonstração navegável de Agenda, Financeiro e Comandas.
-- [x] Verificar interações, temas e larguras de tela.
+- [x] Padronizar cartões, tipografia e controles de todas as telas administrativas conforme a demonstração.
+- [x] Alinhar boas-vindas, indicadores, agenda e ações rápidas.
+- [x] Refinar comandas em duas colunas preservando todos os controles.
+- [x] Verificar temas, navegação e larguras com dados simulados; acesso real indisponível pela sessão externa.

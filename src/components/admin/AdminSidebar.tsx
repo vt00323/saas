@@ -354,7 +354,7 @@ const AdminSidebar = () => {
       </button>
       {mobileOpen && <div className="md:hidden fixed inset-0 z-40 bg-black/50" onClick={closeMobileMenu} />}
       <aside className={cn(
-        "fixed top-0 left-0 h-full bg-card border-r border-border z-50 transition-all duration-300",
+        "fixed top-0 left-0 h-full bg-sidebar border-r border-border z-50 transition-all duration-300",
         collapsed ? "w-[68px]" : "w-64",
         mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
       )}>

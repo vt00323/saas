@@ -134,11 +134,11 @@ const AgendaSection = () => {
         {/* Header */}
         <div className="flex items-center gap-2 p-5 pb-0">
           <CalendarDays size={20} className="text-primary" />
-          <h2 className="text-lg font-bold">Agenda</h2>
+          <h2 className="text-lg font-bold text-primary">Agenda</h2>
         </div>
 
         <div className="p-5 pt-4 border-b border-border">
-          <p className="text-xl font-bold mb-4">
+          <p className="text-base font-bold mb-4">
             {format(selectedDate, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}
           </p>
 
@@ -146,11 +146,12 @@ const AgendaSection = () => {
           <div className="flex items-center gap-1 mb-4">
             <button
               onClick={() => setWeekStart(addDays(weekStart, -7))}
+              aria-label="Semana anterior"
               className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
             >
               <ChevronLeft size={18} />
             </button>
-            <div className="flex-1 flex justify-between">
+            <div className="flex-1 min-w-0 flex justify-between gap-1">
               {weekDays.map((day) => {
                 const isSelected = isSameDay(day, selectedDate);
                 const isToday = isSameDay(day, new Date());
@@ -158,9 +159,11 @@ const AgendaSection = () => {
                   <button
                     key={day.toISOString()}
                     onClick={() => setSelectedDate(day)}
-                    className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    aria-label={format(day, "EEEE, d 'de' MMMM", { locale: ptBR })}
+                    aria-pressed={isSelected}
+                    className={`flex-1 min-w-0 flex flex-col items-center gap-0.5 px-1 py-2 rounded-lg text-xs font-medium transition-colors ${
                       isSelected
-                        ? "bg-secondary border border-border text-foreground"
+                        ? "bg-primary/15 text-primary"
                         : isToday
                         ? "text-primary"
                         : "text-muted-foreground hover:text-foreground"
@@ -174,6 +177,7 @@ const AgendaSection = () => {
             </div>
             <button
               onClick={() => setWeekStart(addDays(weekStart, 7))}
+              aria-label="Próxima semana"
               className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
             >
               <ChevronRight size={18} />
@@ -181,18 +185,13 @@ const AgendaSection = () => {
           </div>
 
           {/* Barber filter */}
-          <div className="flex items-center gap-2 bg-secondary/30 rounded-lg p-2.5 border border-border/50">
-            <Users size={18} className="text-muted-foreground" />
-            <select
-              value={selectedBarber}
-              onChange={e => setSelectedBarber(e.target.value)}
-              className="flex-1 bg-transparent text-sm text-foreground outline-none cursor-pointer"
-            >
-              <option value="all">Todos profissionais</option>
-              {barbers.map(b => (
-                <option key={b.id} value={b.id}>{b.name}</option>
-              ))}
-            </select>
+          <div className="flex flex-wrap gap-2" aria-label="Filtrar por profissional">
+            {[{ id: "all", name: "Todos profissionais" }, ...barbers].map(b => (
+              <button key={b.id} onClick={() => setSelectedBarber(b.id)} aria-pressed={selectedBarber === b.id}
+                className={`rounded-lg border px-3 py-1.5 text-xs transition-colors ${selectedBarber === b.id ? "border-primary/30 bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-secondary"}`}>
+                {b.name}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -207,10 +206,11 @@ const AgendaSection = () => {
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium transition-colors ${
+              aria-pressed={tab === t.key}
+              className={`flex-1 min-w-0 flex items-center justify-center gap-1.5 py-3 text-xs font-medium border-b-2 transition-colors ${
                 tab === t.key
-                  ? "text-primary border-b-2 border-primary"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "text-primary border-primary bg-primary/5"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {t.label}
@@ -222,7 +222,7 @@ const AgendaSection = () => {
         <div className="p-5">
           {filteredAppointments.length === 0 ? (
             <div className="text-center py-10 bg-secondary/20 rounded-xl">
-              <XCircle size={36} className="mx-auto mb-3 text-muted-foreground/40" />
+              <Clock size={32} className="mx-auto mb-3 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">
                 Nenhum agendamento encontrado<br />para esta data
               </p>
@@ -233,9 +233,9 @@ const AgendaSection = () => {
                 <button
                   key={a.id}
                   onClick={() => setSelectedAppointment(a)}
-                  className="w-full text-left flex items-center justify-between p-3 rounded-lg bg-secondary/50 border border-border/50 hover:bg-secondary/80 transition-colors cursor-pointer"
+                  className="w-full text-left flex items-center justify-between gap-3 p-3 rounded-lg bg-secondary/30 border border-border hover:border-primary/40 hover:bg-primary/5 transition-colors cursor-pointer"
                 >
-                  <div>
+                  <div className="min-w-0 break-words">
                     <p className="font-semibold text-sm">
                       {tab !== "hoje" && (
                         <span className="text-muted-foreground font-normal">{new Date(a.appointment_date + "T00:00:00").toLocaleDateString("pt-BR")} · </span>
@@ -244,7 +244,7 @@ const AgendaSection = () => {
                     </p>
                     <p className="text-xs text-muted-foreground">{a.barber_name} · {a.service_name}</p>
                   </div>
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${statusClass(a.status)}`}>
+                  <span className={`text-[10px] shrink-0 px-2 py-0.5 rounded-full ${statusClass(a.status)}`}>
                     {statusLabel(a.status)}
                   </span>
                 </button>

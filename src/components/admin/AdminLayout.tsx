@@ -158,9 +158,9 @@ const AdminLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="admin-workspace min-h-screen bg-background flex">
       <AdminSidebar />
-      <main className="flex-1 min-h-screen overflow-auto">
+      <main className="flex-1 min-w-0 min-h-screen">
         {/* Impersonation banner */}
         {isImpersonating && (
           <div className="sticky top-0 z-30 bg-primary/15 border-b border-primary/30 px-4 py-2.5 pl-16 md:pl-4">
@@ -214,7 +214,7 @@ const AdminLayout = () => {
             </div>
           </div>
         )}
-        <div className="p-6 pt-16 md:pt-8 md:p-8 max-w-6xl mx-auto">
+        <div className="admin-content p-4 pt-20 sm:p-6 sm:pt-20 md:pt-6 lg:p-8 max-w-7xl mx-auto">
           <Outlet />
         </div>
         <BillingOverlay />
