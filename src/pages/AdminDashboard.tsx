@@ -2,8 +2,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/contexts/TenantContext";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Link as RouterLink } from "react-router-dom";
-import { LinkIcon, Copy, CheckCircle, ChevronRight, CalendarDays, Users, Scissors, UserCheck, AlertTriangle, Lightbulb, Bell } from "lucide-react";
+import { LinkIcon, CheckCircle, Lightbulb, Bell } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -64,21 +63,21 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Welcome + Link de Agendamento */}
-      <div className="admin-welcome bg-card rounded-xl border border-border p-5">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="admin-welcome bg-card rounded-xl border border-border p-4 sm:p-5">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-xl font-bold tracking-tight">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight">
               Bem-vindo{(user?.user_metadata?.full_name || profileName) ? `, ${user?.user_metadata?.full_name || profileName}` : ""}!
             </h1>
-            <p className="text-muted-foreground text-sm mt-1">
+            <p className="text-muted-foreground text-xs sm:text-sm mt-1">
               {format(today, "EEEE, d 'de' MMMM 'de' yyyy", { locale: ptBR })}
             </p>
           </div>
-          <Button onClick={handleCopy} variant="outline" className="border-primary/20 text-primary bg-primary/5 hover:bg-primary/10 gap-2 shrink-0 text-xs">
-            <LinkIcon size={16} />
-            LINK DE AGENDAMENTO
+          <Button onClick={handleCopy} variant="outline" className="border-primary/20 text-primary bg-primary/5 hover:bg-primary/10 gap-2 shrink-0 h-9 w-full sm:w-auto px-3 text-[11px] sm:text-xs">
+            {copied ? <CheckCircle size={15} /> : <LinkIcon size={15} />}
+            {copied ? "LINK COPIADO" : "LINK DE AGENDAMENTO"}
           </Button>
         </div>
       </div>
@@ -87,8 +86,8 @@ const AdminDashboard = () => {
       <DashboardStats />
 
       {/* Agenda + Charts + Sidebar Widgets */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+        <div className="lg:col-span-2 space-y-4 sm:space-y-6">
           {/* Agenda */}
           <AgendaSection />
 
@@ -98,25 +97,7 @@ const AdminDashboard = () => {
           {/* Top Services & Barbers */}
           <TopServicesAndBarbers />
         </div>
-        <div className="space-y-6">
-          {/* Link de Agendamento */}
-          <div className="bg-card rounded-xl border border-border p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <LinkIcon size={20} className="text-primary" />
-              <h2 className="text-lg font-bold">Seu Link de Agendamento</h2>
-            </div>
-            <div className="flex items-center gap-2 bg-secondary/50 rounded-lg p-2.5 border border-border/50">
-              <p className="text-xs text-muted-foreground truncate flex-1">{schedulingLink}</p>
-              <Button size="sm" variant="outline" onClick={handleCopy} className="shrink-0 gap-1.5 text-xs">
-                {copied ? <CheckCircle size={14} /> : <Copy size={14} />}
-                {copied ? "Copiado" : "Copiar"}
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              Compartilhe este link com seus clientes para que possam agendar serviços diretamente.
-            </p>
-          </div>
-
+        <div className="space-y-4 sm:space-y-6">
           {/* Uso do Plano */}
           <PlanUsageDashboard />
 
@@ -126,8 +107,8 @@ const AdminDashboard = () => {
       </div>
 
       {/* Guia de Início + Avisos Importantes - full width */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-card rounded-xl border border-border p-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+        <div className="bg-card rounded-xl border border-border p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-4">
             <Lightbulb size={20} className="text-primary" />
             <h2 className="text-lg font-bold">Guia de Início</h2>
@@ -149,7 +130,7 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        <div className="bg-card rounded-xl border border-border p-5">
+        <div className="bg-card rounded-xl border border-border p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-4">
             <Bell size={20} className="text-primary" />
             <h2 className="text-lg font-bold">Avisos Importantes</h2>

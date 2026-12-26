@@ -267,7 +267,7 @@
   .admin-content table { font-size: 0.8125rem; }
   .admin-content th { font-weight: 500; color: hsl(var(--muted-foreground)); }
   .admin-content td { border-color: hsl(var(--border)); }
-  .admin-content .admin-welcome h1 { font-size: 1.25rem; }
+  .admin-content .admin-welcome h1 { font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem); }
   .admin-workspace aside nav a { border: 1px solid transparent; }
   .admin-workspace aside nav a.text-primary { border-color: hsl(var(--primary) / 0.12); background-color: hsl(var(--primary) / 0.12); }
   .admin-content .admin-stat:nth-child(2) { animation-delay: 40ms; }

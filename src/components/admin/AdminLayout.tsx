@@ -163,15 +163,15 @@ const AdminLayout = () => {
       <main className="flex-1 min-w-0 min-h-screen">
         {/* Impersonation banner */}
         {isImpersonating && (
-          <div className="sticky top-0 z-30 bg-primary/15 border-b border-primary/30 px-4 py-2.5 pl-16 md:pl-4">
-            <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-2 text-primary">
+          <div className="sticky top-0 z-30 bg-primary/15 border-b border-primary/30 px-3 py-2 pl-[4.25rem] md:px-4 md:pl-4">
+            <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 flex-nowrap">
+              <div className="flex min-w-0 flex-1 items-center gap-2 text-primary">
                 <Shield size={16} className="shrink-0" />
-                <span className="text-sm font-medium truncate">
+                <span className="text-xs sm:text-sm font-medium truncate">
                   Modo Suporte — {barbershopName || "Barbearia"}
                 </span>
               </div>
-              <Button size="sm" variant="outline" className="border-primary/50 text-primary hover:bg-primary/10 gap-1 h-7 text-xs shrink-0" onClick={exitImpersonation}>
+              <Button size="sm" variant="outline" className="border-primary/50 text-primary hover:bg-primary/10 gap-1 h-7 px-2 text-[11px] sm:text-xs shrink-0" onClick={exitImpersonation}>
                 <X size={12} /> Sair
               </Button>
             </div>
@@ -214,7 +214,7 @@ const AdminLayout = () => {
             </div>
           </div>
         )}
-        <div className="admin-content p-4 pt-20 sm:p-6 sm:pt-20 md:pt-6 lg:p-8 max-w-7xl mx-auto">
+        <div className={`admin-content p-3 ${isImpersonating ? "pt-6 sm:pt-6" : "pt-[4.5rem] sm:pt-20"} md:pt-6 lg:p-8 max-w-7xl mx-auto`}>
           <Outlet />
         </div>
         <BillingOverlay />
