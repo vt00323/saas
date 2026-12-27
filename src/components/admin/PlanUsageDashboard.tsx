@@ -76,7 +76,7 @@ const PlanUsageDashboard = () => {
 
   if (loading || planLoading) {
     return (
-      <Card>
+      <Card className="admin-plan-usage min-w-0">
         <CardHeader><Skeleton className="h-6 w-48" /></CardHeader>
         <CardContent className="space-y-4">
           {[1, 2, 3].map(i => <Skeleton key={i} className="h-12 w-full" />)}
@@ -88,16 +88,17 @@ const PlanUsageDashboard = () => {
   if (!usage) return null;
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-lg">
-          Uso do Plano {planName && <Badge variant="secondary" className="ml-2">{planName}</Badge>}
-        </CardTitle>
-        <Button size="sm" variant="outline" className="gap-1" onClick={() => navigate("/admin/assinatura")}>
+    <Card className="admin-plan-usage min-w-0">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 p-4 sm:p-5">
+        <div className="min-w-0 flex-1">
+          <CardTitle className="text-base leading-tight">Uso do Plano</CardTitle>
+          {planName && <Badge variant="secondary" className="mt-1 max-w-full whitespace-normal">{planName}</Badge>}
+        </div>
+        <Button size="sm" variant="outline" className="gap-1 shrink-0 h-8 px-2 text-xs" onClick={() => navigate("/admin/assinatura")}>
           <ArrowUpRight size={14} /> Planos
         </Button>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-4 p-4 pt-0 sm:p-5 sm:pt-0">
         {/* Resource limits */}
         {RESOURCE_CONFIG.map(({ key, label, icon: Icon }) => {
           const item = usage[key as keyof UsageData] as UsageItem;
@@ -110,12 +111,12 @@ const PlanUsageDashboard = () => {
 
           return (
             <div key={key} className="space-y-1.5">
-              <div className="flex items-center justify-between text-sm">
-                <span className="flex items-center gap-2 font-medium">
-                  <Icon size={16} className="text-muted-foreground" />
+              <div className="flex items-start justify-between gap-2 text-sm">
+                <span className="flex min-w-0 items-center gap-2 font-medium">
+                  <Icon size={16} className="text-muted-foreground shrink-0" />
                   {label}
                 </span>
-                <span className={`text-xs font-mono ${atLimit ? "text-destructive font-bold" : "text-muted-foreground"}`}>
+                <span className={`text-xs font-mono shrink-0 whitespace-nowrap ${atLimit ? "text-destructive font-bold" : "text-muted-foreground"}`}>
                   {item.current} / {item.unlimited ? <Infinity size={14} className="inline" /> : limit}
                 </span>
               </div>
@@ -125,7 +126,7 @@ const PlanUsageDashboard = () => {
                   className={`h-2 ${atLimit ? "[&>div]:bg-destructive" : nearLimit ? "[&>div]:bg-yellow-500" : ""}`}
                 />
               ) : (
-                <div className="h-2 rounded-full bg-muted flex items-center justify-center">
+                <div className="min-h-4 px-2 rounded-full bg-muted flex items-center justify-center">
                   <span className="text-[10px] text-muted-foreground">Ilimitado</span>
                 </div>
               )}
@@ -141,15 +142,15 @@ const PlanUsageDashboard = () => {
         {/* Feature flags */}
         <div className="pt-3 border-t border-border">
           <p className="text-sm font-medium mb-2">Funcionalidades</p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="admin-plan-features grid grid-cols-1 gap-2">
             {FEATURE_CONFIG.map(({ key, label }) => {
               const enabled = usage.features?.[key as keyof Features] ?? false;
               return (
-                <div key={key} className="flex items-center gap-2 text-sm">
+                <div key={key} className="flex min-w-0 items-start gap-2 text-sm">
                   {enabled ? (
-                    <CheckCircle2 size={14} className="text-green-500" />
+                    <CheckCircle2 size={14} className="text-primary shrink-0 mt-0.5" />
                   ) : (
-                    <XCircle size={14} className="text-muted-foreground" />
+                    <XCircle size={14} className="text-muted-foreground shrink-0 mt-0.5" />
                   )}
                   <span className={enabled ? "" : "text-muted-foreground"}>{label}</span>
                 </div>

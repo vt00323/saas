@@ -160,10 +160,10 @@ const AdminLayout = () => {
   return (
     <div className="admin-workspace min-h-screen bg-background flex">
       <AdminSidebar />
-      <main className="flex-1 min-w-0 min-h-screen">
+      <main className="flex-1 min-w-0 min-h-screen pt-14 md:pt-0">
         {/* Impersonation banner */}
         {isImpersonating && (
-          <div className="sticky top-0 z-30 bg-primary/15 border-b border-primary/30 px-3 py-2 pl-[4.25rem] md:px-4 md:pl-4">
+          <div className="sticky top-14 md:top-0 z-30 bg-primary/15 border-b border-primary/30 px-3 py-2 md:px-4">
             <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 flex-nowrap">
               <div className="flex min-w-0 flex-1 items-center gap-2 text-primary">
                 <Shield size={16} className="shrink-0" />
@@ -214,7 +214,7 @@ const AdminLayout = () => {
             </div>
           </div>
         )}
-        <div className={`admin-content p-3 ${isImpersonating ? "pt-6 sm:pt-6" : "pt-[4.5rem] sm:pt-20"} md:pt-6 lg:p-8 max-w-7xl mx-auto`}>
+        <div className="admin-content p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto">
           <Outlet />
         </div>
         <BillingOverlay />

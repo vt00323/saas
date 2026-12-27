@@ -35,6 +35,7 @@ interface AdminAlertsProps {
 }
 
 const AdminAlerts = ({ barbershopId, mpConnected }: AdminAlertsProps) => {
+  const [expanded, setExpanded] = useState(false);
   const [ownerAlerts, setOwnerAlerts] = useState<OwnerAlert[]>([]);
   const [systemChecks, setSystemChecks] = useState<SystemCheck[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
@@ -105,7 +106,7 @@ const AdminAlerts = ({ barbershopId, mpConnected }: AdminAlertsProps) => {
             message: "Horários de funcionamento não configurados. Defina os dias e horários de atendimento.",
             severity: "warning",
             icon: Clock,
-            link: "/admin/configuracoes",
+            link: "/admin/site",
             linkText: "Configurar Horários →",
           });
         }
@@ -115,7 +116,7 @@ const AdminAlerts = ({ barbershopId, mpConnected }: AdminAlertsProps) => {
             message: "Informações de contato incompletas. Adicione telefone e endereço para seus clientes.",
             severity: "info",
             icon: Info,
-            link: "/admin/configuracoes",
+            link: "/admin/site",
             linkText: "Completar Perfil →",
           });
         }
@@ -127,7 +128,7 @@ const AdminAlerts = ({ barbershopId, mpConnected }: AdminAlertsProps) => {
           message: "WhatsApp não configurado. Ative para enviar lembretes automáticos aos clientes.",
           severity: "info",
           icon: MessageSquare,
-          link: "/admin/configuracoes",
+          link: "/admin/notificacoes",
           linkText: "Configurar WhatsApp →",
         });
       }
@@ -172,7 +173,11 @@ const AdminAlerts = ({ barbershopId, mpConnected }: AdminAlertsProps) => {
 
   const visibleAlerts = ownerAlerts.filter(a => !dismissed.has(a.id));
   const visibleSystemChecks = systemChecks.filter(c => !dismissed.has(c.id));
-  const hasAny = visibleAlerts.length > 0 || visibleSystemChecks.length > 0 || mpConnected === false;
+  const showMp = mpConnected === false && !dismissed.has("mp_warning");
+  const total = visibleAlerts.length + visibleSystemChecks.length + Number(showMp);
+  const shownChecks = expanded ? visibleSystemChecks : visibleSystemChecks.slice(0, 2);
+  const shownAlerts = expanded ? visibleAlerts : visibleAlerts.slice(0, Math.max(0, 2 - shownChecks.length));
+  const hasAny = total > 0;
 
   if (!hasAny) {
     return (
@@ -216,7 +221,7 @@ const AdminAlerts = ({ barbershopId, mpConnected }: AdminAlertsProps) => {
       </Dialog>
 
       {/* System checks (auto-generated) */}
-      {visibleSystemChecks.map(check => {
+      {shownChecks.map(check => {
         const sev = severityStyles[check.severity] || severityStyles.info;
         const CheckIcon = check.icon;
         return (
@@ -238,7 +243,7 @@ const AdminAlerts = ({ barbershopId, mpConnected }: AdminAlertsProps) => {
       })}
 
       {/* Owner-sent alerts */}
-      {visibleAlerts.map(alert => {
+      {shownAlerts.map(alert => {
         const sev = severityStyles[alert.severity] || severityStyles.info;
         const SevIcon = sev.icon;
         return (
@@ -253,7 +258,7 @@ const AdminAlerts = ({ barbershopId, mpConnected }: AdminAlertsProps) => {
       })}
 
       {/* Mercado Pago warning */}
-      {mpConnected === false && !dismissed.has("mp_warning") && (
+      {showMp && (expanded || shownChecks.length + shownAlerts.length < 2) && (
         <div className="flex items-start gap-3 p-3 rounded-lg border border-amber-500/30 bg-amber-500/5">
           <AlertTriangle size={18} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="flex-1">
@@ -261,7 +266,7 @@ const AdminAlerts = ({ barbershopId, mpConnected }: AdminAlertsProps) => {
             <p className="text-xs text-muted-foreground mt-1">
               Configure o Mercado Pago para receber pagamentos online (Pix, Cartão).
             </p>
-            <RouterLink to="/admin/configuracoes" className="text-xs text-primary hover:underline mt-1.5 inline-block">
+            <RouterLink to="/admin/site" className="text-xs text-primary hover:underline mt-1.5 inline-block">
               Ir para Configurações →
             </RouterLink>
           </div>
@@ -269,6 +274,11 @@ const AdminAlerts = ({ barbershopId, mpConnected }: AdminAlertsProps) => {
             <X size={14} className="text-muted-foreground" />
           </button>
         </div>
+      )}
+      {total > 2 && (
+        <Button variant="ghost" size="sm" className="w-full text-primary" onClick={() => setExpanded(!expanded)}>
+          {expanded ? "Ver menos" : `Ver mais (${total - 2})`}
+        </Button>
       )}
     </div>
   );

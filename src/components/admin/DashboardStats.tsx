@@ -46,7 +46,7 @@ const DashboardStats = () => {
 
   if (!stats) {
     return (
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
+      <div className="admin-stats grid grid-cols-2 gap-2 md:gap-3">
         {[1, 2, 3, 4].map((i) => (
           <Skeleton key={i} className="h-[74px] md:h-20 rounded-xl" />
         ))}
@@ -55,7 +55,7 @@ const DashboardStats = () => {
   }
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3" role="group" aria-label="Resumo da barbearia">
+    <div className="admin-stats grid grid-cols-2 gap-2 md:gap-3" role="group" aria-label="Resumo da barbearia">
       {cards.map((card) => (
         <div key={card.label} className="admin-stat min-w-0 rounded-xl p-3 md:p-4 border border-primary/20 bg-primary/10">
           <div className="flex items-center gap-2 md:gap-3">
