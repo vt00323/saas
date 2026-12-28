@@ -297,3 +297,32 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-content > *, .admin-content .admin-stat { animation: none; transition: none; }
 }
+
+/* Entry screens share the admin visual language; provider colors follow their brand rules. */
+@layer components {
+  .auth-workspace {
+    --provider-white: 0 0% 100%;
+    --provider-black: 0 0% 0%;
+    --google-background: 240 3% 8%;
+    --google-border: 140 1% 56%;
+    --google-text: 0 0% 89%;
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: radial-gradient(ellipse at 15% 10%, hsl(var(--primary) / 0.07), transparent 55%), radial-gradient(ellipse at 90% 85%, hsl(var(--primary) / 0.04), transparent 50%), hsl(var(--background));
+  }
+  .light .auth-workspace {
+    --google-background: var(--provider-white);
+    --google-border: 140 1% 46%;
+    --google-text: 0 0% 12%;
+  }
+  .auth-panel { background-image: linear-gradient(145deg, hsl(var(--primary) / 0.025), transparent 55%); box-shadow: 0 14px 45px hsl(var(--primary) / 0.035); }
+  .auth-access-card { transition: background-color 180ms cubic-bezier(0.4, 0, 0.2, 1), border-color 180ms cubic-bezier(0.4, 0, 0.2, 1); }
+  .auth-access-card:hover { border-color: hsl(var(--primary) / 0.45); background-color: hsl(var(--primary) / 0.09); }
+  .auth-workspace :is(button, a):focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
+  .auth-workspace input { height: 40px; font-size: 16px; border-radius: 8px; background-color: hsl(var(--background) / 0.5); }
+  .auth-workspace .auth-google { background-color: hsl(var(--google-background)); border-color: hsl(var(--google-border)); color: hsl(var(--google-text)); }
+  .auth-workspace .auth-apple { background-color: hsl(var(--provider-white)); border-color: hsl(var(--provider-white)); color: hsl(var(--provider-black)); font-size: 17.2px; }
+  .light .auth-workspace .auth-apple { background-color: hsl(var(--provider-black)); border-color: hsl(var(--provider-black)); color: hsl(var(--provider-white)); }
+  .auth-workspace :is(.auth-google, .auth-apple):hover:not(:disabled) { filter: brightness(0.95); }
+  .auth-workspace :is(.auth-google, .auth-apple):disabled { opacity: 0.65; }
+}
+@media (prefers-reduced-motion: reduce) { .auth-access-card { transition: none; } }

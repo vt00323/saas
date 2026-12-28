@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { savePendingBarbershopSetup } from "@/lib/pendingBarbershopSetup";
+import { SOCIAL_REGISTRATION_KEY } from "@/lib/socialSignIn";
 
 declare global {
   interface Window {
@@ -50,6 +51,27 @@ const RegisterPage = () => {
   const selectedPlanName = searchParams.get("plan");
   const selectedPlanPrice = searchParams.get("price");
   const { toast } = useToast();
+  const isSocialCompletion = searchParams.get("social") === "complete" && !!sessionStorage.getItem(SOCIAL_REGISTRATION_KEY);
+
+  useEffect(() => {
+    if (!isSocialCompletion) return;
+    let mounted = true;
+    const prepareRegistration = async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (!mounted) return;
+      if (error || !data.user || data.user.id !== sessionStorage.getItem(SOCIAL_REGISTRATION_KEY)) {
+        sessionStorage.removeItem(SOCIAL_REGISTRATION_KEY);
+        navigate("/login", { replace: true });
+        return;
+      }
+      setEmail(data.user.email || "");
+      setFullName(data.user.user_metadata?.full_name || data.user.user_metadata?.name || "");
+      if (urlMode !== "barber") setMode("client");
+      toast({ title: "Complete seu cadastro", description: "Preencha os mesmos dados exigidos para concluir sua conta." });
+    };
+    void prepareRegistration();
+    return () => { mounted = false; };
+  }, [isSocialCompletion, urlMode, navigate]);
 
   // Barber mode: step 0 = plan selection (if no plan in URL), 1 = personal, 2 = shop, 3 = payment
   const [barberStep, setBarberStep] = useState(() => (selectedPlanName ? 1 : 0));
@@ -380,18 +402,30 @@ const RegisterPage = () => {
 
     setLoading(true);
 
-    const { data: signUpData, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: window.location.origin,
-        data: {
-          full_name: fullName,
-          phone: phone || undefined,
-          birth_date: birthDate || undefined,
+    // Social first-time users complete the SAME fields and business/payment steps.
+    // This only updates their own personal data; roles and status remain protected.
+    const createOrCompleteAccount = async () => {
+      if (isSocialCompletion) {
+        const { data: verified, error: verifyError } = await supabase.auth.getUser();
+        if (verifyError || !verified.user || verified.user.id !== sessionStorage.getItem(SOCIAL_REGISTRATION_KEY)) {
+          return { data: { user: null }, error: verifyError || new Error("Sessão inválida. Entre novamente.") };
+        }
+        const { data, error } = await supabase.auth.updateUser({
+          password,
+          data: { full_name: fullName, phone: phone || undefined, birth_date: birthDate || undefined },
+        });
+        return { data, error };
+      }
+      return supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: { full_name: fullName, phone: phone || undefined, birth_date: birthDate || undefined },
         },
-      },
-    });
+      });
+    };
+    const { data: signUpData, error } = await createOrCompleteAccount();
 
     if (error) {
       setLoading(false);
@@ -400,6 +434,16 @@ const RegisterPage = () => {
     }
 
     if (signUpData.user) {
+      if (isSocialCompletion) {
+        const { error: profileError } = await supabase.from("profiles")
+          .update({ full_name: fullName, phone: phone || null, birth_date: birthDate || null })
+          .eq("user_id", signUpData.user.id);
+        if (profileError) {
+          setLoading(false);
+          toast({ title: "Não foi possível salvar os dados", description: "Tente novamente para concluir seu cadastro.", variant: "destructive" });
+          return;
+        }
+      } else {
       // Create profile row so user appears in admin panels
       const { error: profileError } = await supabase
         .from("profiles")
@@ -413,6 +457,8 @@ const RegisterPage = () => {
 
       if (profileError && !profileError.message.includes("duplicate")) {
         console.error("Error creating profile:", profileError);
+      }
+
       }
 
       if (mode === "client" && selectedBarbershop) {
@@ -455,6 +501,7 @@ const RegisterPage = () => {
     }
 
     setLoading(false);
+    if (isSocialCompletion) sessionStorage.removeItem(SOCIAL_REGISTRATION_KEY);
 
     if (mode === "barber") {
       toast({
@@ -707,6 +754,7 @@ const RegisterPage = () => {
                       <Input
                         id="email"
                         type="email"
+                        readOnly={isSocialCompletion}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="seu@email.com"
@@ -1195,6 +1243,7 @@ const RegisterPage = () => {
                   <Input
                     id="email"
                     type="email"
+                        readOnly={isSocialCompletion}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="seu@email.com"

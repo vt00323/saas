@@ -11,10 +11,10 @@ afterEach(cleanup);
 describe("Submenus administrativos", () => {
   it.each([ ["Contas", "Contas a Pagar"], ["Relatórios", "Relatório Geral"] ])("abre %s mesmo com o menu recolhido", (menu, child) => {
     render(<MemoryRouter><AdminSidebar /></MemoryRouter>);
-    fireEvent.click(screen.getByRole("button", { name: "Recolher menu", exact: true }));
-    expect(screen.getByRole("button", { name: "Expandir menu", exact: true })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: menu, exact: true }));
-    expect(screen.getByRole("link", { name: child, exact: true })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: menu, exact: true })).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Recolher menu" }));
+    expect(screen.getByRole("button", { name: "Expandir menu" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: menu }));
+    expect(screen.getByRole("link", { name: child })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: menu })).toHaveAttribute("aria-expanded", "true");
   });
 });

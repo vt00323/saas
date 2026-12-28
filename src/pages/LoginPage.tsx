@@ -1,11 +1,15 @@
 import { useState, useEffect, useRef } from "react";
+import type { User as AuthUser } from "@supabase/supabase-js";
+import { useQuery } from "@tanstack/react-query";
+import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
+import { fetchSocialProviders, getSafeLoginRedirect, isNewSocialAccount, SOCIAL_REGISTRATION_KEY } from "@/lib/socialSignIn";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Shield, ShieldBan, User, ChevronLeft, MessageCircle, Clock } from "lucide-react";
+import { Shield, ShieldBan, User, ChevronLeft, MessageCircle, Clock, ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Dialog,
@@ -34,10 +38,23 @@ const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [mode, setMode] = useState<LoginMode>("select");
+  const [mode, setMode] = useState<LoginMode>(() => {
+    const value = new URLSearchParams(window.location.search).get("mode");
+    return value === "admin" || value === "client" ? value : "select";
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<"google" | "apple" | null>(null);
+  const oauthHandled = useRef(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirect = searchParams.get("redirect");
+  const redirect = getSafeLoginRedirect(searchParams.get("redirect"));
+  const isOAuthReturn = searchParams.get("oauth") === "return";
+  const { data: socialProviders, isLoading: providersLoading, isError: providersError, refetch: refetchProviders } = useQuery({
+    queryKey: ["social-sign-in-providers"],
+    queryFn: fetchSocialProviders,
+    staleTime: 60_000,
+    retry: 1,
+  });
   const { toast } = useToast();
   const { setTenant, clearTenant } = useTenant();
   const { user, isAdmin, loading: authLoading, isApproved } = useAuth();
@@ -60,7 +77,7 @@ const LoginPage = () => {
 
   // Redirecionar se já estiver logado (aguardar loading para evitar race condition)
   useEffect(() => {
-    if (blockedNotice || localStorage.getItem("auth_blocked_reason")) return;
+    if (isOAuthReturn || mfaRequired || blockedNotice || localStorage.getItem("auth_blocked_reason")) return;
 
     if (!authLoading && user && isApproved && !isLoggingInRef.current) {
       const checkRedirect = async () => {
@@ -103,7 +120,7 @@ const LoginPage = () => {
       };
       checkRedirect();
     }
-  }, [user, isAdmin, isApproved, authLoading, navigate, redirect, blockedNotice, clearTenant]);
+  }, [user, isAdmin, isApproved, authLoading, navigate, redirect, blockedNotice, clearTenant, isOAuthReturn, mfaRequired]);
 
   useEffect(() => {
     const blockedReason = localStorage.getItem("auth_blocked_reason");
@@ -166,12 +183,6 @@ const LoginPage = () => {
     isLoggingInRef.current = true;
     localStorage.setItem("last_login_mode", mode);
 
-    const blockAccess = async (title: string, description: string) => {
-      localStorage.setItem("auth_blocked_reason", "inactive_profile");
-      setBlockedNotice({ title, description });
-      await signOutAndResetAccess();
-      toast({ title, description, variant: "destructive" });
-    };
 
     try {
 
@@ -272,6 +283,24 @@ const LoginPage = () => {
       return;
     }
 
+    await finishLogin(data.user, mode);
+    } catch {
+      toast({ title: "Não foi possível entrar", description: "Verifique sua conexão e tente novamente.", variant: "destructive" });
+    } finally {
+      isLoggingInRef.current = false;
+      setLoading(false);
+    }
+  };
+
+  // Password, OAuth and MFA all use the same profile/role/tenant checks.
+  const finishLogin = async (loginUser: AuthUser, loginMode: LoginMode) => {
+    const blockAccess = async (title: string, description: string) => {
+      localStorage.setItem("auth_blocked_reason", "inactive_profile");
+      setBlockedNotice({ title, description });
+      await signOutAndResetAccess();
+      toast({ title, description, variant: "destructive" });
+    };
+
     // Record successful login attempt with device fingerprint
     let fingerprint = "";
     try {
@@ -290,13 +319,13 @@ const LoginPage = () => {
     }
 
     // Check profile status before proceeding — block if not explicitly 'active'
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("status")
-      .eq("user_id", data.user.id)
+      .eq("user_id", loginUser.id)
       .maybeSingle();
 
-    if (!profile) {
+    if (profileError || !profile) {
       await blockAccess(
         "Conta não encontrada",
         "Perfil não localizado. Entre em contato com o suporte para liberação."
@@ -338,17 +367,17 @@ const LoginPage = () => {
       return;
     }
 
-    if (mode === "admin") {
+    if (loginMode === "admin") {
       const pendingSetup = getPendingBarbershopSetup();
-      const hasPendingBarbershop = !!pendingSetup && (!pendingSetup.userId || pendingSetup.userId === data.user.id);
+      const hasPendingBarbershop = !!pendingSetup && (!pendingSetup.userId || pendingSetup.userId === loginUser.id);
 
       const [{ data: isOwnerRole }, { data: roleData }] = await Promise.all([
         supabase.rpc("has_role", {
-          _user_id: data.user.id,
+          _user_id: loginUser.id,
           _role: "owner" as const,
         }),
         supabase.rpc("has_role", {
-          _user_id: data.user.id,
+          _user_id: loginUser.id,
           _role: "admin" as const,
         }),
       ]);
@@ -364,7 +393,7 @@ const LoginPage = () => {
       const { data: allLinks } = await supabase
         .from("user_barbershops")
         .select("barbershop_id")
-        .eq("user_id", data.user.id)
+        .eq("user_id", loginUser.id)
         .limit(1);
 
       // If no role AND no barbershop, user is new — open creation flow directly
@@ -393,7 +422,7 @@ const LoginPage = () => {
       const { data: links } = await supabase
         .from("user_barbershops")
         .select("barbershop_id, role, barbershops(id, name, slug)")
-        .eq("user_id", data.user.id)
+        .eq("user_id", loginUser.id)
         .eq("role", "admin");
 
       const adminLinks = (links || []).map((l: any) => ({
@@ -424,7 +453,7 @@ const LoginPage = () => {
       const { data: links } = await supabase
         .from("user_barbershops")
         .select("barbershop_id, role, barbershops(id, name, slug)")
-        .eq("user_id", data.user.id)
+        .eq("user_id", loginUser.id)
         .eq("role", "client");
 
       const clientLinks = (links || []).map((l: any) => ({
@@ -453,14 +482,12 @@ const LoginPage = () => {
         navigate("/selecionar-barbearia");
       }
     }
-    } finally {
-      isLoggingInRef.current = false;
-    }
   };
 
   const resetForm = () => {
     setEmail("");
     setPassword("");
+    setShowPassword(false);
   };
 
   // MFA verification handler after successful code entry
@@ -468,86 +495,17 @@ const LoginPage = () => {
     setMfaRequired(false);
     if (!pendingLoginData) return;
 
-    // Record successful login with fingerprint after MFA
-    let fingerprint = "";
-    try {
-      fingerprint = await generateDeviceFingerprint();
-    } catch { /* best effort */ }
-    try {
-      await supabase.rpc("record_login_attempt" as any, {
-        _email: email,
-        _success: true,
-        _ip: null,
-        _user_agent: navigator.userAgent.slice(0, 200),
-        _device_fingerprint: fingerprint,
-      });
-    } catch { /* best effort */ }
-
-    // Continue the login flow from where it paused
-    const loginMode = pendingLoginData.mode;
-    const loginUser = pendingLoginData.user;
+    const { user: loginUser, mode: loginMode } = pendingLoginData;
     setPendingLoginData(null);
-
-    // Re-check profile status
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("status")
-      .eq("user_id", loginUser.id)
-      .maybeSingle();
-
-    if (!profile) {
+    isLoggingInRef.current = true;
+    try {
+      await finishLogin(loginUser, loginMode);
+    } catch {
+      toast({ title: "Não foi possível concluir o acesso", description: "Tente entrar novamente.", variant: "destructive" });
       await signOutAndResetAccess();
-      return;
-    }
-    if (profile.status === "disabled") {
-      setBlockedNotice({
-        title: "Conta Suspensa",
-        description: "Sua conta foi bloqueada pelo proprietário do sistema. Entre em contato com o suporte.",
-        contactLabel: "Entrar em contato com suporte",
-        contactMessage: "Olá, minha conta foi suspensa e preciso de suporte para reativar meu acesso.",
-      });
-      await signOutAndResetAccess();
-      return;
-    }
-    if (profile.status === "pending" || profile.status === "pending_approval") {
-      setBlockedNotice({
-        title: "Aguardando Aprovação",
-        description: "Sua conta ainda não foi aprovada. Aguarde ou entre em contato com o suporte.",
-        contactLabel: "Entrar em contato com suporte",
-        contactMessage: "Olá, minha conta ainda está pendente de aprovação. Poderia verificar?",
-      });
-      await signOutAndResetAccess();
-      return;
-    }
-    if (profile.status !== "active") {
-      localStorage.setItem("auth_blocked_reason", "inactive_profile");
-      await signOutAndResetAccess();
-      return;
-    }
-
-    if (loginMode === "admin") {
-      const [{ data: isOwnerRole }, { data: roleData }] = await Promise.all([
-        supabase.rpc("has_role", {
-          _user_id: loginUser.id,
-          _role: "owner" as const,
-        }),
-        supabase.rpc("has_role", {
-          _user_id: loginUser.id,
-          _role: "admin" as const,
-        }),
-      ]);
-
-      if (isOwnerRole) {
-        clearTenant();
-        clearStoredRouteAccessState();
-        navigate("/owner", { replace: true });
-      } else if (roleData) {
-        navigate(redirect || "/admin");
-      } else {
-        navigate("/selecionar-barbearia");
-      }
-    } else {
-      navigate(redirect || "/");
+    } finally {
+      isLoggingInRef.current = false;
+      setLoading(false);
     }
   };
 
@@ -557,18 +515,87 @@ const LoginPage = () => {
     await supabase.auth.signOut({ scope: "local" });
   };
 
+  const handleSocialLogin = async (provider: "google" | "apple") => {
+    if (mode === "select" || loading || socialLoading || loginCooldown > 0) return;
+    setSocialLoading(provider);
+    try {
+      // Provider configuration belongs to the connected Supabase project.
+      const available = await fetchSocialProviders();
+      if (!available[provider]) {
+        toast({ title: "Método ainda não ativado", description: "Use e-mail e senha enquanto este acesso é configurado.", variant: "destructive" });
+        return;
+      }
+      localStorage.setItem("last_login_mode", mode);
+      sessionStorage.setItem("social_login_started_at", String(Date.now()));
+      const callback = new URL("/login", window.location.origin);
+      callback.searchParams.set("oauth", "return");
+      callback.searchParams.set("mode", mode);
+      if (redirect) callback.searchParams.set("redirect", redirect);
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: callback.toString(), skipBrowserRedirect: true },
+      });
+      if (error || !data.url) throw error || new Error("Missing authorization URL");
+      window.location.assign(data.url);
+    } catch {
+      sessionStorage.removeItem("social_login_started_at");
+      toast({ title: "Não foi possível iniciar o acesso", description: "Tente novamente ou entre com e-mail e senha.", variant: "destructive" });
+    } finally {
+      setSocialLoading(null);
+    }
+  };
+
+  useEffect(() => {
+    if (!isOAuthReturn || authLoading || oauthHandled.current) return;
+    oauthHandled.current = true;
+    isLoggingInRef.current = true;
+    setLoading(true);
+    const completeSocialLogin = async () => {
+      try {
+        if (searchParams.get("error") || new URLSearchParams(window.location.hash.slice(1)).get("error")) {
+          throw new Error("OAuth was cancelled or rejected");
+        }
+        const { data, error } = await supabase.auth.getUser();
+        if (error || !data.user) throw error || new Error("Missing authenticated user");
+        const startedAt = Number(sessionStorage.getItem("social_login_started_at"));
+        sessionStorage.removeItem("social_login_started_at");
+        if (isNewSocialAccount(data.user.created_at, startedAt)) {
+          // New social identities must fill the unchanged registration form first.
+          sessionStorage.setItem(SOCIAL_REGISTRATION_KEY, data.user.id);
+          navigate(`/registro?social=complete${mode === "admin" ? "&mode=barber" : ""}${redirect ? `&redirect=${encodeURIComponent(redirect)}` : ""}`, { replace: true });
+          return;
+        }
+        const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (assuranceError) throw assuranceError;
+        if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
+          setPendingLoginData({ user: data.user, mode });
+          setMfaRequired(true);
+          return;
+        }
+        await finishLogin(data.user, mode);
+      } catch {
+        toast({ title: "Acesso não concluído", description: "O acesso foi cancelado ou não pôde ser validado. Entre novamente.", variant: "destructive" });
+        await signOutAndResetAccess();
+      } finally {
+        isLoggingInRef.current = false;
+        setLoading(false);
+      }
+    };
+    void completeSocialLogin();
+  }, [isOAuthReturn, authLoading]);
+
   if (mfaRequired) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-6">
+      <div className="auth-workspace min-h-[100dvh] flex items-center justify-center px-4 py-6 sm:py-10">
         <MfaVerifyStep onSuccess={handleMfaSuccess} onCancel={handleMfaCancel} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-6">
-      <div className="w-full max-w-md">
-        <Link to="/" className="block text-center text-3xl font-extrabold text-gradient-gold mb-8">
+    <div className="auth-workspace min-h-[100dvh] flex items-center justify-center px-4 py-6 sm:py-10">
+      <div className="w-full max-w-[420px] min-w-0">
+        <Link to="/" className="block text-center text-2xl font-semibold tracking-tight text-primary mb-5 sm:mb-6">
           Barber Foundry
         </Link>
 
@@ -628,38 +655,40 @@ const LoginPage = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="bg-card border border-border rounded-2xl p-8"
+              className="auth-panel bg-card border border-border rounded-2xl p-5 sm:p-6"
             >
-              <h1 className="text-2xl font-bold text-center mb-2">Entrar</h1>
-              <p className="text-sm text-muted-foreground text-center mb-8">
+              <h1 className="text-xl font-semibold tracking-tight text-center mb-2">Entrar</h1>
+              <p className="text-sm text-muted-foreground text-center mb-5">
                 Escolha como deseja acessar
               </p>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <button
                   onClick={() => { resetForm(); setMode("client"); }}
-                  className="w-full flex items-center gap-4 p-5 rounded-xl border border-border bg-card hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
+                  className="auth-access-card w-full flex items-center gap-3 p-4 rounded-xl border border-primary/15 bg-primary/5 text-left group"
                 >
-                  <div className="w-12 h-12 shrink-0 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <div className="shrink-0 flex items-center justify-center text-primary">
                     <User size={22} className="text-primary" />
                   </div>
                   <div>
                     <p className="font-semibold text-foreground">Sou Cliente</p>
                     <p className="text-xs text-muted-foreground">Agende horários e acompanhe seus agendamentos</p>
                   </div>
+                  <ArrowUpRight size={16} className="ml-auto shrink-0 text-primary" aria-hidden="true" />
                 </button>
 
                 <button
                   onClick={() => { resetForm(); setMode("admin"); }}
-                  className="w-full flex items-center gap-4 p-5 rounded-xl border border-border bg-card hover:border-amber-500/50 hover:bg-amber-500/5 transition-all text-left group"
+                  className="auth-access-card w-full flex items-center gap-3 p-4 rounded-xl border border-primary/15 bg-primary/5 text-left group"
                 >
-                  <div className="w-12 h-12 shrink-0 rounded-full bg-amber-500/10 flex items-center justify-center group-hover:bg-amber-500/20 transition-colors">
-                    <Shield size={22} className="text-amber-500" />
+                  <div className="shrink-0 flex items-center justify-center text-primary">
+                    <Shield size={22} className="text-primary" />
                   </div>
                   <div>
                     <p className="font-semibold text-foreground">Sou Administrador</p>
                     <p className="text-xs text-muted-foreground">Acesse o painel de gestão da barbearia</p>
                   </div>
+                  <ArrowUpRight size={16} className="ml-auto shrink-0 text-primary" aria-hidden="true" />
                 </button>
               </div>
 
@@ -670,7 +699,7 @@ const LoginPage = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="bg-card border border-border rounded-2xl p-8"
+              className="auth-panel bg-card border border-border rounded-2xl p-5 sm:p-6"
             >
               <button
                 onClick={() => setMode("select")}
@@ -679,18 +708,12 @@ const LoginPage = () => {
                 <ChevronLeft size={16} /> Voltar
               </button>
 
-              <div className="flex items-center gap-3 mb-6">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                  mode === "admin" ? "bg-amber-500/10" : "bg-primary/10"
-                }`}>
-                  {mode === "admin" ? (
-                    <Shield size={20} className="text-amber-500" />
-                  ) : (
-                    <User size={20} className="text-primary" />
-                  )}
+              <div className="flex items-center gap-3 mb-4">
+                <div className="shrink-0 text-primary">
+                  {mode === "admin" ? <Shield size={22} /> : <User size={22} />}
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold">
+                  <h1 className="text-lg sm:text-xl font-semibold tracking-tight">
                     {mode === "admin" ? "Painel Administrativo" : "Área do Cliente"}
                   </h1>
                   <p className="text-xs text-muted-foreground">
@@ -699,11 +722,27 @@ const LoginPage = () => {
                 </div>
               </div>
 
+              <SocialSignInButtons
+                providers={socialProviders}
+                checking={providersLoading}
+                configurationError={providersError}
+                busy={loading || !!socialLoading || loginCooldown > 0}
+                pendingProvider={socialLoading}
+                onSignIn={handleSocialLogin}
+                onRetry={() => void refetchProviders()}
+              />
+              <div className="flex items-center gap-3 my-4" aria-hidden="true">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-xs text-muted-foreground">ou com e-mail e senha</span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
                   <Label htmlFor="email">E-mail</Label>
                   <Input
                     id="email"
+                    autoComplete="email"
+                    inputMode="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -714,22 +753,26 @@ const LoginPage = () => {
                 </div>
                 <div>
                   <Label htmlFor="password">Senha</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    required
-                    className="mt-1"
-                  />
+                  <div className="relative mt-1">
+                    <Input
+                      id="password"
+                      autoComplete="current-password"
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Sua senha"
+                      required
+                      className="pr-11"
+                    />
+                    <button type="button" aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 w-10 flex items-center justify-center text-muted-foreground hover:text-primary">
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </div>
                 <Button
                   type="submit"
-                  disabled={loading || loginCooldown > 0}
-                  className={`w-full text-primary-foreground hover:opacity-90 ${
-                    mode === "admin" ? "bg-amber-500 hover:bg-amber-600" : "bg-gradient-gold"
-                  }`}
+                  disabled={loading || !!socialLoading || loginCooldown > 0}
+                  className="w-full h-10 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-semibold"
                 >
                   {loading
                     ? "Entrando..."
