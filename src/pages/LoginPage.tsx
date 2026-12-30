@@ -308,7 +308,7 @@ const LoginPage = () => {
     } catch { /* best effort */ }
     try {
       await supabase.rpc("record_login_attempt" as any, {
-        _email: email,
+        _email: loginUser.email || email,
         _success: true,
         _ip: null,
         _user_agent: navigator.userAgent.slice(0, 200),
@@ -559,7 +559,8 @@ const LoginPage = () => {
         if (error || !data.user) throw error || new Error("Missing authenticated user");
         const startedAt = Number(sessionStorage.getItem("social_login_started_at"));
         sessionStorage.removeItem("social_login_started_at");
-        if (isNewSocialAccount(data.user.created_at, startedAt)) {
+        const needsRegistration = sessionStorage.getItem(SOCIAL_REGISTRATION_KEY) === data.user.id || isNewSocialAccount(data.user.created_at, startedAt);
+        if (needsRegistration) {
           // New social identities must fill the unchanged registration form first.
           sessionStorage.setItem(SOCIAL_REGISTRATION_KEY, data.user.id);
           navigate(`/registro?social=complete${mode === "admin" ? "&mode=barber" : ""}${redirect ? `&redirect=${encodeURIComponent(redirect)}` : ""}`, { replace: true });
